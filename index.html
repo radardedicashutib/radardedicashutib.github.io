@@ -163,6 +163,9 @@ font-size:13px;
 .stats{grid-template-columns:1fr 1fr}
 }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 
 <body>
@@ -568,6 +571,17 @@ alert("Texto copiado! Você pode colar no WhatsApp.");
 
 </script>
 
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.warn);
+let geInstallPrompt;
+const geInstallButton=document.createElement('button');
+geInstallButton.textContent='📲 INSTALAR GE VAGAS';
+geInstallButton.style.cssText='max-width:340px;margin:12px auto 0;display:none;background:#fff;color:#155eef';
+document.querySelector('header').appendChild(geInstallButton);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();geInstallPrompt=e;geInstallButton.style.display='block';});
+geInstallButton.addEventListener('click',async()=>{if(!geInstallPrompt)return;await geInstallPrompt.prompt();geInstallPrompt=null;geInstallButton.style.display='none';});
+window.addEventListener('appinstalled',()=>{geInstallButton.style.display='none';});
+</script>
 </body>
 </html>
 
