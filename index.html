@@ -175,6 +175,7 @@ font-size:13px;
 <header>
 <div class="brand">GE VAGAS</div>
 <div class="tag">Encontre • Divulgue • Ganhe</div>
+<button id="geShareApp" type="button" style="max-width:340px;margin:14px auto 0;background:white;color:#155eef">📤 COMPARTILHAR APLICATIVO</button>
 </header>
 
 <main>
@@ -585,6 +586,14 @@ document.querySelector('header').appendChild(geInstallButton);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();geInstallPrompt=e;geInstallButton.style.display='block';});
 geInstallButton.addEventListener('click',async()=>{if(!geInstallPrompt)return;await geInstallPrompt.prompt();geInstallPrompt=null;geInstallButton.style.display='none';});
 window.addEventListener('appinstalled',()=>{geInstallButton.style.display='none';});
+</script>
+<script>
+document.getElementById('geShareApp').addEventListener('click',async()=>{
+const url='https://radardedicashutib.github.io/';
+const data={title:'GE VAGAS',text:'Encontre oportunidades de emprego e dicas de carreira no GE VAGAS!',url};
+if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==='AbortError')return;}}
+try{await navigator.clipboard.writeText(data.text+' '+url);alert('Link do GE VAGAS copiado!');}catch(e){window.prompt('Copie o link do aplicativo:',url);}
+});
 </script>
 </body>
 </html>
