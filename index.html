@@ -168,7 +168,7 @@ font-size:13px;
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head>
+<script>location.replace('/ge-vagas/'+location.search+location.hash);</script></head>
 
 <body>
 
@@ -578,7 +578,7 @@ alert("Texto copiado! Você pode colar no WhatsApp.");
 </script>
 
 <script>
-if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.warn);
+if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/').then(r=>{if(r&&r.scope===location.origin+'/')r.unregister();}).catch(console.warn);
 let geInstallPrompt;
 const geInstallButton=document.createElement('button');
 geInstallButton.textContent='📲 INSTALAR GE VAGAS';
