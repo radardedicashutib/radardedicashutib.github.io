@@ -164,6 +164,20 @@ font-size:13px;
 }
 .career-tip{border:1px solid #d8e3f6;border-radius:12px;margin:10px 0;background:#f4f7fc}.career-tip summary{padding:15px;color:#174ea6;font-weight:bold;cursor:pointer}.career-tip[open] summary{border-bottom:1px solid #d8e3f6}.career-copy{padding:0 15px;line-height:1.65;color:#334155}#guias{scroll-margin-top:16px}nav a{display:inline-block;padding:7px 4px;color:#174ea6;font-weight:bold}
 .job-card{border:1px solid #d8e3f6;border-radius:14px;padding:15px;margin:12px 0}.job-card h3{margin:0 0 10px;color:#174ea6}.job-card p{margin:7px 0}.job-card small{color:#566176}
+ 
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f1f5f9;color:#172b45;font-size:15px;line-height:1.6}
+header{background:linear-gradient(125deg,#0b2345,#174b94);padding:30px max(20px,calc((100% - 920px)/2)) 52px}
+.brand{font-size:25px;letter-spacing:2px}.tag{font-size:10px;letter-spacing:2px;color:#c4d9ff;font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.18;max-width:600px;margin:22px 0 8px}.hero-copy{color:#dce8fa;margin:0 0 18px;max-width:580px}
+main{max-width:960px;padding:0 16px}.card{border:1px solid #e1e8f0;border-radius:14px;padding:22px;box-shadow:0 3px 12px #16305208;margin-bottom:16px}
+h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;color:#142c4b}p{margin:10px 0}.intro{color:#52647a}
+nav.card{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 16px;font-size:13px}nav a{text-decoration:none}
+button,.btn-link{background:#174b94;border-radius:9px;font-size:14px;padding:13px 15px}.verde{background:#137653}
+#vagas-hoje .btn-link{text-align:left;background:#edf4ff;color:#174b94;border:1px solid #cbdcf5}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{border:1px solid #dce7f6;border-radius:10px;padding:12px 4px}.stat strong{font-size:24px}.stat span{font-size:11px}
+.legal{padding:12px 16px;font-size:13px;color:#52647a}.legal summary{cursor:pointer;font-weight:700;color:#253e5f}.legal-area{margin-top:24px}.legal:target{outline:2px solid #174b94}
+input{border-radius:9px}.career-tip{background:#f8fafc}footer{background:#0b2345;color:#dce8fa}
+@media(max-width:480px){.card{padding:16px}nav.card{padding:12px}h2{font-size:18px}.legal{padding:12px 16px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -174,18 +188,18 @@ font-size:13px;
 
 <header>
 <div class="brand">GE VAGAS</div>
-<div class="tag">Encontre • Divulgue • Ganhe</div>
+<div class="tag">PORTAL DE EMPREGOS E CARREIRA</div><h1>Seu próximo passo profissional começa aqui.</h1><p class="hero-copy">Encontre oportunidades, prepare sua candidatura e divulgue vagas.</p>
 <button id="geShareApp" type="button" style="max-width:340px;margin:14px auto 0;background:white;color:#155eef">📤 GE VAGAS COMPARTILHAR</button>
 </header>
 
 <main>
-<section class="card" aria-label="Loja de ofertas"><h2>🛍️ PRODUTOS VIP DA SHOPEE</h2><p class="intro">Conheça nossa nova vitrine de ofertas. Catálogo em preparação, acesso gratuito.</p><a class="btn-link" style="background:#c73e12;color:white" href="https://project67901.websitepublisher.ai/index.html">ACESSAR PRODUTOS VIP DA SHOPEE</a></section>
-<nav class="card" aria-label="Informações do site"><a href="#guias">📚 Dicas de carreira</a> · <a href="#sobre">Sobre</a> · <a href="#privacidade">Privacidade</a> · <a href="#termos">Termos</a> · <a href="#vagas-hoje">🔥 Vagas</a></nav>
-<section class="card" id="vagas-hoje"><h2>🔥 CONSULTAR VAGAS ATUAIS</h2><p class="intro">Consulte oportunidades diretamente nas fontes externas. Confirme a disponibilidade antes de se candidatar.</p><a class="btn-link" href="https://portal.gupy.io/" target="_blank" rel="noopener noreferrer">💼 Vagas gratuitas — Gupy</a><a class="btn-link" href="https://www.joonow.com/pt-br/vagas" target="_blank" rel="noopener noreferrer">💼 Vagas gratuitas — Joonow</a><p>Grupo RH temporariamente suspenso por segurança.</p></section><section class="card"><h2>💰 Modalidades de divulgação</h2><p>💼 Vaga gratuita: sem comissão confirmada.</p><p>💰 Vaga monetizada: somente com parceria e comissão verificadas. Nenhuma ativa no momento.</p><p>⭐ Vaga patrocinada: divulgação contratada por empresa. Nenhuma ativa no momento.</p><p>Google AdSense: receita variável, sujeita à aprovação e aos relatórios do Google.</p></section>
 
-<section class="card" id="sobre"><h2>Sobre o GE VAGAS</h2><p>O GE VAGAS é uma ferramenta independente de apoio à pesquisa e divulgação de oportunidades. A busca direciona a fontes externas para consulta das publicações originais. Não somos empregador e não garantimos contratação. Links identificados como afiliados podem gerar remuneração ao responsável pelo site conforme as regras do parceiro.</p></section>
-<section class="card" id="privacidade"><h2>Política de Privacidade</h2><p>Os campos da ferramenta são utilizados no navegador para montar pesquisas, links e textos. O contador de anúncios utiliza armazenamento local, que pode ser apagado nas configurações do navegador. Não insira documentos pessoais ou dados de candidatos nos campos de divulgação.</p><p>Ao acessar vagas ou compartilhar conteúdo, você poderá utilizar serviços externos sujeitos às respectivas políticas. O site utiliza código do Google AdSense. O Google e seus parceiros podem usar cookies e identificadores para publicidade, medição e prevenção de fraudes. Consulte <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR">como o Google utiliza dados de sites parceiros</a> e <a href="https://myadcenter.google.com/">as preferências de anúncios</a>.</p></section>
-<section class="card" id="termos"><h2>Termos de Uso</h2><p>Confira cada oportunidade na fonte original antes de divulgar ou se candidatar. Vagas podem ser alteradas ou encerradas. A ferramenta não garante disponibilidade, contratação ou ganhos. Utilize informações verdadeiras e respeite a privacidade dos candidatos e as regras dos canais de divulgação.</p></section>
+<nav class="card" aria-label="Informações do site"><a href="#guias">📚 Dicas de carreira</a> · <a href="#sobre">Sobre</a> · <a href="#privacidade">Privacidade</a> · <a href="#termos">Termos</a> · <a href="#vagas-hoje">🔥 Vagas</a></nav>
+<section class="card" id="vagas-hoje"><h2>Encontre sua próxima vaga</h2><p class="intro">Consulte oportunidades diretamente nas fontes externas. Confirme a disponibilidade antes de se candidatar.</p><a class="btn-link" href="https://portal.gupy.io/" target="_blank" rel="noopener noreferrer">Gupy · Consultar oportunidades →</a><a class="btn-link" href="https://www.joonow.com/pt-br/vagas" target="_blank" rel="noopener noreferrer">Joonow · Consultar oportunidades →</a><p>Uma fonte anterior foi suspensa por segurança.</p></section><section class="card"><h2>Modalidades de divulgação</h2><p>💼 Vaga gratuita: sem comissão confirmada.</p><p>💰 Vaga monetizada: somente com parceria e comissão verificadas. Nenhuma ativa no momento.</p><p>⭐ Vaga patrocinada: divulgação contratada por empresa. Nenhuma ativa no momento.</p><p>Google AdSense: receita variável, sujeita à aprovação e aos relatórios do Google.</p></section>
+
+
+
+
 
 <section class="card">
 <h2>Boas oportunidades começam aqui. 💼</h2>
@@ -211,10 +225,10 @@ Encontre vagas, prepare anúncios e organize suas divulgações em um só lugar.
 </div>
 </section>
 
-<!-- BUSCA ASSISTIDA --><section class="card"><h2>🔎 BUSCAR VAGAS</h2><p class="intro">Pesquise nas fontes externas acima. Copie o link original da oportunidade para criar sua divulgação abaixo.</p></section><!-- CRIAR DIVULGAÇÃO -->
+<!-- BUSCA ASSISTIDA --><section class="card"><h2>Pesquisar oportunidades</h2><p class="intro">Pesquise nas fontes externas acima. Copie o link original da oportunidade para criar sua divulgação abaixo.</p></section><!-- CRIAR DIVULGAÇÃO -->
 
 <section class="card">
-<h2>📢 CRIAR DIVULGAÇÃO</h2>
+<h2>Criar divulgação</h2>
 
 <p class="intro">
 Depois de selecionar sua oportunidade, preencha os dados para criar seu anúncio.
@@ -256,12 +270,12 @@ Depois de selecionar sua oportunidade, preencha os dados para criar seu anúncio
 </div>
 </section>
 
-<section class="card" id="guias"><h2>📚 DICAS DE CARREIRA</h2><p class="intro">Selecione um assunto para ler as orientações.</p>
+<section class="card" id="guias"><h2>Guias de carreira</h2><p class="intro">Selecione um assunto para ler as orientações.</p>
 <details class="career-tip"><summary>Como preparar um currículo para a vaga certa</summary><div class="career-copy"><p>Leia os requisitos da oportunidade antes de montar seu currículo. Organize as experiências da mais recente para a mais antiga, indicando cargo, período e atividades realizadas. Para uma vaga de logística, por exemplo, destaque experiências reais com estoque, conferência e inventário. Para funções administrativas, mencione sistemas e rotinas que você realmente conhece.</p><p>Se procura o primeiro emprego, inclua cursos, projetos escolares e atividades voluntárias relevantes. Informe telefone e e-mail atualizados, sem divulgar CPF ou documentos pessoais. Revise o texto e salve em PDF. Use um nome de arquivo que facilite a identificação pelo recrutador.</p></div></details>
 <details class="career-tip"><summary>Como se preparar para entrevistas</summary><div class="career-copy"><p>Pesquise a empresa e releia os requisitos da vaga. Prepare exemplos reais de situações em que resolveu problemas ou trabalhou em equipe. Explique o contexto, sua contribuição e o resultado. Confirme horário e endereço; para entrevistas online, teste o áudio e a conexão.</p><p>Pergunte sobre jornada, responsabilidades e próximas etapas da seleção. Não invente qualificações: explique o que já sabe fazer e o que está disposto a aprender. Após a entrevista, anote as informações importantes para acompanhar o processo.</p></div></details>
 <details class="career-tip"><summary>Organize sua busca de emprego</summary><div class="career-copy"><p>Pesquise cargos semelhantes, como auxiliar de estoque e auxiliar de logística. Confira a localização, jornada e deslocamento. Registre empresa, cargo, data de candidatura e endereço da vaga em uma planilha para acompanhar retornos e evitar candidaturas duplicadas.</p><p>Consulte sempre a publicação original para confirmar se a vaga continua disponível. Reserve um horário para buscar novas oportunidades e atualizar seu currículo conforme os requisitos, sem alterar fatos sobre sua experiência.</p></div></details>
 <details class="career-tip"><summary>Evite golpes em vagas de emprego</summary><div class="career-copy"><p>Desconfie de contratação garantida, cobranças antecipadas e solicitações de senhas ou códigos de confirmação. Verifique o domínio e os canais oficiais da empresa antes de enviar documentos. Não transfira dinheiro para liberar entrevistas.</p><p>Ao divulgar oportunidades, mantenha os requisitos, cargo e localização fiéis à fonte original. Não invente salários ou benefícios e informe quando utilizar links de afiliado. Se a vaga estiver encerrada, interrompa a divulgação.</p></div></details></section>
-</main>
+<section class="card" aria-label="Loja de ofertas"><h2>🛍️ PRODUTOS VIP DA SHOPEE</h2><p class="intro">Conheça nossa nova vitrine de ofertas. Catálogo em preparação, acesso gratuito.</p><a class="btn-link" style="background:#c73e12;color:white" href="https://project67901.websitepublisher.ai/index.html">ACESSAR PRODUTOS VIP DA SHOPEE</a></section><div class="legal-area"><details class="card legal" id="sobre"><summary>Sobre o GE VAGAS</summary><p>O GE VAGAS é uma ferramenta independente de apoio à pesquisa e divulgação de oportunidades. A busca direciona a fontes externas para consulta das publicações originais. Não somos empregador e não garantimos contratação. Links identificados como afiliados podem gerar remuneração ao responsável pelo site conforme as regras do parceiro.</p></details><details class="card legal" id="privacidade"><summary>Política de Privacidade</summary><p>Os campos da ferramenta são utilizados no navegador para montar pesquisas, links e textos. O contador de anúncios utiliza armazenamento local, que pode ser apagado nas configurações do navegador. Não insira documentos pessoais ou dados de candidatos nos campos de divulgação.</p><p>Ao acessar vagas ou compartilhar conteúdo, você poderá utilizar serviços externos sujeitos às respectivas políticas. O site utiliza código do Google AdSense. O Google e seus parceiros podem usar cookies e identificadores para publicidade, medição e prevenção de fraudes. Consulte <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR">como o Google utiliza dados de sites parceiros</a> e <a href="https://myadcenter.google.com/">as preferências de anúncios</a>.</p></details><details class="card legal" id="termos"><summary>Termos de Uso</summary><p>Confira cada oportunidade na fonte original antes de divulgar ou se candidatar. Vagas podem ser alteradas ou encerradas. A ferramenta não garante disponibilidade, contratação ou ganhos. Utilize informações verdadeiras e respeite a privacidade dos candidatos e as regras dos canais de divulgação.</p></details></div></main>
 
 <footer>
 GE VAGAS • Encontre • Divulgue • Ganhe
@@ -400,7 +414,7 @@ if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==
 try{await navigator.clipboard.writeText(data.text+' '+url);alert('Link do GE VAGAS copiado!');}catch(e){window.prompt('Copie o link do aplicativo:',url);}
 });
 </script>
-</body>
+<script>document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true;}));</script></body>
 </html>
 
 
