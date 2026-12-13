@@ -178,7 +178,7 @@ button,.btn-link{background:#174b94;border-radius:9px;font-size:14px;padding:13p
 .legal{padding:12px 16px;font-size:13px;color:#52647a}.legal summary{cursor:pointer;font-weight:700;color:#253e5f}.legal-area{margin-top:24px}.legal:target{outline:2px solid #174b94}
 input{border-radius:9px}.career-tip{background:#f8fafc}footer{background:#0b2345;color:#dce8fa}
 @media(max-width:480px){.card{padding:16px}nav.card{padding:12px}h2{font-size:18px}.legal{padding:12px 16px}}
-</style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:16px 8px;border:1px solid #dce6f3;border-radius:12px;color:#174b94;text-decoration:none}.tiles svg,.bottom-nav svg{width:25px;height:25px}.tiles small{font-size:11px;color:#52647a}.tiles strong{font-size:14px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #dce6f3;display:flex;justify-content:space-around;z-index:10;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}.bottom-nav a{display:flex;flex-direction:column;align-items:center;font-size:11px;text-decoration:none;gap:2px}body{padding-bottom:75px}section{scroll-margin-top:12px}#buscaPortal{max-width:600px;display:grid;gap:8px}#buscaPortal button{background:#2563eb;margin:0}footer a{color:white}.saved-row{border-bottom:1px solid #dce6f3;padding:12px 0}.saved-row p{white-space:pre-line;overflow-wrap:anywhere}.saved-row button{width:auto}a:focus-visible,button:focus-visible{outline:3px solid #e6a700;outline-offset:3px}</style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,20 +189,20 @@ input{border-radius:9px}.career-tip{background:#f8fafc}footer{background:#0b2345
 <header>
 <div class="brand">GE VAGAS</div>
 <div class="tag">PORTAL DE EMPREGOS E CARREIRA</div><h1>Seu próximo passo profissional começa aqui.</h1><p class="hero-copy">Encontre oportunidades, prepare sua candidatura e divulgue vagas.</p>
-<button id="geShareApp" type="button" style="max-width:340px;margin:14px auto 0;background:white;color:#155eef">📤 GE VAGAS COMPARTILHAR</button>
+<form id="buscaPortal"><input id="buscaCargo" aria-label="Cargo ou profissão" placeholder="Cargo ou profissão"><input id="buscaCidade" aria-label="Cidade ou estado" placeholder="Cidade ou estado"><button type="submit">Buscar vagas</button></form><button id="geShareApp" type="button" style="max-width:340px;margin:14px auto 0;background:white;color:#155eef">📤 GE VAGAS COMPARTILHAR</button>
 </header>
 
 <main>
 
-<nav class="card" aria-label="Informações do site"><a href="#guias">📚 Dicas de carreira</a> · <a href="#sobre">Sobre</a> · <a href="#privacidade">Privacidade</a> · <a href="#termos">Termos</a> · <a href="#vagas-hoje">🔥 Vagas</a></nav>
-<section class="card" id="vagas-hoje"><h2>Encontre sua próxima vaga</h2><p class="intro">Consulte oportunidades diretamente nas fontes externas. Confirme a disponibilidade antes de se candidatar.</p><a class="btn-link" href="https://portal.gupy.io/" target="_blank" rel="noopener noreferrer">Gupy · Consultar oportunidades →</a><a class="btn-link" href="https://www.joonow.com/pt-br/vagas" target="_blank" rel="noopener noreferrer">Joonow · Consultar oportunidades →</a><p>Uma fonte anterior foi suspensa por segurança.</p></section><section class="card"><h2>Modalidades de divulgação</h2><p>💼 Vaga gratuita: sem comissão confirmada.</p><p>💰 Vaga monetizada: somente com parceria e comissão verificadas. Nenhuma ativa no momento.</p><p>⭐ Vaga patrocinada: divulgação contratada por empresa. Nenhuma ativa no momento.</p><p>Google AdSense: receita variável, sujeita à aprovação e aos relatórios do Google.</p></section>
+<section class="card" id="central"><h2>Central de oportunidades</h2><div class="tiles"><a href="#vagas-hoje"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3z M8 7V3h8v4 M3 12h18"/></svg><strong>Vagas gratuitas</strong><small>Buscar oportunidades</small></a><a href="#monetizadas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v15H3z M15 10h6v5h-6z"/></svg><strong>Vagas monetizadas</strong><small>Parcerias e comissões</small></a><a href="#patrocinadas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h5l12-6v16L8 14H3z M6 14l2 7"/></svg><strong>Vagas patrocinadas</strong><small>Divulgação empresarial</small></a><a href="#criar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M12 8v8 M8 12h8"/></svg><strong>Criar anúncio</strong><small>Preparar divulgação</small></a><a href="#minhas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><strong>Minhas vagas</strong><small>Divulgações salvas</small></a><a href="#guias"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l10-5 10 5-10 5z M6 10v7l6 3 6-3v-7"/></svg><strong>Dicas de carreira</strong><small>Guias profissionais</small></a></div></section>
+<section class="card" id="vagas-hoje"><h2>Encontre sua próxima vaga</h2><p class="intro">Consulte oportunidades diretamente nas fontes externas. Confirme a disponibilidade antes de se candidatar.</p><a class="btn-link" href="https://portal.gupy.io/" target="_blank" rel="noopener noreferrer">Gupy · Consultar oportunidades →</a><a class="btn-link" href="https://www.joonow.com/pt-br/vagas" target="_blank" rel="noopener noreferrer">Joonow · Consultar oportunidades →</a><p id="buscaResumo" class="intro" aria-live="polite"></p></section><section class="card" id="monetizadas"><h2>Vagas monetizadas</h2><p class="intro">Nenhuma parceria com comissão confirmada está ativa no momento.</p></section><section class="card" id="patrocinadas"><h2>Vagas patrocinadas</h2><p class="intro">Nenhuma divulgação empresarial contratada está ativa. Prepare uma divulgação gratuita abaixo.</p><a class="btn-link" href="#criar">Criar divulgação</a></section>
 
 
 
 
 
-<section class="card">
-<h2>Boas oportunidades começam aqui. 💼</h2>
+<section class="card" id="painel">
+<h2>Meu painel de divulgação</h2><p class="intro">Indicadores locais deste dispositivo. Receitas e cliques reais não estão integrados. Consulte o <a href="https://adsense.google.com/" target="_blank" rel="noopener noreferrer">Google AdSense</a> para relatórios da sua conta.</p>
 <p class="intro">
 Encontre vagas, prepare anúncios e organize suas divulgações em um só lugar.
 </p>
@@ -225,9 +225,9 @@ Encontre vagas, prepare anúncios e organize suas divulgações em um só lugar.
 </div>
 </section>
 
-<!-- BUSCA ASSISTIDA --><section class="card"><h2>Pesquisar oportunidades</h2><p class="intro">Pesquise nas fontes externas acima. Copie o link original da oportunidade para criar sua divulgação abaixo.</p></section><!-- CRIAR DIVULGAÇÃO -->
+<!-- CRIAR DIVULGAÇÃO -->
 
-<section class="card">
+<section class="card" id="criar">
 <h2>Criar divulgação</h2>
 
 <p class="intro">
@@ -255,7 +255,7 @@ Depois de selecionar sua oportunidade, preencha os dados para criar seu anúncio
 
 <div id="acoes" style="display:none">
 
-<button type="button" onclick="copiarTexto()">
+<button type="button" onclick="salvarVaga()">Salvar divulgação</button><button type="button" onclick="copiarTexto()">
 📋 COPIAR TEXTO
 </button>
 
@@ -270,7 +270,7 @@ Depois de selecionar sua oportunidade, preencha os dados para criar seu anúncio
 </div>
 </section>
 
-<section class="card" id="guias"><h2>Guias de carreira</h2><p class="intro">Selecione um assunto para ler as orientações.</p>
+<section class="card" id="minhas"><h2>Minhas vagas</h2><p class="intro">Divulgações salvas neste dispositivo.</p><div id="listaSalvas"></div></section><section class="card" id="guias"><h2>Guias de carreira</h2><p class="intro">Selecione um assunto para ler as orientações.</p>
 <details class="career-tip"><summary>Como preparar um currículo para a vaga certa</summary><div class="career-copy"><p>Leia os requisitos da oportunidade antes de montar seu currículo. Organize as experiências da mais recente para a mais antiga, indicando cargo, período e atividades realizadas. Para uma vaga de logística, por exemplo, destaque experiências reais com estoque, conferência e inventário. Para funções administrativas, mencione sistemas e rotinas que você realmente conhece.</p><p>Se procura o primeiro emprego, inclua cursos, projetos escolares e atividades voluntárias relevantes. Informe telefone e e-mail atualizados, sem divulgar CPF ou documentos pessoais. Revise o texto e salve em PDF. Use um nome de arquivo que facilite a identificação pelo recrutador.</p></div></details>
 <details class="career-tip"><summary>Como se preparar para entrevistas</summary><div class="career-copy"><p>Pesquise a empresa e releia os requisitos da vaga. Prepare exemplos reais de situações em que resolveu problemas ou trabalhou em equipe. Explique o contexto, sua contribuição e o resultado. Confirme horário e endereço; para entrevistas online, teste o áudio e a conexão.</p><p>Pergunte sobre jornada, responsabilidades e próximas etapas da seleção. Não invente qualificações: explique o que já sabe fazer e o que está disposto a aprender. Após a entrevista, anote as informações importantes para acompanhar o processo.</p></div></details>
 <details class="career-tip"><summary>Organize sua busca de emprego</summary><div class="career-copy"><p>Pesquise cargos semelhantes, como auxiliar de estoque e auxiliar de logística. Confira a localização, jornada e deslocamento. Registre empresa, cargo, data de candidatura e endereço da vaga em uma planilha para acompanhar retornos e evitar candidaturas duplicadas.</p><p>Consulte sempre a publicação original para confirmar se a vaga continua disponível. Reserve um horário para buscar novas oportunidades e atualizar seu currículo conforme os requisitos, sem alterar fatos sobre sua experiência.</p></div></details>
@@ -279,7 +279,7 @@ Depois de selecionar sua oportunidade, preencha os dados para criar seu anúncio
 
 <footer>
 GE VAGAS • Encontre • Divulgue • Ganhe
-</footer>
+<div><a href="#sobre">Sobre</a> · <a href="#privacidade">Privacidade</a> · <a href="#termos">Termos</a></div></footer><nav class="bottom-nav" aria-label="Navegação principal"><a href="#central"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10H3z"/></svg><span>Início</span></a><a href="#vagas-hoje"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6"/></svg><span>Vagas</span></a><a href="#minhas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Salvos</span></a><a href="#painel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z"/></svg><span>Painel</span></a></nav>
 
 <script>
 
@@ -414,7 +414,14 @@ if(navigator.share){try{await navigator.share(data);return;}catch(e){if(e.name==
 try{await navigator.clipboard.writeText(data.text+' '+url);alert('Link do GE VAGAS copiado!');}catch(e){window.prompt('Copie o link do aplicativo:',url);}
 });
 </script>
-<script>document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true;}));</script></body>
+<script>document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.hash.slice(1));if(t&&t.tagName==='DETAILS')t.open=true;}));</script><script>
+let vagasSalvas=[];try{vagasSalvas=JSON.parse(localStorage.getItem('geVagasSalvas')||'[]');if(!Array.isArray(vagasSalvas))vagasSalvas=[];}catch{}
+function renderSalvas(){const el=document.getElementById('listaSalvas');el.replaceChildren();document.getElementById('salvas').textContent=vagasSalvas.length;if(!vagasSalvas.length)el.textContent='Nenhuma divulgação salva.';vagasSalvas.forEach((v,i)=>{const row=document.createElement('div');row.className='saved-row';const p=document.createElement('p');p.textContent=v;const b=document.createElement('button');b.textContent='Excluir';b.onclick=()=>{vagasSalvas.splice(i,1);localStorage.setItem('geVagasSalvas',JSON.stringify(vagasSalvas));renderSalvas()};row.append(p,b);el.append(row)})}
+function salvarVaga(){if(!textoAtual)return;if(!vagasSalvas.includes(textoAtual)){vagasSalvas.push(textoAtual);localStorage.setItem('geVagasSalvas',JSON.stringify(vagasSalvas));renderSalvas()}location.hash='minhas'}
+renderSalvas();
+document.getElementById('buscaPortal').addEventListener('submit',e=>{e.preventDefault();const q=[document.getElementById('buscaCargo').value.trim(),document.getElementById('buscaCidade').value.trim()].filter(Boolean).join(' ');const a=document.querySelector('#vagas-hoje a');a.href=q?'https://www.google.com/search?q='+encodeURIComponent('site:portal.gupy.io '+q):'https://portal.gupy.io/';a.textContent=q?'Pesquisar na Gupy via Google →':'Gupy · Consultar oportunidades →';document.getElementById('buscaResumo').textContent=q?'Pesquisa externa por '+q+'. Confirme a disponibilidade na fonte original. Joonow abre o portal geral.':'';location.hash='vagas-hoje'});
+document.querySelectorAll('footer a').forEach(a=>a.addEventListener('click',()=>{const d=document.querySelector(a.hash);if(d)d.open=true}));
+</script></body>
 </html>
 
 
