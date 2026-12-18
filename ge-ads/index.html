@@ -8,6 +8,20 @@ if(!r||!a)return wait('Sem dados','Confira as consultas da Shopee e do Google Ad
 if(a.days===30||r.period!==({0:'today',1:'yesterday',7:'7'})[a.days])return wait('Períodos distintos','Selecione Hoje, Ontem ou 7 dias.');
 if(!r.completeReport||a.partial)return wait('Dados parciais','A consulta não retornou todas as páginas.');
 if(!l)return wait('Verificar acesso','Não foi possível consultar os vínculos de SubID.');
+const valid=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(Number(v));
+const allSales=r.sample.filter(n=>['PENDING','COMPLETED','APPROVED'].includes(n.conversionStatus)&&valid(n.netCommission));
+const allNet=allSales.length&&allSales.every(n=>valid(n.netCommission))?allSales.reduce((sum,n)=>sum+Number(n.netCommission),0):NaN;
+const allCost=a.rows.length&&a.rows.every(t=>t.customer?.currencyCode==='BRL'&&t.customer.timeZone==='America/Sao_Paulo'&&valid(t.metrics?.costMicros))?a.rows.reduce((sum,t)=>sum+Number(t.metrics.costMicros),0)/1e6:NaN;
+const general=()=>{
+ if(!Number.isFinite(allNet)||!Number.isFinite(allCost))return null;
+ const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const ratio=allCost>0?(allNet/allCost).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'×':'Sem gasto';
+ const result=fmt(allNet-allCost);
+ const roi=allCost>0?(((allNet-allCost)/allCost)*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'Sem gasto';
+ return {mode:'general',values:[fmt(allNet),result,ratio],est:[fmt(allNet),result,ratio,roi],status:'Sem atribuição por campanha',why:'Comparativo geral: comissão Shopee estimada de '+fmt(allNet)+' dividida pelo investimento total Google Ads de '+fmt(allCost)+'. ROAS '+ratio+' e ROI '+roi+'. Este número NÃO prova que as vendas vieram dos anúncios; inclui conversões Shopee sem vínculo confirmado por SubID.'};
+};
+const fallback=general();
+if(!l)return fallback||wait('Verificar acesso','Não foi possível consultar os vínculos de SubID; o comparativo geral também não pôde ser calculado.');
 const map=new Map();
 for(const x of l){
 if(x.ad_platform!=='google'||String(x.ad_account_id)!==a.account||!x.sub_id||!x.ad_campaign_id)continue;
@@ -23,12 +37,12 @@ if(!codes.has(code))continue;
 if(l.some(x=>x.sub_id===code&&(x.ad_platform!=='google'||String(x.ad_account_id)!==a.account||String(x.ad_campaign_id)!==cid))||map.has(code)&&map.get(code)!==cid)return wait('Conflito de ID','O código está associado a outra campanha.');
 if(!map.has(code)){map.set(code,cid);detected.push(code+' → '+(row.campaign.name||cid))}
 }}
-if(!map.size)return wait('Sem vínculo','Nenhum vínculo cadastrado ou código correspondente encontrado. '+(a.scan?'Links curtos podem ocultar o SubID.':'Leitura dos links incompleta.')+' A Shopee retornou '+codes.size+' códigos distintos.');
+if(!map.size)return fallback||wait('Sem vínculo','Nenhum vínculo cadastrado ou código correspondente encontrado. A Shopee retornou '+codes.size+' códigos distintos; comparativo geral indisponível.');
 const rows=a.rows.filter(t=>[...map.values()].includes(String(t.campaign?.id)));
-if(!rows.length)return wait('Sem campanha','Nenhuma campanha vinculada apareceu no período.');
+if(!rows.length)return fallback||wait('Sem campanha','Nenhuma campanha vinculada apareceu no período; comparativo geral indisponível.');
 const ids=new Set(rows.map(t=>String(t.campaign.id)));
 const sales=r.sample.filter(n=>ids.has(map.get(n.trackingCode))&&['PENDING','COMPLETED','APPROVED'].includes(n.conversionStatus));
-if(!sales.length)return wait('Sem vendas','Nenhuma conversão válida com o SubID das campanhas vinculadas neste período.');
+if(!sales.length)return fallback||wait('Sem vendas','Nenhuma conversão válida com o SubID das campanhas vinculadas neste período; comparativo geral indisponível.');
 const valid=v=>/^\d+(\.\d+)?$/.test(String(v))&&Number.isFinite(Number(v));
 const sum=(list,k)=>list.every(x=>valid(x[k]))?list.reduce((s,x)=>s+Number(x[k]),0):NaN;
 const fmt=v=>Number.isFinite(v)?money(v):'Indisponível';
@@ -52,6 +66,8 @@ return {values:est.slice(0,3),est,real,status,why};
 }
 function render(){
 const state=calculate(ads,sh,links);
+const labels=state.mode==='general'?['Comissão Shopee geral · não atribuída','Resultado geral estimado','ROAS geral · não atribuído']:['Comissão de tráfego pago · estimada','Resultado estimado','ROAS estimado'];
+[1,2,3].forEach((n,i)=>{const el=document.getElementById('gefront'+n);if(el?.parentElement?.querySelector('small'))el.parentElement.querySelector('small').textContent=labels[i]});
 state.values.forEach((v,i)=>{const el=document.getElementById('gefront'+(i+1));if(el){el.textContent=v;el.style.fontSize=/^R\$|^\d/.test(v)?'':'15px';el.style.overflowWrap='anywhere';const extra=document.getElementById('gePaidLine'+i);if(extra){extra.textContent=state.est?((i===2?'ROI estimado '+state.est[3]+'\n':'')+(state.real?['Aprovada ','Com aprovações ','ROAS real '][i]+state.real[i]+(i===2?'\nROI real '+state.real[3]:''):state.status)):''}}});
 return state.why;
 }
