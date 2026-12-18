@@ -43,7 +43,7 @@ if(!rows.length)return fallback||wait('Sem campanha','Nenhuma campanha vinculada
 const ids=new Set(rows.map(t=>String(t.campaign.id)));
 const sales=r.sample.filter(n=>ids.has(map.get(n.trackingCode))&&['PENDING','COMPLETED','APPROVED'].includes(n.conversionStatus));
 if(!sales.length)return fallback||wait('Sem vendas','Nenhuma conversão válida com o SubID das campanhas vinculadas neste período; comparativo geral indisponível.');
-const valid=v=>/^\d+(\.\d+)?$/.test(String(v))&&Number.isFinite(Number(v));
+
 const sum=(list,k)=>list.every(x=>valid(x[k]))?list.reduce((s,x)=>s+Number(x[k]),0):NaN;
 const fmt=v=>Number.isFinite(v)?money(v):'Indisponível';
 const estimate=fmt(sum(sales,'netCommission'));
