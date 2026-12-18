@@ -65,9 +65,9 @@ function renderFinance(panel){
  button.onclick=async()=>{button.disabled=period.disabled=true;grid.replaceChildren();status.textContent='Consultando Shopee e Google Ads…';try{
   const [sh,accounts]=await Promise.all([invoke('ge-bot-shopee-diagnostic',{period:period.value}),invoke('ge-bot-google-oauth',{action:'accounts'})]);
   if(sh.status!=='financial_sample'||!Array.isArray(sh.sample))throw Error('Shopee: '+String(sh.status||'relatório indisponível'));
-  const rows=sh.sample,valid=rows.filter(x=>x.netCommission!=null&&String(x.netCommission).trim()!==''&&Number.isFinite(Number(x.netCommission))),sum=valid.reduce((a,x)=>a+Number(x.netCommission),0),pending=rows.filter(x=>x.conversionStatus==='PENDING'),cancelled=rows.filter(x=>x.conversionStatus==='CANCELLED');
+  const rows=sh.sample,pending=rows.filter(x=>x.conversionStatus==='PENDING'),pendingValid=pending.filter(x=>x.netCommission!=null&&String(x.netCommission).trim()!==''&&Number.isFinite(Number(x.netCommission))),pendingSum=pendingValid.reduce((a,x)=>a+Number(x.netCommission),0),cancelled=rows.filter(x=>x.conversionStatus==='CANCELLED');
   const add=(label,value)=>{const t=document.createElement('div');t.className='ga-tile';const cap=document.createElement('small');cap.textContent=label;const val=document.createElement('strong');val.textContent=value;t.append(cap,val);grid.append(t);};
-  add(sh.completeReport?'Comissão líquida no relatório':'Comissão líquida na amostra',valid.length===rows.length?sum.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Incompleta');
+  add(sh.completeReport?'Comissão líquida pendente no relatório':'Comissão líquida pendente na amostra',pendingValid.length===pending.length?pendingSum.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Incompleta');add('Comissão aprovada','Não confirmada pela Shopee');
   add('Conversões retornadas',String(rows.length));add('Pendentes',String(pending.length));add('Canceladas',String(cancelled.length));
   if(accounts.status!=='accounts_retrieved')throw Error('Google Ads: '+String(accounts.status||'contas indisponíveis'));
   const ids=(accounts.accounts||[]).map(x=>String(x).replace(/^customers\//,''));let selected='';try{selected=localStorage.getItem('geGoogleAccount')||''}catch{}if(!ids.includes(selected))selected=ids.length===1?ids[0]:'';
