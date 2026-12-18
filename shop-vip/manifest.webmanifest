@@ -1,1 +1,18 @@
-{"id":"/index.html","name":"PRODUTOS VIP SHOPEE","short_name":"VIP SHOPEE","start_url":"/index.html","scope":"/shop-vip/","display":"standalone","background_color":"#f5f5f5","theme_color":"#ee4d2d","icons":[{"src":"/shop-vip/vip-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "id": "/shop-vip/",
+  "name": "SHOP VIP BRASIL",
+  "short_name": "SHOP VIP",
+  "start_url": "/shop-vip/",
+  "scope": "/shop-vip/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#ee4d2d",
+  "icons": [
+    {
+      "src": "/shop-vip/vip-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
