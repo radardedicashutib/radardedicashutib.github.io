@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shell-v1";
+const CACHE = "robo-ofertas-shell-v1";\nconst CACHE_PREFIX = "robo-ofertas-";
 const CORE = [
   "/robo-de-ofertas/",
   "/robo-de-ofertas/index.html",
@@ -14,7 +14,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+      keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key))
     ))
   );
   self.clients.claim();
