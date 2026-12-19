@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shop-vip-v7";
+const CACHE = "robo-ofertas-shop-vip-v8";
 const PREFIX = "robo-ofertas-shop-vip-";
 const CORE = [
   "/shop-vip/",
@@ -30,6 +30,13 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const req=event.request, url=new URL(req.url);
   if(req.method!=="GET"||url.origin!==self.location.origin||!url.pathname.startsWith("/shop-vip/")) return;
+  if(["/shop-vip/supabase-config.js","/shop-vip/admin-guard.js"].includes(url.pathname)){
+    event.respondWith(fetch(req,{cache:"no-store"}).then(res=>{
+      if(res.ok&&res.type==="basic"){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
+      return res;
+    }).catch(()=>caches.match(req)));
+    return;
+  }
   if(req.mode==="navigate"||req.destination==="document"){
     event.respondWith(fetch(req).then(res=>{
       if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
