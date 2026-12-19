@@ -93,7 +93,8 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
   if(error||!data.session){location.replace('login.html');return;}
   const {data:admin,error:adminError}=await client.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
   if(adminError||!admin){await client.auth.signOut();location.replace('login.html');return;}
-  document.body.classList.add('admin-authorized');\n  const top=document.querySelector('.topright');
+  document.body.classList.add('admin-authorized');
+  const top=document.querySelector('.topright');
   if(top){const btn=document.createElement('button');btn.className='pill';btn.textContent='Sair';btn.type='button';btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});top.appendChild(btn);}
  }catch(_){location.replace('login.html');}
 })();
