@@ -3,7 +3,7 @@
   const login = "login.html";
   const allowedEmail = "geesportesrusticorustico@gmail.com";
   const cfg = window.ROBO_SUPABASE_CONFIG || {};
-  const base = (cfg.url || "").replace(/\\/shop-vip\\/?$/, "");
+  const base = (cfg.url || "").replace(/\/shop-vip\/?$/, "");
   const goLogin = () => location.replace(login);
   try {
     if (!base || !cfg.anonKey) return goLogin();
