@@ -1,18 +1,14 @@
 {
   "id": "/shop-vip/",
-  "name": "SHOP VIP BRASIL",
-  "short_name": "SHOP VIP",
+  "name": "ROBO DE OFERTAS",
+  "short_name": "ROBO",
+  "description": "Central inteligente de ofertas, afiliados e campanhas.",
+  "lang": "pt-BR",
   "start_url": "/shop-vip/",
   "scope": "/shop-vip/",
   "display": "standalone",
-  "background_color": "#f5f5f5",
-  "theme_color": "#ee4d2d",
-  "icons": [
-    {
-      "src": "/shop-vip/vip-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "orientation": "any",
+  "background_color": "#080d1b",
+  "theme_color": "#0b1020",
+  "icons": [{"src": "/shop-vip/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
 }
