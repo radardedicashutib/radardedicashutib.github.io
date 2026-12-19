@@ -15,7 +15,7 @@ try{
  const email=document.querySelector('#email').value.trim();
  const password=document.querySelector('#password').value;
  // Usa exatamente o endpoint de autenticação que já funciona na SHOP VIP antiga.
- const base=cfg.url.replace(/\\/shop-vip\\/?$/,'');
+ const base=cfg.url.replace(/\/shop-vip\/?$/,'');
  const response=await fetch(base+'/shop-vip/auth/v1/token?grant_type=password',{
    method:'POST',
    headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
