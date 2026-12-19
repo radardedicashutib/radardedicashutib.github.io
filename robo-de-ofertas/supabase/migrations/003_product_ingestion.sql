@@ -1,17 +1,14 @@
 -- ROBO DE OFERTAS
--- Draft migration only. Review against the live schema and backup before applying.
--- This migration intentionally does not create publication permissions or jobs.
+-- Migration 003: product ingestion metadata.
+-- Apply only in the NEW/staging project after 001 and 002.
+-- Core product fields already defined by 001 are intentionally not repeated.
 
 alter table public.products
-  add column if not exists source_platform text,
   add column if not exists source_item_id text,
-  add column if not exists source_url text,
   add column if not exists canonical_url text,
   add column if not exists seller_name text,
   add column if not exists currency text,
   add column if not exists observed_price numeric(14,2),
-  add column if not exists commission_estimated numeric(14,2),
-  add column if not exists commission_confirmed numeric(14,2),
   add column if not exists commission_currency text,
   add column if not exists category_suggested text,
   add column if not exists quality_score smallint,
@@ -21,17 +18,33 @@ alter table public.products
   add column if not exists validated_at timestamptz,
   add column if not exists duplicate_of uuid;
 
-alter table public.products
-  add constraint products_quality_score_range
-  check (quality_score is null or quality_score between 0 and 100);
+-- Make the migration safe to re-run in a disposable staging database.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'products_quality_score_range'
+      and conrelid = 'public.products'::regclass
+  ) then
+    alter table public.products
+      add constraint products_quality_score_range
+      check (quality_score is null or quality_score between 0 and 100);
+  end if;
 
-alter table public.products
-  add constraint products_ingestion_status_allowed
-  check (ingestion_status in (
-    'received','normalized','review_required','validated',
-    'approved','queued','published','duplicate_candidate',
-    'rejected','unavailable','blocked','failed'
-  ));
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'products_ingestion_status_allowed'
+      and conrelid = 'public.products'::regclass
+  ) then
+    alter table public.products
+      add constraint products_ingestion_status_allowed
+      check (ingestion_status in (
+        'received','normalized','review_required','validated',
+        'approved','queued','published','duplicate_candidate',
+        'rejected','unavailable','blocked','failed'
+      ));
+  end if;
+end $$;
 
 create index if not exists products_source_identity_idx
   on public.products (source_platform, source_item_id)
