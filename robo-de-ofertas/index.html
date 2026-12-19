@@ -17,13 +17,36 @@
 <nav class="quick" aria-label="Atalhos"><a href="#ofertas"><i>▣</i>Ofertas</a><a href="#cupons"><i>％</i>Cupons</a><a href="#achadinhos"><i>◇</i>Achadinhos</a><a href="#novidades"><i>✧</i>Novidades</a></nav>
 <div class="sectionhead"><h2>Explore as ofertas</h2><span>Escolha uma categoria</span></div>
 <nav class="filters" id="filters"><button class="active" data-cat="Todos">▦ Todos</button><button data-cat="Destaques VIP">☆ Destaques VIP</button><button data-cat="Top 10">♜ Top 10</button><button data-cat="Mais vendidos">↗ Mais vendidos</button><button data-cat="Bem avaliados">✧ Bem avaliados</button></nav>
-<section id="ofertas"><div class="sectionhead"><h2>Vitrine de ofertas</h2><span>Atualizações em breve</span></div><div class="products" id="products">
-<article class="product"><div class="photo">✧</div><div class="productbody"><small>DESTAQUE VIP</small><h3>Espaço reservado para oferta</h3><div class="price">—</div><p class="placeholder">Produto e preço serão exibidos quando a fonte de ofertas estiver conectada.</p></div></article>
-<article class="product"><div class="photo">◇</div><div class="productbody"><small>ACHADINHO</small><h3>Espaço reservado para produto</h3><div class="price">—</div><p class="placeholder">Nenhum preço ou desconto fictício será mostrado.</p></div></article>
-<article class="product"><div class="photo">▣</div><div class="productbody"><small>NOVIDADE</small><h3>Novas ofertas aparecerão aqui</h3><div class="price">—</div><p class="placeholder">A vitrine receberá dados reais após a integração.</p></div></article>
-<article class="product"><div class="photo">☆</div><div class="productbody"><small>TOP 10</small><h3>Seleção de produtos em preparação</h3><div class="price">—</div><p class="placeholder">Classificação baseada em dados reais, quando disponível.</p></div></article>
-</div></section>
+<section id="ofertas"><div class="sectionhead"><h2>Vitrine de ofertas</h2><span>Atualizações em breve</span></div><div class="products" id="products"><div class="empty" id="catalogState"><b>Vitrine pronta para receber ofertas</b>Os produtos aparecerão aqui quando o catálogo estiver conectado.</div></div></section>
 </main><footer class="foot"><strong>ROBO DE OFERTAS</strong><p>Ofertas selecionadas com transparência.</p><span id="cupons">Cupons e campanhas serão exibidos quando conectados.</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+(async()=>{
+ const root=document.querySelector('#products'),state=document.querySelector('#catalogState'),cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI'))return;
+ try{
+  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data,error}=await client.from('storefront_offers').select('id,title,description,image_url,affiliate_url,current_price,previous_price,source_platform,category_name').order('updated_at',{ascending:false}).limit(60);
+  if(error)throw error;
+  if(!data||!data.length){state.innerHTML='<b>Nenhuma oferta publicada ainda</b>Volte em breve para conferir as novidades.';return;}
+  root.replaceChildren();
+  for(const item of data){
+   const card=document.createElement('article');card.className='product';
+   const photo=document.createElement('div');photo.className='photo';
+   if(item.image_url){try{const u=new URL(item.image_url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt=item.title||'Produto';img.loading='lazy';img.style='width:100%;height:100%;object-fit:contain';photo.replaceChildren(img);}}catch(_){}}
+   if(!photo.childElementCount)photo.textContent='✧';
+   const body=document.createElement('div');body.className='productbody';
+   const cat=document.createElement('small');cat.textContent=(item.category_name||'OFERTA').toUpperCase();
+   const title=document.createElement('h3');title.textContent=item.title||'Produto';
+   body.append(cat,title);
+   if(item.current_price!==null&&item.current_price!==undefined){const price=document.createElement('div');price.className='price';price.textContent=Number(item.current_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});body.append(price);}
+   if(item.description){const desc=document.createElement('p');desc.className='placeholder';desc.textContent=item.description;body.append(desc);}
+   if(item.affiliate_url){try{const u=new URL(item.affiliate_url);if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ver oferta';a.style='display:block;margin-top:12px;padding:10px;text-align:center;background:#6d56b6;color:white;border-radius:10px;text-decoration:none;font-weight:700';body.append(a);}}catch(_){}}
+   card.append(photo,body);root.append(card);
+  }
+ }catch(_){state.innerHTML='<b>Não foi possível carregar as ofertas</b>O catálogo ainda precisa ser configurado. Tente novamente mais tarde.';}
+})();
+</script>
 <script>
 const menuBtn=document.querySelector('#menuBtn');const menuPanel=document.querySelector('#menuPanel');menuBtn.addEventListener('click',()=>{const open=menuPanel.hidden;menuPanel.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!menuBtn.contains(e.target)&&!menuPanel.contains(e.target)){menuPanel.hidden=true;menuBtn.setAttribute('aria-expanded','false');}});\nconst buttons=[...document.querySelectorAll('#filters button')];buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
 document.querySelector('#search').addEventListener('submit',e=>{e.preventDefault();const q=document.querySelector('#q').value.trim();const cards=[...document.querySelectorAll('.product')];cards.forEach(c=>c.hidden=!!q&&!c.innerText.toLowerCase().includes(q.toLowerCase()));});
