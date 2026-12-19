@@ -11,13 +11,29 @@ const form=document.querySelector('#loginForm'),msg=document.querySelector('#msg
 form.addEventListener('submit',async e=>{e.preventDefault();msg.textContent='';btn.disabled=true;
 try{
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
- if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI'))throw new Error('A conexão com o Supabase existente da ROBO DE OFERTAS ainda não foi configurada.');
+ if(!cfg.url||!cfg.anonKey)throw new Error('Configuração do Supabase não encontrada.');
+ const email=document.querySelector('#email').value.trim();
+ const password=document.querySelector('#password').value;
+ // Usa exatamente o endpoint de autenticação que já funciona na SHOP VIP antiga.
+ const base=cfg.url.replace(/\\/shop-vip\\/?$/,'');
+ const response=await fetch(base+'/shop-vip/auth/v1/token?grant_type=password',{
+   method:'POST',
+   headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+   body:JSON.stringify({email,password})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.msg||result.message||result.error_description||('Falha na autenticação (HTTP '+response.status+').'));
+ if(!result.access_token||!result.refresh_token)throw new Error('O servidor não retornou uma sessão válida.');
+ if((result.user?.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com'){
+   await fetch(base+'/shop-vip/auth/v1/logout',{method:'POST',headers:{apikey:cfg.anonKey,Authorization:'Bearer '+result.access_token}});
+   throw new Error('Este usuário não está autorizado para administrar a plataforma.');
+ }
+ // Entrega a sessão obtida ao cliente Supabase para que as páginas protegidas a reconheçam.
  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
- const {data,error}=await client.auth.signInWithPassword({email:document.querySelector('#email').value.trim(),password:document.querySelector('#password').value});
+ const {error}=await client.auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token});
  if(error)throw error;
- if((data.user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com'){await client.auth.signOut();throw new Error('Este usuário não está autorizado para administrar a plataforma.');}
  sessionStorage.setItem('robo-admin-session','verified');
  location.href='painel.html';
-}catch(err){msg.textContent=err.message||'Não foi possível entrar. Confira os dados e tente novamente.';btn.disabled=false;}
+}catch(err){msg.textContent=err.message||'Não foi possível entrar. Verifique sua conexão e tente novamente.';btn.disabled=false;}
 });
 </script></body></html>
