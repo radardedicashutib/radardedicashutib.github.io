@@ -1,18 +1,34 @@
-// Proteção compartilhada das páginas administrativas do ROBO DE OFERTAS.
+// Proteção compartilhada usando a mesma sessão/token da SHOP VIP legada.
 (async () => {
   const login = "login.html";
   const allowedEmail = "geesportesrusticorustico@gmail.com";
   const cfg = window.ROBO_SUPABASE_CONFIG || {};
+  const base = (cfg.url || "").replace(/\\/shop-vip\\/?$/, "");
   const goLogin = () => location.replace(login);
   try {
-    if (!window.supabase || !cfg.url || !cfg.anonKey) return goLogin();
-    const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-    const { data, error } = await client.auth.getSession();
-    const session = data && data.session;
-    if (error || !session || (session.user.email || "").toLowerCase() !== allowedEmail) {
-      if (session) await client.auth.signOut();
-      return goLogin();
+    if (!base || !cfg.anonKey) return goLogin();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("vip-admin-session") || "{}"); } catch (_) {}
+    let token = saved.access_token || sessionStorage.getItem("vip-admin-token");
+    if (!token && saved.refresh_token) {
+      const refreshed = await fetch(base + "/shop-vip/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: saved.refresh_token })
+      });
+      const data = await refreshed.json().catch(() => ({}));
+      if (!refreshed.ok || !data.access_token) return goLogin();
+      saved = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Date.now() + Number(data.expires_in || 3600) * 1000 };
+      localStorage.setItem("vip-admin-session", JSON.stringify(saved));
+      sessionStorage.setItem("vip-admin-token", saved.access_token);
+      token = saved.access_token;
     }
+    if (!token) return goLogin();
+    const response = await fetch(base + "/shop-vip/auth/v1/user", {
+      headers: { apikey: cfg.anonKey, Authorization: "Bearer " + token }
+    });
+    const user = await response.json().catch(() => ({}));
+    if (!response.ok || (user.email || "").toLowerCase() !== allowedEmail) return goLogin();
     document.body.classList.add("admin-authorized");
     const header = document.querySelector("header");
     if (header && !document.getElementById("adminLogout")) {
@@ -23,15 +39,13 @@
       button.textContent = "Sair";
       button.addEventListener("click", async () => {
         button.disabled = true;
-        await client.auth.signOut();
+        try { await fetch(base + "/shop-vip/auth/v1/logout", { method: "POST", headers: { apikey: cfg.anonKey, Authorization: "Bearer " + token } }); } catch (_) {}
+        localStorage.removeItem("vip-admin-session");
+        localStorage.removeItem("robo-admin-session");
+        sessionStorage.removeItem("vip-admin-token");
         goLogin();
       });
       header.appendChild(button);
     }
-    client.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") goLogin();
-    });
-  } catch (_) {
-    goLogin();
-  }
+  } catch (_) { goLogin(); }
 })();
