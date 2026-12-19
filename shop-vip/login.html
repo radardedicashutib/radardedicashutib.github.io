@@ -14,16 +14,16 @@ try{
  if(!cfg.url||!cfg.anonKey)throw new Error('Configuração do Supabase não encontrada.');
  const email=document.querySelector('#email').value.trim();
  const password=document.querySelector('#password').value;
- const base=cfg.url.replace(/\/shop-vip\/?$/,'');
+ const base=cfg.url.replace(/\/+$/,'');
  let response;
  try {
-   response=await fetch(base+'/shop-vip/auth/v1/token?grant_type=password',{
+   response=await fetch(base+'/auth/v1/token?grant_type=password',{
      method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
      body:JSON.stringify({email,password})
    });
  } catch (networkError) {
    const detail = networkError && networkError.message ? networkError.message : String(networkError || 'erro de rede desconhecido');
-   throw new Error('Falha de rede ao chamar '+base+'/shop-vip/auth/v1/token. '+detail+'. Navegador: '+(navigator.onLine?'online':'offline')+'. Isso pode indicar bloqueio de CORS ou indisponibilidade do endpoint.');
+   throw new Error('Falha de rede ao chamar '+base+'/auth/v1/token. '+detail+'. Navegador: '+(navigator.onLine?'online':'offline')+'. Isso pode indicar bloqueio de CORS ou indisponibilidade do endpoint.');
  }
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.msg||result.message||result.error_description||('Falha na autenticação (HTTP '+response.status+').'));

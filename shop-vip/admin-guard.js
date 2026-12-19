@@ -3,7 +3,7 @@
   const login = "login.html";
   const allowedEmail = "geesportesrusticorustico@gmail.com";
   const cfg = window.ROBO_SUPABASE_CONFIG || {};
-  const base = (cfg.url || "").replace(/\/shop-vip\/?$/, "");
+  const base = (cfg.url || "").replace(/\/+$/, "");
   const goLogin = () => location.replace(login);
   try {
     if (!base || !cfg.anonKey) return goLogin();
@@ -11,7 +11,7 @@
     try { saved = JSON.parse(localStorage.getItem("vip-admin-session") || "{}"); } catch (_) {}
     let token = saved.access_token || sessionStorage.getItem("vip-admin-token");
     if (!token && saved.refresh_token) {
-      const refreshed = await fetch(base + "/shop-vip/auth/v1/token?grant_type=refresh_token", {
+      const refreshed = await fetch(base + "/auth/v1/token?grant_type=refresh_token", {
         method: "POST",
         headers: { apikey: cfg.anonKey, "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: saved.refresh_token })
@@ -24,7 +24,7 @@
       token = saved.access_token;
     }
     if (!token) return goLogin();
-    const response = await fetch(base + "/shop-vip/auth/v1/user", {
+    const response = await fetch(base + "/auth/v1/user", {
       headers: { apikey: cfg.anonKey, Authorization: "Bearer " + token }
     });
     const user = await response.json().catch(() => ({}));
@@ -39,7 +39,7 @@
       button.textContent = "Sair";
       button.addEventListener("click", async () => {
         button.disabled = true;
-        try { await fetch(base + "/shop-vip/auth/v1/logout", { method: "POST", headers: { apikey: cfg.anonKey, Authorization: "Bearer " + token } }); } catch (_) {}
+        try { await fetch(base + "/auth/v1/logout", { method: "POST", headers: { apikey: cfg.anonKey, Authorization: "Bearer " + token } }); } catch (_) {}
         localStorage.removeItem("vip-admin-session");
         localStorage.removeItem("robo-admin-session");
         sessionStorage.removeItem("vip-admin-token");
