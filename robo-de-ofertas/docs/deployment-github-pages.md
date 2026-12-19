@@ -11,7 +11,7 @@ Esse endereço é esperado, não uma confirmação de publicação.
 O workflow `.github/workflows/deploy-pages.yml` envia o repositório completo para o Pages. Assim, a página principal e os diretórios já existentes (`ge-vagas/`, `ge-ads/` e `shop-vip/`) permanecem no artefato publicado. O novo app fica dentro de `robo-de-ofertas/`.
 
 ## Como liberar a publicação
-1. Revisar e integrar o PR para `main), preservando os arquivos da raiz.
+1. Revisar e integrar o PR para `main`, preservando os arquivos da raiz.
 2. Em GitHub → Settings → Pages, confirmar que a origem de publicação é GitHub Actions.
 3. Em Actions, abrir o workflow **Publish GitHub Pages** e aguardar os jobs Build e Deploy.
 4. Abrir o endereço esperado acima e testar navegação, vitrine e instalação no celular.
