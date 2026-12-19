@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<header class="hero"><div class="head"><div class="brand"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></div><button class="menu" aria-label="Menu">☰</button></div><p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p><form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form></header>
+<header class="hero"><div class="head"><div class="brand"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></div><div><button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="menuPanel" hidden style="position:absolute;right:18px;top:78px;z-index:5;background:#17152d;border:1px solid #57477d;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0008"><a href="painel.html" style="color:#f3d38f;text-decoration:none;font-weight:700">Área administrativa →</a></div></div></div><p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p><form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form></header>
 <main class="wrap">
 <section class="banner"><div><small>SELEÇÃO VIP</small><h1>As melhores oportunidades em um só lugar.</h1><p>Encontre ofertas por categoria e acompanhe novidades.</p></div><div class="spark">✧</div></section>
 <nav class="quick" aria-label="Atalhos"><a href="#ofertas"><i>▣</i>Ofertas</a><a href="#cupons"><i>％</i>Cupons</a><a href="#achadinhos"><i>◇</i>Achadinhos</a><a href="#novidades"><i>✧</i>Novidades</a></nav>
@@ -25,7 +25,7 @@
 </div></section>
 </main><footer class="foot"><strong>ROBO DE OFERTAS</strong><p>Ofertas selecionadas com transparência.</p><span id="cupons">Cupons e campanhas serão exibidos quando conectados.</span></footer>
 <script>
-const buttons=[...document.querySelectorAll('#filters button')];buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
+const menuBtn=document.querySelector('#menuBtn');const menuPanel=document.querySelector('#menuPanel');menuBtn.addEventListener('click',()=>{const open=menuPanel.hidden;menuPanel.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!menuBtn.contains(e.target)&&!menuPanel.contains(e.target)){menuPanel.hidden=true;menuBtn.setAttribute('aria-expanded','false');}});\nconst buttons=[...document.querySelectorAll('#filters button')];buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
 document.querySelector('#search').addEventListener('submit',e=>{e.preventDefault();const q=document.querySelector('#q').value.trim();const cards=[...document.querySelectorAll('.product')];cards.forEach(c=>c.hidden=!!q&&!c.innerText.toLowerCase().includes(q.toLowerCase()));});
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
