@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<header class="hero"><div class="head"><div class="brand"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></div><div><button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="menuPanel" hidden style="position:absolute;right:18px;top:78px;z-index:5;background:#17152d;border:1px solid #57477d;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0008"><a href="login.html" style="color:#f3d38f;text-decoration:none;font-weight:700">Área administrativa →</a></div></div></div><p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p><form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form></header>
+<header class="hero"><div class="head"><div class="brand"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></div><div><button class="menu" id="installApp" hidden>Instalar aplicativo</button><button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="menuPanel" hidden style="position:absolute;right:18px;top:78px;z-index:5;background:#17152d;border:1px solid #57477d;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0008"><a href="login.html" style="color:#f3d38f;text-decoration:none;font-weight:700">Área administrativa →</a></div></div></div><p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p><form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form></header>
 <main class="wrap">
 <section class="banner"><div><small>SELEÇÃO VIP</small><h1>As melhores oportunidades em um só lugar.</h1><p>Encontre ofertas por categoria e acompanhe novidades.</p></div><div class="spark">✧</div></section>
 <nav class="quick" aria-label="Atalhos"><a href="#ofertas"><i>▣</i>Ofertas</a><a href="#cupons"><i>％</i>Cupons</a><a href="#achadinhos"><i>◇</i>Achadinhos</a><a href="#novidades"><i>✧</i>Novidades</a></nav>
@@ -67,6 +67,25 @@ buttons.forEach(button=>button.addEventListener('click',()=>{
 }));
 document.querySelector('#search').addEventListener('submit',event=>{
  event.preventDefault();searchTerm=document.querySelector('#q').value.trim().toLocaleLowerCase('pt-BR');applyCatalogFilters();
+});
+</script>
+<script>
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();installPrompt=event;
+ const button=document.querySelector('#installApp');
+ if(button)button.hidden=false;
+});
+document.querySelector('#installApp')?.addEventListener('click',async()=>{
+ if(!installPrompt)return;
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt=null;
+ document.querySelector('#installApp').hidden=true;
+});
+window.addEventListener('appinstalled',()=>{
+ const button=document.querySelector('#installApp');
+ if(button){button.hidden=true;button.textContent='Aplicativo instalado';}
 });
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
