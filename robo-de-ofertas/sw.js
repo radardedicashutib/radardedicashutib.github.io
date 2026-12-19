@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shell-v3";
+const CACHE = "robo-ofertas-shell-v4";
 const CACHE_PREFIX = "robo-ofertas-";
 const CORE = [
   "/robo-de-ofertas/",
@@ -27,7 +27,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith("/robo-de-ofertas/")) return;
 
-  // HTML navega sempre pela rede para evitar mostrar uma vitrine desatualizada.
+  // HTML navega sempre pela rede para carregar a entrada atualizada da Central de Comando.
   if (request.mode === "navigate" || request.destination === "document") {
     event.respondWith(
       fetch(request).then(response => {
