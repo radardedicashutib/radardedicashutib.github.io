@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon.svg" type="image/svg+xml">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="ROBO DE OFERTAS">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ROBO DE OFERTAS">
 <title>ROBO DE OFERTAS | AI Control Center</title>
 <style>
 :root{--bg:#080d1b;--panel:#111a2e;--panel2:#151f36;--line:#25314d;--muted:#91a0bd;--text:#f4f6fc;--gold:#e7bd69;--purple:#9878ff;--cyan:#65d4e8;--green:#62d6a0;--red:#ff7d88}
@@ -75,4 +79,5 @@ button,input{font:inherit}.app{display:grid;grid-template-columns:258px 1fr;min-
 const titles={overview:"Visão geral",robots:"Central de robôs",products:"Central de produtos",groups:"Grupos WhatsApp",affiliates:"Central de afiliados",campaigns:"Central de campanhas",approvals:"Fila de aprovações",settings:"Configurações"};
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));document.getElementById("pageTitle").textContent=titles[b.dataset.page]}));
 </script>
-<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>\n</body></html>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body></html>
