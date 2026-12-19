@@ -1,0 +1,50 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate ROBO DE OFERTAS files
+        run: |
+          test -s robo-de-ofertas/index.html
+          test -s robo-de-ofertas/login.html
+          test -s robo-de-ofertas/painel.html
+          test -s robo-de-ofertas/manifest.webmanifest
+          test -s robo-de-ofertas/sw.js
+          test -s robo-de-ofertas/supabase-config.js
+          test -s index.html
+          test -d ge-vagas
+          test -d shop-vip
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload complete site without removing existing projects
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

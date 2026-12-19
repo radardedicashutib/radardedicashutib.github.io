@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d20"><title>Central de Produtos | ROBO DE OFERTAS</title>
+<style>
+:root{--bg:#080d20;--panel:#111a35;--line:#28345b;--gold:#e7bd63;--purple:#8b6cff;--muted:#9ba8c8;--white:#f4f6ff;--green:#53d6a0;--red:#ff7d91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#252052 0,transparent 34%),var(--bg);color:var(--white);font:14px Inter,system-ui,Arial}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 4%;border-bottom:1px solid var(--line);background:#090f24dd;position:sticky;top:0;z-index:2}.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px;margin-top:5px}
+main{max-width:1280px;margin:auto;padding:26px 4% 60px}.top{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}h1{font-size:clamp(25px,4vw,36px);margin:8px 0}h2{font-size:16px;margin:0 0 15px}p{color:var(--muted);line-height:1.55;margin:5px 0}
+button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9f);color:white;border-radius:10px;padding:11px 15px;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.btn2{background:#151f40;border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}.card{background:linear-gradient(145deg,var(--panel),#10172d);border:1px solid var(--line);border-radius:15px;padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:15px}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;color:#c8d0e2}input,select,textarea{width:100%;background:#0b132b;color:var(--white);border:1px solid var(--line);padding:11px;border-radius:9px;font:inherit;min-width:0}textarea{min-height:74px;resize:vertical}.hint{font-size:10px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.msg{min-height:20px;color:var(--gold);font-size:12px;margin-top:10px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters input{flex:1;min-width:160px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:11px}th{color:var(--muted);font-weight:650}td strong{font-size:12px}.pill{padding:5px 8px;border-radius:30px;background:#28204d;color:#c8baff;font-size:10px;white-space:nowrap}.pill.ok{background:#123c35;color:#7ee6bd}.pill.warn{background:#47351d;color:#f1ca77}.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:12px}.notice{margin-top:14px;padding:12px;border:1px solid #6d5428;background:#2b2317;color:#e9ce91;border-radius:10px;font-size:11px;line-height:1.5}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:480px){header{padding:14px 4%}.stats{gap:8px}.card{padding:13px}.fieldgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.stat strong{font-size:21px}}
+</style></head>
+<body>
+<header><div><div class="brand">🤖 ROBO <span>DE OFERTAS</span></div><div class="tag">Central inteligente de oportunidades</div></div><button class="btn2" onclick="location.href='painel.html'">← Painel principal</button></header>
+<main>
+<div class="top"><div><div class="eyebrow">Garimpador VIP • Produtos</div><h1>Central de Produtos</h1><p>Cadastre ofertas, salve rascunhos e acompanhe o catálogo.</p></div><button class="btn2" id="reload" type="button">↻ Atualizar lista</button></div>
+<div class="stats">
+<div class="card stat"><small>Produtos cadastrados</small><strong id="countAll">—</strong></div>
+<div class="card stat"><small>Rascunhos</small><strong id="countDraft">—</strong></div>
+<div class="card stat"><small>Publicados</small><strong id="countPublished">—</strong></div>
+</div>
+<div class="layout">
+<section class="card">
+<h2 id="formTitle">＋ Cadastrar nova oferta</h2>
+<form id="productForm">
+<div class="fieldgrid">
+<div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
+<div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
+<div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="">Selecione</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="other">Outra</option></select></div>
+<div class="field"><label for="price">Preço atual (R$)</label><input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="oldPrice">Preço anterior (R$)</label><input id="oldPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label for="commission">Comissão estimada (R$)</label><input id="commission" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></div>
+<div class="field full"><label for="image">Link da imagem (HTTPS)</label><input id="image" type="url" placeholder="https://..."></div>
+<div class="field full"><label for="affiliate">Link de afiliado (HTTPS)</label><input id="affiliate" type="url" placeholder="https://..."></div>
+<div class="field full"><label for="description">Descrição (opcional)</label><textarea id="description" maxlength="1000" placeholder="Detalhes importantes da oferta..."></textarea></div>
+</div>
+<div class="hint">* Obrigatórios. A oferta será salva como RASCUNHO; este formulário não publica nem envia mensagens.</div>
+<div class="actions"><button id="save" type="submit">Salvar rascunho</button><button class="btn2" type="reset">Limpar</button><button class="btn2" id="cancelEdit" type="button" hidden>Cancelar edição</button></div>
+<div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+</form>
+</section>
+<section class="card">
+<h2>Banco de ofertas</h2>
+<div class="filters"><input id="q" placeholder="Buscar produto..." aria-label="Buscar produto"><select id="status"><option value="">Todos os status</option><option value="draft">Rascunho</option><option value="review">Em validação</option><option value="approved">Aprovado</option><option value="published">Publicado</option><option value="rejected">Rejeitado</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>PREÇO</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Conectando ao banco...</td></tr></tbody></table></div>
+<div class="msg" id="listMsg" role="status" aria-live="polite"></div>
+</section>
+</div>
+<div class="notice">🔒 Segurança: somente administradores autenticados podem acessar esta central. Os cadastros ficam como rascunho. Aprovação, publicação e integrações com Shopee, Mercado Livre e WhatsApp são etapas separadas e ainda não estão ativadas.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null;
+const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
+const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)}catch{throw new Error(label+' inválido. Use um endereço HTTPS.')}if(u.protocol!=='https:')throw new Error(label+' precisa começar com https://');return u.href}
+function cell(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text;return e}
+async function start(){
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return}
+ if(!window.supabase){$('listMsg').textContent='Não foi possível carregar o cliente do banco.';return}
+ db=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const {data,error}=await db.auth.getSession();if(error||!data.session){location.replace('login.html');return}
+ const {data:admin,error:adminError}=await db.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+ if(adminError||!admin){await db.auth.signOut();location.replace('login.html');return}
+ await loadCategories();await loadProducts();
+}
+async function loadCategories(){
+ const {data,error}=await db.from('offer_categories').select('id,name,slug').eq('active',true).order('name');
+ if(error){$('category').innerHTML='<option value="">Erro ao carregar</option>';$('formMsg').textContent='Não foi possível carregar categorias: '+error.message;return}
+ categories=data||[];$('category').replaceChildren(cell('option','','Selecione a categoria'));
+ categories.forEach(c=>{const o=cell('option','',c.name);o.value=c.id;$('category').append(o)});
+}
+async function loadProducts(){
+ $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,current_price,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
+ if(error){$('rows').replaceChildren();const tr=document.createElement('tr'),td=cell('td','empty','Falha ao carregar produtos: '+error.message);td.colSpan=5;tr.append(td);$('rows').append(tr);return}
+ allProducts=data||[];$('countAll').textContent=allProducts.length;$('countDraft').textContent=allProducts.filter(p=>p.status==='draft').length;$('countPublished').textContent=allProducts.filter(p=>p.status==='published').length;renderRows();
+}
+function renderRows(){
+ const q=$('q').value.trim().toLowerCase(),s=$('status').value;
+ const rows=allProducts.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!s||p.status===s));$('rows').replaceChildren();
+ if(!rows.length){const tr=document.createElement('tr'),td=cell('td','empty','Nenhuma oferta encontrada.');td.colSpan=5;tr.append(td);$('rows').append(tr);return}
+ rows.forEach(p=>{const tr=document.createElement('tr'),name=cell('td','',p.title),strong=cell('strong','',p.title);name.replaceChildren(strong);const cat=cell('td','',p.offer_categories?.name||'Sem categoria'),price=cell('td','',money(p.current_price)),st=cell('td','pill '+(p.status==='published'?'ok':p.status==='draft'?'warn':''),statusLabel[p.status]||p.status),actions=cell('td','','');if(p.status==='draft'){const edit=cell('button','btn2','Editar');edit.type='button';edit.addEventListener('click',()=>beginEdit(p));const del=cell('button','btn2','Excluir');del.type='button';del.style.marginLeft='5px';del.addEventListener('click',()=>deleteDraft(p));actions.append(edit,del)}else actions.textContent='Somente leitura';tr.append(name,cat,price,st,actions);$('rows').append(tr)})
+}
+function beginEdit(p){
+ editingId=p.id;$('formTitle').textContent='✎ Editar rascunho';$('title').value=p.title||'';$('category').value=p.category_id||'';$('platform').value=p.source_platform||'';$('price').value=p.current_price??'';$('oldPrice').value=p.previous_price??'';$('commission').value=p.commission_estimated??'';$('image').value=p.image_url||'';$('affiliate').value=p.affiliate_url||'';$('description').value=p.description||'';$('save').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formMsg').textContent='Editando rascunho. Produtos em outros status ficam protegidos contra edição nesta tela.';window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetEditor() {
+ editingId=null;$('productForm').reset();$('formTitle').textContent='＋ Cadastrar nova oferta';$('save').textContent='Salvar rascunho';$('cancelEdit').hidden=true;
+}
+async function deleteDraft(p){
+ if(p.status!=='draft'||!confirm('Excluir definitivamente o rascunho "'+p.title+'"?'))return;
+ $('listMsg').textContent='Excluindo rascunho...';
+ const {error}=await db.from('products').delete().eq('id',p.id).eq('status','draft');
+ if(error){$('listMsg').textContent='Não foi possível excluir: '+error.message;return}
+ $('listMsg').textContent='Rascunho excluído.';if(editingId===p.id)resetEditor();await loadProducts();
+}
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('formMsg').textContent='';$('save').disabled=true;
+ try{
+  const title=$('title').value.trim(),category_id=$('category').value,source_platform=$('platform').value;
+  if(!title||!category_id||!source_platform)throw new Error('Preencha nome, categoria e plataforma.');
+  const num=id=>{const v=$(id).value.trim();if(!v)return null;const n=Number(v);if(!Number.isFinite(n)||n<0)throw new Error('Confira os campos de preço e comissão.');return n};
+  const payload={title,category_id,source_platform,current_price:num('price'),previous_price:num('oldPrice'),commission_estimated:num('commission'),image_url:safeHttps($('image').value.trim(),'Link da imagem'),affiliate_url:safeHttps($('affiliate').value.trim(),'Link de afiliado'),description:$('description').value.trim()||null,status:'draft'};
+  const wasEditing=Boolean(editingId);const result=wasEditing?await db.from('products').update(payload).eq('id',editingId).eq('status','draft').select('id'):await db.from('products').insert(payload);if(result.error)throw result.error;if(wasEditing&&!result.data?.length)throw new Error('O rascunho não foi atualizado. Atualize a lista e tente novamente.');
+  resetEditor();$('formMsg').textContent=wasEditing?'Rascunho atualizado.':'Rascunho salvo com sucesso.';await loadProducts();
+ }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
+ finally{$('save').disabled=false}
+});
+$('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textContent='Edição cancelada.'});$('productForm').addEventListener('reset',()=>{if(editingId)setTimeout(resetEditor,0)});$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',loadProducts);
+start().catch(err=>{$('listMsg').textContent=err.message||'Falha ao iniciar a Central de Produtos.'});
+</script></body></html>

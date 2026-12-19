@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ROBO DE OFERTAS">
+<title>ROBO DE OFERTAS | AI Control Center</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a2e;--panel2:#151f36;--line:#25314d;--muted:#91a0bd;--text:#f4f6fc;--gold:#e7bd69;--purple:#9878ff;--cyan:#65d4e8;--green:#62d6a0;--red:#ff7d88}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30245a 0,transparent 36%),var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}.app{display:grid;grid-template-columns:258px 1fr;min-height:100vh}.sidebar{background:#0a1122ed;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:25px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#f4d28d,#9b6d2c);display:grid;place-items:center;color:#151326;font-weight:950;font-size:21px;box-shadow:0 7px 24px #d6a34b38}.brand strong{display:block;letter-spacing:1.2px;font-size:13px}.brand small{color:var(--gold);font-size:10px;letter-spacing:2.1px}.nav-label{font-size:10px;letter-spacing:1.8px;color:#687897;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#a9b5cd;text-align:left;padding:12px;border-radius:10px;cursor:pointer;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:linear-gradient(90deg,#5d48a833,#a17aff0d);color:#fff}.nav button.active{border:1px solid #8d73e844}.ico{width:20px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;background:#111a2b}.side-bottom small{color:var(--muted)}.online{color:var(--green);font-size:11px;margin-top:9px}.main{min-width:0;padding:26px clamp(16px,3vw,38px) 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2px;font-weight:800}.top h1{font-size:clamp(22px,3vw,30px);margin:6px 0 0}.topright{display:flex;align-items:center;gap:12px}.pill{border:1px solid var(--line);background:#111a2d;padding:9px 12px;border-radius:30px;color:#b9c5dc;font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#8f71f3,#493c82);font-weight:800}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:linear-gradient(145deg,#151f35ed,#10182a);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 30px #00000018}.stathead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.staticon{width:32px;height:32px;border-radius:10px;background:#9c7bff20;display:grid;place-items:center;color:var(--purple)}.statvalue{font-size:27px;font-weight:750;letter-spacing:-.7px;margin:13px 0 5px}.trend{font-size:11px;color:var(--green)}.muted{color:var(--muted)}.mainrow{grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);margin-bottom:16px}.cardtitle{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.cardtitle h2{font-size:14px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:5px}.chart{height:190px;position:relative;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 46px,#26324a88 47px)}.chart svg{width:100%;height:100%;overflow:visible}.chartlabels{display:flex;justify-content:space-between;color:#71809c;font-size:10px;margin-top:10px}.legend{display:flex;gap:14px;color:var(--muted);font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--gold)}.robotlist{display:grid;gap:10px}.robot{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #293650;border-radius:12px;background:#0e1729}.roboticon{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;background:#9878ff20;font-size:18px}.robotinfo{flex:1;min-width:0}.robotinfo b{font-size:12px}.robotinfo small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.status{font-size:10px;color:var(--green);white-space:nowrap}.lower{grid-template-columns:1.2fr .8fr}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #26324a;font-size:11px}th{color:#8190ac;font-weight:600}td{color:#d8dfed}.tag{border-radius:20px;padding:5px 8px;font-size:10px;background:#1c473c;color:#75e0ae}.tag.wait{background:#493a22;color:#f1ca78}.tag.off{background:#3c2630;color:#ff9ba3}.category{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #26324a;font-size:11px}.category:last-child{border:0}.toggle{width:34px;height:19px;border-radius:20px;background:#3a4962;position:relative;border:0;cursor:pointer}.toggle:after{content:'';position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s}.toggle.on{background:#6b55bb}.toggle.on:after{left:18px}.notice{margin-top:15px;padding:11px 13px;border:1px solid #6c552b;background:#2c2418;color:#e6c987;border-radius:11px;font-size:11px;line-height:1.5}.page{display:none}.page.active{display:block}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.search{background:#111a2e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:white;min-width:220px}.btn{border:1px solid #4a3d78;background:#6d56b6;color:white;border-radius:10px;padding:10px 14px;cursor:pointer}.btn.ghost{background:#141e32;border-color:var(--line);color:#dce3f2}.emptyhint{padding:22px;color:var(--muted);font-size:12px;text-align:center}.footer{margin-top:24px;color:#64728d;font-size:10px;text-align:center}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mainrow,.lower{grid-template-columns:1fr}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{padding:12px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px;font-size:11px}.main{padding:18px 13px 30px}.top{align-items:flex-start}.topright .pill{display:none}.stats{gap:9px}.card{padding:13px}.statvalue{font-size:23px}.mainrow{gap:10px}}
+body{visibility:hidden}body.admin-authorized{visibility:visible}</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">R</div><div><strong>ROBO DE OFERTAS</strong><small>INTELLIGENCE SUITE</small></div></div>
+ <div><div class="nav-label">CENTRAL DE CONTROLE</div><nav class="nav">
+  <button class="active" data-page="overview"><span class="ico">◈</span> Visão geral</button>
+  <button data-page="robots"><span class="ico">🤖</span> Robôs</button>
+  <button onclick="location.href='captador.html'"><span class="ico">🧲</span> Captador VIP</button>
+  <button onclick="location.href='produtos.html'"><span class="ico">◇</span> Produtos</button>
+  <button onclick="location.href='grupos.html'"><span class="ico">◉</span> Grupos WhatsApp</button>
+  <button onclick="location.href='afiliados.html'"><span class="ico">↗</span> Afiliados</button>
+  <button onclick="location.href='campanhas.html'"><span class="ico">◎</span> Campanhas</button>
+  <button onclick="location.href='fila-ofertas.html'"><span class="ico">✓</span> Fila de ofertas</button>
+  <button data-page="approvals"><span class="ico">✓</span> Aprovações</button>
+  <button data-page="settings"><span class="ico">⚙</span> Configurações</button>
+ </nav></div>
+ <div class="side-bottom"><b style="font-size:12px">AI CONTROL CENTER</b><div class="online">● Interface de demonstração</div><small>Conexões reais serão ativadas após configuração segura das integrações.</small></div>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">PAINEL INTELIGENTE</div><h1 id="pageTitle">Visão geral</h1></div><div class="topright"><span class="pill">◆ Ambiente de desenvolvimento</span><div class="avatar">GE</div></div></header>
+ <section class="page active" id="overview">
+  <div class="grid stats">
+   <div class="card"><div class="stathead">Produtos monitorados <span class="staticon">◇</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Aguardando integração do Garimpador</div></div>
+   <div class="card"><div class="stathead">Ofertas na fila <span class="staticon">⇧</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Fila ainda não conectada</div></div>
+   <div class="card"><div class="stathead">Grupos conectados <span class="staticon">◉</span></div><div class="statvalue">0</div><div class="muted" style="font-size:10px">Nenhuma sessão WhatsApp ativa</div></div>
+   <div class="card"><div class="stathead">Comissões confirmadas <span class="staticon">♧</span></div><div class="statvalue">R$ 0,00</div><div class="muted" style="font-size:10px">Sem dados de afiliados conectados</div></div>
+  </div>
+  <div class="grid mainrow">
+   <div class="card"><div class="cardtitle"><div><h2>Atividade da operação</h2><div class="sub">A visualização será preenchida com eventos reais</div></div><span class="pill">Sem dados</span></div><div class="chart"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><path d="M0 150 C55 145 70 120 115 128 S180 100 225 116 S290 60 340 82 S410 55 455 75 S530 25 600 42" fill="none" stroke="#9878ff" stroke-width="3" opacity=".8"/><path d="M0 170 C70 160 85 155 125 160 S205 130 250 145 S320 115 365 130 S435 90 480 110 S545 80 600 88" fill="none" stroke="#e7bd69" stroke-width="2" opacity=".75" stroke-dasharray="5 5"/></svg></div><div class="chartlabels"><span>Início</span><span>Monitoramento desativado</span><span>Agora</span></div><div class="legend" style="margin-top:12px"><span><i class="dot"></i>Ofertas (ilustrativo)</span><span><i class="dot" style="background:#9878ff"></i>Atividade (ilustrativa)</span></div></div>
+   <div class="card"><div class="cardtitle"><div><h2>Status dos robôs</h2><div class="sub">Nenhum robô executando ainda</div></div></div><div class="robotlist">
+    <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador VIP</b><small>Captação e origem de interessados</small></div><span class="status">● Pausado</span></div>
+    <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador VIP</b><small>Pesquisa e classificação de ofertas</small></div><span class="status">● Pausado</span></div>
+    <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Robô de Ofertas VIP</b><small>Links, textos e distribuição</small></div><span class="status">● Pausado</span></div>
+   </div></div>
+  </div>
+  <div class="grid lower">
+   <div class="card"><div class="cardtitle"><div><h2>Últimas atividades</h2><div class="sub">Eventos registrados pelo sistema</div></div></div><div class="emptyhint">Ainda não há atividades. Os registros aparecerão aqui quando os serviços forem conectados.</div></div>
+   <div class="card"><div class="cardtitle"><div><h2>Publicação por categoria</h2><div class="sub">Política inicial definida</div></div></div>
+    <div class="category"><span>Moda VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Casa VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Ferramentas VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Eletrônicos VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Pet VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Sex Shop VIP</span><span class="tag wait">Aprovação manual</span></div>
+    <div class="sub">*Após validações de link, conteúdo, limites e destino.</div>
+   </div>
+  </div>
+  <div class="notice">⚠ Esta é a primeira interface visual do novo sistema. Os números não são métricas reais e nenhum robô, envio ou publicação está ativo. Integrações serão ligadas somente após validação de APIs, permissões e limites oficiais.</div>
+ </section>
+ <section class="page" id="robots"><div class="grid lower">
+  <div class="card"><div class="cardtitle"><h2>Robôs inteligentes</h2><span class="pill">3 módulos planejados</span></div>
+   <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador VIP</b><small>Rastreia campanhas, origem e interessados com consentimento.</small></div><span class="tag off">Não conectado</span></div><br>
+   <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador VIP</b><small>Busca oportunidades em fontes autorizadas e classifica por categoria e potencial.</small></div><span class="tag off">Não conectado</span></div><br>
+   <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Robô de Ofertas VIP</b><small>Valida links de afiliado, prepara conteúdo e organiza a distribuição.</small></div><span class="tag off">Não conectado</span></div>
+  </div><div class="card"><h2>Proteção operacional</h2><div class="category"><span>Limites de requisições</span><span class="tag wait">A configurar</span></div><div class="category"><span>Fila e intervalos</span><span class="tag wait">A configurar</span></div><div class="category"><span>Retry e circuit breaker</span><span class="tag wait">A configurar</span></div><div class="category"><span>Logs e alertas</span><span class="tag wait">A configurar</span></div><div class="notice">Ao detectar bloqueio ou limite, o sistema deverá pausar a integração e aguardar liberação. Não haverá tentativa de contornar restrições.</div></div>
+ </div></section>
+ <section class="page" id="products"><div class="toolbar"><input class="search" placeholder="Buscar produto (interface)"><button class="btn ghost" type="button">Importar por link — em breve</button></div><div class="card"><h2>Central de produtos</h2><p class="muted">Cadastro, imagens, preço, comissão, categoria, histórico e detecção de duplicados serão conectados nesta etapa.</p><div class="emptyhint">Nenhum produto carregado. Não há catálogo fictício nesta tela.</div></div></section>
+ <section class="page" id="groups"><div class="card"><h2>Central de grupos WhatsApp</h2><p class="muted">Grupos previstos para a operação:</p><div class="category"><span>Moda VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Casa VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Ferramentas VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Eletrônicos VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Pet VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Sex Shop VIP</span><span class="tag wait">Aprovação manual</span></div><div class="notice">A conexão será feita por integração autorizada. O sistema não enviará mensagens em massa sem consentimento e controles de frequência.</div></div></section>
+ <section class="page" id="affiliates"><div class="grid lower"><div class="card"><h2>Programas de afiliados</h2><div class="category"><span>Shopee Afiliados</span><span class="tag wait">Integração pendente</span></div><div class="category"><span>Mercado Livre Afiliados</span><span class="tag wait">Integração pendente</span></div><div class="category"><span>Amazon (futuro)</span><span class="tag off">Não iniciado</span></div></div><div class="card"><h2>Indicadores financeiros</h2><p class="muted">Comissões estimadas e confirmadas serão separadas. Só serão exibidos valores retornados pelas plataformas.</p><div class="emptyhint">Aguardando conexão das contas de afiliado.</div></div></div></section>
+ <section class="page" id="campaigns"><div class="card"><h2>Central de campanhas</h2><p class="muted">Rastreamento planejado por origem, campanha e canal.</p><div class="category"><span>Instagram</span><span class="tag off">Não conectado</span></div><div class="category"><span>Facebook</span><span class="tag off">Não conectado</span></div><div class="category"><span>TikTok</span><span class="tag off">Não conectado</span></div><div class="category"><span>Pinterest</span><span class="tag off">Não conectado</span></div><div class="category"><span>Google</span><span class="tag off">Não conectado</span></div></div></section>
+ <section class="page" id="approvals"><div class="card"><h2>Fila de aprovação</h2><p class="muted">Conteúdos de Sex Shop exigirão aprovação manual antes de qualquer publicação. Decisões sensíveis também serão encaminhadas para revisão.</p><div class="emptyhint">Fila vazia. Nenhuma publicação foi agendada ou enviada.</div></div></section>
+ <section class="page" id="settings"><div class="grid lower"><div class="card"><h2>Políticas de publicação</h2><p class="muted">Configuração inicial acordada para o projeto.</p><div class="category"><span>Moda, Casa, Ferramentas, Eletrônicos e Pet</span><span class="tag">Automática após validação</span></div><div class="category"><span>Sex Shop</span><span class="tag wait">Aprovação manual</span></div></div><div class="card"><h2>Segurança e integrações</h2><div class="category"><span>Autenticação administrativa</span><span class="tag off">Pendente</span></div><div class="category"><span>Banco de dados próprio</span><span class="tag off">Pendente</span></div><div class="category"><span>Backups e auditoria</span><span class="tag off">Pendente</span></div><div class="category"><span>Chaves secretas no servidor</span><span class="tag off">Pendente</span></div></div></div></section>
+ <div class="footer">ROBO DE OFERTAS · AI CONTROL CENTER · AMBIENTE DE DESENVOLVIMENTO</div>
+</main></div>
+<script>
+const titles={overview:"Visão geral",robots:"Central de robôs",products:"Central de produtos",groups:"Grupos WhatsApp",affiliates:"Central de afiliados",campaigns:"Central de campanhas",approvals:"Fila de aprovações",settings:"Configurações"};
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));document.getElementById("pageTitle").textContent=titles[b.dataset.page]}));
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(async()=>{
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return;}
+ try{
+  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data,error}=await client.auth.getSession();
+  if(error||!data.session){location.replace('login.html');return;}
+  const {data:admin,error:adminError}=await client.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+  if(adminError||!admin){await client.auth.signOut();location.replace('login.html');return;}
+  document.body.classList.add('admin-authorized');
+  const top=document.querySelector('.topright');
+  if(top){const btn=document.createElement('button');btn.className='pill';btn.textContent='Sair';btn.type='button';btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});top.appendChild(btn);}
+ }catch(_){location.replace('login.html');}
+})();
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "id": "/robo-de-ofertas/",
+  "name": "ROBO DE OFERTAS",
+  "short_name": "ROBO VIP",
+  "description": "Central inteligente de ofertas, afiliados e campanhas.",
+  "lang": "pt-BR",
+  "start_url": "/robo-de-ofertas/",
+  "scope": "/robo-de-ofertas/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080d1b",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
