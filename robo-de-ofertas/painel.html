@@ -80,4 +80,22 @@ const titles={overview:"Visão geral",robots:"Central de robôs",products:"Centr
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));document.getElementById("pageTitle").textContent=titles[b.dataset.page]}));
 </script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(async()=>{
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return;}
+ try{
+  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data,error}=await client.auth.getSession();
+  if(error||!data.session){location.replace('login.html');return;}
+  const {data:admin,error:adminError}=await client.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+  if(adminError||!admin){await client.auth.signOut();location.replace('login.html');return;}
+  const top=document.querySelector('.topright');
+  if(top){const btn=document.createElement('button');btn.className='pill';btn.textContent='Sair';btn.type='button';btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});top.appendChild(btn);}
+ }catch(_){location.replace('login.html');}
+})();
+</script>
 </body></html>
