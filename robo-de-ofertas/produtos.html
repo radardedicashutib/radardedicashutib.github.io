@@ -24,7 +24,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </div>
 <div class="layout">
 <section class="card">
-<h2>＋ Cadastrar nova oferta</h2>
+<h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
@@ -38,14 +38,14 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <div class="field full"><label for="description">Descrição (opcional)</label><textarea id="description" maxlength="1000" placeholder="Detalhes importantes da oferta..."></textarea></div>
 </div>
 <div class="hint">* Obrigatórios. A oferta será salva como RASCUNHO; este formulário não publica nem envia mensagens.</div>
-<div class="actions"><button id="save" type="submit">Salvar rascunho</button><button class="btn2" type="reset">Limpar</button></div>
+<div class="actions"><button id="save" type="submit">Salvar rascunho</button><button class="btn2" type="reset">Limpar</button><button class="btn2" id="cancelEdit" type="button" hidden>Cancelar edição</button></div>
 <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
 </form>
 </section>
 <section class="card">
 <h2>Banco de ofertas</h2>
 <div class="filters"><input id="q" placeholder="Buscar produto..." aria-label="Buscar produto"><select id="status"><option value="">Todos os status</option><option value="draft">Rascunho</option><option value="review">Em validação</option><option value="approved">Aprovado</option><option value="published">Publicado</option><option value="rejected">Rejeitado</option></select></div>
-<div class="tablewrap"><table><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>PREÇO</th><th>STATUS</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Conectando ao banco...</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>PREÇO</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">Conectando ao banco...</td></tr></tbody></table></div>
 <div class="msg" id="listMsg" role="status" aria-live="polite"></div>
 </section>
 </div>
@@ -53,7 +53,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[];
+const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null;
 const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
 const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)}catch{throw new Error(label+' inválido. Use um endereço HTTPS.')}if(u.protocol!=='https:')throw new Error(label+' precisa começar com https://');return u.href}
@@ -76,14 +76,27 @@ async function loadCategories(){
 }
 async function loadProducts(){
  $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,current_price,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
- if(error){$('rows').replaceChildren();const tr=document.createElement('tr'),td=cell('td','empty','Falha ao carregar produtos: '+error.message);td.colSpan=4;tr.append(td);$('rows').append(tr);return}
+ if(error){$('rows').replaceChildren();const tr=document.createElement('tr'),td=cell('td','empty','Falha ao carregar produtos: '+error.message);td.colSpan=5;tr.append(td);$('rows').append(tr);return}
  allProducts=data||[];$('countAll').textContent=allProducts.length;$('countDraft').textContent=allProducts.filter(p=>p.status==='draft').length;$('countPublished').textContent=allProducts.filter(p=>p.status==='published').length;renderRows();
 }
 function renderRows(){
  const q=$('q').value.trim().toLowerCase(),s=$('status').value;
  const rows=allProducts.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!s||p.status===s));$('rows').replaceChildren();
- if(!rows.length){const tr=document.createElement('tr'),td=cell('td','empty','Nenhuma oferta encontrada.');td.colSpan=4;tr.append(td);$('rows').append(tr);return}
- rows.forEach(p=>{const tr=document.createElement('tr'),name=cell('td','',p.title),strong=cell('strong','',p.title);name.replaceChildren(strong);const cat=cell('td','',p.offer_categories?.name||'Sem categoria'),price=cell('td','',money(p.current_price)),st=cell('td','pill '+(p.status==='published'?'ok':p.status==='draft'?'warn':''),statusLabel[p.status]||p.status);tr.append(name,cat,price,st);$('rows').append(tr)})
+ if(!rows.length){const tr=document.createElement('tr'),td=cell('td','empty','Nenhuma oferta encontrada.');td.colSpan=5;tr.append(td);$('rows').append(tr);return}
+ rows.forEach(p=>{const tr=document.createElement('tr'),name=cell('td','',p.title),strong=cell('strong','',p.title);name.replaceChildren(strong);const cat=cell('td','',p.offer_categories?.name||'Sem categoria'),price=cell('td','',money(p.current_price)),st=cell('td','pill '+(p.status==='published'?'ok':p.status==='draft'?'warn':''),statusLabel[p.status]||p.status),actions=cell('td','','');if(p.status==='draft'){const edit=cell('button','btn2','Editar');edit.type='button';edit.addEventListener('click',()=>beginEdit(p));const del=cell('button','btn2','Excluir');del.type='button';del.style.marginLeft='5px';del.addEventListener('click',()=>deleteDraft(p));actions.append(edit,del)}else actions.textContent='Somente leitura';tr.append(name,cat,price,st,actions);$('rows').append(tr)})
+}
+function beginEdit(p){
+ editingId=p.id;$('formTitle').textContent='✎ Editar rascunho';$('title').value=p.title||'';$('category').value=p.category_id||'';$('platform').value=p.source_platform||'';$('price').value=p.current_price??'';$('oldPrice').value=p.previous_price??'';$('commission').value=p.commission_estimated??'';$('image').value=p.image_url||'';$('affiliate').value=p.affiliate_url||'';$('description').value=p.description||'';$('save').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formMsg').textContent='Editando rascunho. Produtos em outros status ficam protegidos contra edição nesta tela.';window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetEditor() {
+ editingId=null;$('productForm').reset();$('formTitle').textContent='＋ Cadastrar nova oferta';$('save').textContent='Salvar rascunho';$('cancelEdit').hidden=true;
+}
+async function deleteDraft(p){
+ if(p.status!=='draft'||!confirm('Excluir definitivamente o rascunho "'+p.title+'"?'))return;
+ $('listMsg').textContent='Excluindo rascunho...';
+ const {error}=await db.from('products').delete().eq('id',p.id).eq('status','draft');
+ if(error){$('listMsg').textContent='Não foi possível excluir: '+error.message;return}
+ $('listMsg').textContent='Rascunho excluído.';if(editingId===p.id)resetEditor();await loadProducts();
 }
 $('productForm').addEventListener('submit',async e=>{
  e.preventDefault();$('formMsg').textContent='';$('save').disabled=true;
@@ -92,11 +105,11 @@ $('productForm').addEventListener('submit',async e=>{
   if(!title||!category_id||!source_platform)throw new Error('Preencha nome, categoria e plataforma.');
   const num=id=>{const v=$(id).value.trim();if(!v)return null;const n=Number(v);if(!Number.isFinite(n)||n<0)throw new Error('Confira os campos de preço e comissão.');return n};
   const payload={title,category_id,source_platform,current_price:num('price'),previous_price:num('oldPrice'),commission_estimated:num('commission'),image_url:safeHttps($('image').value.trim(),'Link da imagem'),affiliate_url:safeHttps($('affiliate').value.trim(),'Link de afiliado'),description:$('description').value.trim()||null,status:'draft'};
-  const {error}=await db.from('products').insert(payload);if(error)throw error;
-  $('productForm').reset();$('formMsg').textContent='Rascunho salvo com sucesso.';await loadProducts();
+  const result=editingId?await db.from('products').update(payload).eq('id',editingId).eq('status','draft'):await db.from('products').insert(payload);if(result.error)throw result.error;if(editingId&&result.data?.length===0)throw new Error('O rascunho não foi atualizado. Atualize a lista e tente novamente.');
+  resetEditor();$('formMsg').textContent=editingId?'Rascunho atualizado.':'Rascunho salvo com sucesso.';await loadProducts();
  }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
  finally{$('save').disabled=false}
 });
-$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',loadProducts);
+$('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textContent='Edição cancelada.'});$('productForm').addEventListener('reset',()=>{if(editingId)setTimeout(resetEditor,0)});$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',loadProducts);
 start().catch(err=>{$('listMsg').textContent=err.message||'Falha ao iniciar a Central de Produtos.'});
 </script></body></html>
