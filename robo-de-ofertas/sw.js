@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shell-v1";
+const CACHE = "robo-ofertas-shell-v2";
 const CACHE_PREFIX = "robo-ofertas-";
 const CORE = [
   "/robo-de-ofertas/",
@@ -26,6 +26,21 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith("/robo-de-ofertas/")) return;
+
+  // HTML navega sempre pela rede para evitar mostrar uma vitrine desatualizada.
+  if (request.mode === "navigate" || request.destination === "document") {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(request).then(cached => cached || caches.match("/robo-de-ofertas/index.html")))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(request).then(cached => cached || fetch(request).then(response => {
       if (response.ok && response.type === "basic") {
