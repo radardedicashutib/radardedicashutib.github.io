@@ -34,6 +34,9 @@ A plataforma antiga aponta para um projeto Supabase. Isso não comprova que o pr
 4. testar restauração;
 5. decidir explicitamente o que migrar.
 
+## Configuração do novo banco
+Siga `docs/novo-supabase-passo-a-passo.md` para criar um projeto Supabase separado, revisar as migrations, cadastrar o primeiro administrador e configurar somente a chave publicável. Não use o banco legado.
+
 ## Próximos passos
 1. Confirmar acesso ao Supabase e obter backup verificável.
 2. Revisar o SQL com o schema real e testar em ambiente separado.
