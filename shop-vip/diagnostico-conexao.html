@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Diagnóstico de conexão | ROBO DE OFERTAS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#080d1b;color:#f5f6fb;font:15px system-ui;min-height:100vh}
+main{max-width:680px;margin:30px auto;background:#111a2e;border:1px solid #34405d;border-radius:20px;padding:24px}
+h1{font-size:23px}p{color:#b5bfd2;line-height:1.5}.item{padding:15px;margin:14px 0;background:#0b1325;border:1px solid #34405d;border-radius:12px}
+button{padding:13px 18px;border:0;border-radius:10px;background:#8064dc;color:white;font-weight:700;width:100%;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#e8d09a;font-size:12px}
+small{color:#9eabc2}
+</style></head>
+<body><main>
+<h1>Diagnóstico de conexão — ROBO DE OFERTAS</h1>
+<p>Este teste verifica os dois caminhos de autenticação do mesmo projeto Supabase. Não pede nem envia sua senha e não altera nenhum dado.</p>
+<button id="run">Testar os dois endereços</button>
+<div id="results"></div>
+<p><small>Se ambos falharem com erro de rede, a causa pode ser CORS, DNS ou configuração do gateway. Se um responder HTTP, esse é o caminho que devemos usar.</small></p>
+</main>
+<script src="supabase-config.js"></script>
+<script>
+const btn=document.querySelector('#run'),out=document.querySelector('#results');
+btn.addEventListener('click',async()=>{
+ btn.disabled=true;out.innerHTML='';
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ const base=(cfg.url||'').replace(/\\/shop-vip\\/?$/,'');
+ const paths=[
+  {label:'Caminho legado /shop-vip',url:base+'/shop-vip/auth/v1/health'},
+  {label:'Caminho padrão',url:base+'/auth/v1/health'}
+ ];
+ for(const item of paths){
+  const box=document.createElement('section');box.className='item';
+  const h=document.createElement('strong');h.textContent=item.label;box.appendChild(h);
+  const pre=document.createElement('pre');pre.textContent='Testando…';box.appendChild(pre);out.appendChild(box);
+  try{
+   const response=await fetch(item.url,{method:'GET',headers:{apikey:cfg.anonKey}});
+   const body=await response.text();
+   pre.textContent='HTTP '+response.status+' '+response.statusText+'\\n'+body.slice(0,1200);
+  }catch(err){
+   pre.textContent='Falha de rede: '+(err&&err.message?err.message:String(err))+'\\nURL: '+item.url;
+  }
+ }
+ btn.disabled=false;
+});
+</script></body></html>
