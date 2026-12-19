@@ -1,10 +1,13 @@
-const CACHE = "robo-ofertas-shell-v4";
+const CACHE = "robo-ofertas-shell-v5";
 const CACHE_PREFIX = "robo-ofertas-";
 const CORE = [
   "/robo-de-ofertas/",
   "/robo-de-ofertas/index.html",
   "/robo-de-ofertas/manifest.webmanifest",
-  "/robo-de-ofertas/icon.svg"
+  "/robo-de-ofertas/icon.svg",
+  "/robo-de-ofertas/login.html",
+  "/robo-de-ofertas/painel.html",
+  "/robo-de-ofertas/supabase-config.js"
 ];
 
 self.addEventListener("install", event => {
