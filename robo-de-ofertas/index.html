@@ -4,89 +4,80 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ROBO DE OFERTAS">
-<title>ROBO DE OFERTAS | Ofertas selecionadas</title>
+<title>ROBO DE OFERTAS | Achadinhos selecionados</title>
 <style>
-:root{--bg:#080d1b;--panel:#111a2e;--line:#26334e;--text:#f5f6fb;--muted:#9ba8c1;--gold:#e8c477;--purple:#9878ff;--cream:#f7f6f3}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#171b27;font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}.hero{background:radial-gradient(ellipse at 80% 0,#483274 0,transparent 40%),linear-gradient(125deg,#080d1b,#17152d 65%,#252044);color:white;padding:25px max(20px,calc((100% - 1160px)/2)) 27px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border:1px solid #d7b56f;border-radius:15px;display:grid;place-items:center;color:var(--gold);font-size:24px;background:#ffffff0b}.brand strong{display:block;letter-spacing:1px;font-size:clamp(17px,3vw,24px)}.brand small{color:var(--gold);letter-spacing:2px;font-size:10px}.menu{background:#ffffff12;color:white;border:1px solid #ffffff30;border-radius:12px;padding:10px 13px}.tagline{color:#c5c8d6;margin:13px 0 17px}.search{display:flex;background:white;border-radius:14px;padding:5px;max-width:760px}.search input{flex:1;min-width:0;border:0;outline:0;padding:13px;color:#1c2230}.search button{border:0;border-radius:11px;background:#8d70e8;color:white;padding:0 18px;font-weight:700}.wrap{max-width:1160px;margin:auto;padding:20px}.banner{margin:20px auto 18px;background:linear-gradient(105deg,#15182a,#272047);color:white;border:1px solid #443968;border-radius:20px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:155px;overflow:hidden}.banner small{color:var(--gold);letter-spacing:2px;font-weight:800}.banner h1{font-size:clamp(21px,4vw,32px);margin:9px 0}.banner p{margin:0;color:#c6c9d6}.spark{font-size:64px;filter:drop-shadow(0 0 20px #d5ad61)}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.quick a{background:white;border:1px solid #eee;border-radius:15px;padding:15px 8px;text-align:center;text-decoration:none;color:#252b38;font-weight:650}.quick i{display:grid;place-items:center;width:45px;height:45px;margin:0 auto 8px;border-radius:14px;background:#f5edff;color:#7658ce;font-style:normal;font-size:23px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:27px 0 13px}.sectionhead h2{font-size:19px;margin:0}.sectionhead span{font-size:12px;color:#777f90}.filters{display:flex;gap:10px;overflow:auto;padding:2px 0 12px}.filters button{white-space:nowrap;border:1px solid #e6e3df;background:white;color:#343b49;border-radius:12px;padding:12px 15px}.filters button.active{background:#151a2c;color:white;border-color:#151a2c}.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.product{background:white;border:1px solid #eceae7;border-radius:16px;overflow:hidden}.photo{height:150px;background:linear-gradient(135deg,#ece8f7,#f7f1df);display:grid;place-items:center;color:#7965ae;font-size:42px}.productbody{padding:13px}.product small{color:#8c70d8;font-weight:800;font-size:10px;letter-spacing:1px}.product h3{font-size:14px;line-height:1.4;margin:7px 0;color:#333949}.price{font-size:19px;font-weight:800;color:#171b27}.placeholder{font-size:11px;color:#8a91a0;margin-top:7px;line-height:1.4}.empty{grid-column:1/-1;background:white;border:1px dashed #d9d4e4;border-radius:16px;padding:25px;text-align:center;color:#697184}.empty b{display:block;color:#303747;margin-bottom:6px}.foot{margin-top:30px;background:#0c1120;color:#aab3c6;padding:25px 20px;text-align:center;font-size:12px}.foot strong{color:var(--gold);letter-spacing:1px}@media(max-width:800px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{padding:19px}.quick{gap:8px}.quick a{font-size:12px}}@media(max-width:430px){.hero{padding:20px 17px}.wrap{padding:14px}.quick{grid-template-columns:repeat(4,minmax(76px,1fr));overflow:auto}.quick a{padding:12px 5px}.quick i{width:39px;height:39px}.products{gap:10px}.photo{height:125px}.productbody{padding:10px}}
+:root{--navy:#0b1020;--navy2:#17152d;--purple:#8e70e8;--gold:#e8c477;--ink:#202333;--muted:#777d8d;--paper:#f5f4f1;--line:#e8e5e0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}a{color:inherit}
+.hero{background:radial-gradient(ellipse at 80% 0,#483274 0,transparent 42%),linear-gradient(125deg,#080d1b,#17152d 65%,#252044);color:#fff;padding:24px max(20px,calc((100% - 1180px)/2)) 30px}.head{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:13px;text-decoration:none}.logo{width:54px;height:54px;border:1px solid #d7b56f;border-radius:17px;display:grid;place-items:center;color:var(--gold);font-size:29px;background:#ffffff0b}.brand strong{display:block;letter-spacing:1.4px;font-size:clamp(18px,3vw,25px)}.brand small{display:block;color:var(--gold);letter-spacing:3px;font-size:11px;margin-top:4px}.menu{background:#ffffff12;color:white;border:1px solid #ffffff30;border-radius:14px;padding:13px 16px}.tagline{color:#c5c8d6;margin:20px 0 18px;font-size:17px}.search{display:flex;background:white;border-radius:18px;padding:6px;max-width:850px;box-shadow:0 8px 28px #0002}.search input{flex:1;min-width:0;border:0;outline:0;padding:15px 18px;color:#1c2230;font-size:17px}.search button{border:0;border-radius:14px;background:var(--purple);color:white;padding:0 25px;font-weight:800}
+.wrap{max-width:1180px;margin:auto;padding:24px 22px 44px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:34px 0 15px}.sectionhead h2{font-size:clamp(20px,3vw,25px);margin:0;letter-spacing:-.4px}.sectionhead span{font-size:13px;color:var(--muted)}
+.featured{display:grid;grid-template-columns:1.1fr .9fr;min-height:260px;margin:10px 0 24px;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#111629,#292044);color:white;border:1px solid #453967}.feature-copy{padding:30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.eyebrow{font-size:12px;color:var(--gold);font-weight:850;letter-spacing:2.4px}.featured h1{font-size:clamp(25px,4vw,38px);line-height:1.13;margin:12px 0}.featured p{color:#c8c9d6;margin:0 0 20px;line-height:1.5}.feature-cta{display:inline-block;background:var(--gold);color:#1b1b29;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:850}.feature-photo{min-height:240px;background:radial-gradient(circle at center,#59447e,#1a1930 70%);display:grid;place-items:center;padding:18px}.feature-photo img{width:100%;height:230px;object-fit:contain}.feature-photo .feature-symbol{font-size:92px;color:#f4d58d}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 28px}.quick a{background:white;border:1px solid var(--line);border-radius:18px;padding:17px 10px;text-align:center;text-decoration:none;color:#252b38;font-weight:750;box-shadow:0 3px 12px #16162908}.quick i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 9px;border-radius:17px;background:#f3edff;color:#7658ce;font-style:normal;font-size:26px}
+.tabs{display:flex;gap:10px;overflow:auto;padding:2px 0 13px;scrollbar-width:thin}.tabs button{white-space:nowrap;border:1px solid #e5e1dc;background:#fff;color:#343b49;border-radius:13px;padding:12px 17px;font-weight:650}.tabs button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.product{position:relative;background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 15px #15172908}.product[hidden]{display:none}.photo{height:190px;background:linear-gradient(135deg,#f0edf7,#faf6ed);display:grid;place-items:center;color:#907acb;font-size:45px;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain;background:#fff}.productbody{padding:14px}.product small{color:#8064c8;font-weight:850;font-size:10px;letter-spacing:1.2px}.product h3{font-size:15px;line-height:1.35;margin:8px 0;color:#303545;min-height:40px}.price{font-size:21px;font-weight:900;color:#171b27}.oldprice{font-size:12px;color:#9296a1;text-decoration:line-through;margin-left:7px}.productdesc{font-size:12px;color:#7d8390;margin:8px 0;line-height:1.4}.buy{display:block;margin-top:12px;padding:11px;text-align:center;background:var(--purple);color:white;border-radius:11px;text-decoration:none;font-weight:800}.favorite{position:absolute;right:11px;top:11px;width:37px;height:37px;border:0;border-radius:50%;background:#fff;color:#6f5aa8;font-size:21px;box-shadow:0 2px 10px #0002}.empty{grid-column:1/-1;background:white;border:1px dashed #d6d0e2;border-radius:18px;padding:30px 20px;text-align:center;color:#697184;line-height:1.5}.empty b{display:block;color:#303747;font-size:18px;margin-bottom:8px}.empty small{display:block;margin-top:8px;color:#8b91a0}
+.foot{margin-top:25px;background:var(--navy);color:#aab3c6;padding:28px 20px;text-align:center;font-size:12px}.foot strong{color:var(--gold);letter-spacing:1px}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.featured{grid-template-columns:1fr .75fr}.feature-copy{padding:23px}.photo{height:165px}}
+@media(max-width:520px){.hero{padding:20px 17px 25px}.wrap{padding:16px 14px 34px}.logo{width:48px;height:48px}.brand strong{font-size:17px;letter-spacing:1px}.brand small{font-size:9px;letter-spacing:2px}.tagline{font-size:15px;margin:18px 0}.search input{font-size:15px;padding:13px 11px}.search button{padding:0 16px}.featured{grid-template-columns:1fr .48fr;min-height:210px;border-radius:20px}.feature-copy{padding:19px 15px}.featured h1{font-size:23px}.featured p{font-size:13px}.feature-photo{min-height:190px;padding:7px}.feature-photo img{height:170px}.feature-photo .feature-symbol{font-size:55px}.quick{gap:8px}.quick a{font-size:12px;padding:13px 5px}.quick i{width:43px;height:43px;font-size:22px}.sectionhead{margin:27px 0 13px}.sectionhead span{font-size:11px}.products{gap:10px}.photo{height:135px}.productbody{padding:10px}.product h3{font-size:13px;min-height:52px}.price{font-size:18px}.tabs button{padding:11px 14px}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="head"><div class="brand"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></div><div><button class="menu" id="installApp" hidden>Instalar aplicativo</button><button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="menuPanel" hidden style="position:absolute;right:18px;top:78px;z-index:5;background:#17152d;border:1px solid #57477d;border-radius:12px;padding:12px;box-shadow:0 12px 28px #0008"><a href="login.html" style="color:#f3d38f;text-decoration:none;font-weight:700">Área administrativa →</a></div></div></div><p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p><form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form></header>
+<header class="hero">
+ <div class="head"><a class="brand" href="./"><div class="logo">✦</div><div><strong>ROBO DE OFERTAS</strong><small>OFERTAS INTELIGENTES</small></div></a><div><button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">☰</button><div id="menuPanel" hidden style="position:absolute;right:18px;top:78px;z-index:5;background:#17152d;border:1px solid #57477d;border-radius:12px;padding:14px;box-shadow:0 12px 28px #0008"><a href="login.html" style="color:#f3d38f;text-decoration:none;font-weight:700">Painel administrativo do aplicativo →</a></div></div></div>
+ <p class="tagline">Achadinhos selecionados. Ofertas que valem a pena.</p>
+ <form class="search" id="search"><input id="q" placeholder="O que você procura hoje?" aria-label="Buscar ofertas"><button>Buscar</button></form>
+</header>
 <main class="wrap">
-<section class="banner"><div><small>SELEÇÃO VIP</small><h1>As melhores oportunidades em um só lugar.</h1><p>Encontre ofertas por categoria e acompanhe novidades.</p></div><div class="spark">✧</div></section>
-<nav class="quick" aria-label="Atalhos"><a href="#ofertas"><i>▣</i>Ofertas</a><a href="#cupons"><i>％</i>Cupons</a><a href="#achadinhos"><i>◇</i>Achadinhos</a><a href="#novidades"><i>✧</i>Novidades</a></nav>
-<div class="sectionhead"><h2>Explore as ofertas</h2><span>Escolha uma categoria</span></div>
-<nav class="filters" id="filters"><button class="active" data-cat="all">▦ Todos</button><button data-cat="moda">Moda VIP</button><button data-cat="casa">Casa VIP</button><button data-cat="ferramentas">Ferramentas VIP</button><button data-cat="eletronicos">Eletrônicos VIP</button><button data-cat="pet">Pet VIP</button><button data-cat="sex-shop">Sex Shop VIP</button></nav>
-<section id="ofertas"><div class="sectionhead"><h2>Vitrine de ofertas</h2><span>Atualizações em breve</span></div><div class="products" id="products"><div class="empty" id="catalogState"><b>Vitrine pronta para receber ofertas</b>Os produtos aparecerão aqui quando o catálogo estiver conectado.</div></div></section>
-</main><footer class="foot"><strong>ROBO DE OFERTAS</strong><p>Ofertas selecionadas com transparência.</p><span id="cupons">Cupons e campanhas serão exibidos quando conectados.</span></footer>
+ <section class="featured" id="featured"><div class="feature-copy"><span class="eyebrow">DESTAQUE VIP</span><h1>Bem-vindo à vitrine ROBO DE OFERTAS.</h1><p>Aqui você consulta as ofertas publicadas pelo aplicativo. O robô de busca é um serviço separado que poderá abastecer esta vitrine.</p><a class="feature-cta" href="#vitrine">Ver ofertas</a></div><div class="feature-photo" id="featurePhoto"><span class="feature-symbol">✧</span></div></section>
+ <nav class="quick" aria-label="Atalhos"><a href="#vitrine"><i>▣</i>Ofertas</a><a href="#cupons"><i>％</i>Cupons</a><a href="#achadinhos"><i>◇</i>Achadinhos</a><a href="#novidades"><i>✧</i>Novidades</a></nav>
+ <section id="vitrine"><div class="sectionhead"><h2>Explore as ofertas</h2><span>Encontre seu próximo achadinho</span></div>
+ <nav class="tabs" id="filters" aria-label="Filtros da vitrine"><button class="active" data-filter="all">Todos</button><button data-filter="featured">Destaques VIP</button><button data-filter="top">Top 10</button><button data-filter="popular">Mais vendidos</button><button data-filter="rated">Bem avaliados</button><button data-filter="favorites">♡ Favoritos</button></nav>
+ <div class="sectionhead"><h2>Vitrine de ofertas</h2><span id="catalogCount">Ofertas selecionadas</span></div>
+ <div class="products" id="products"><div class="empty" id="catalogState"><b>Estamos preparando os achadinhos!</b>Em breve você verá aqui produtos com foto, preço e acesso direto à oferta.<small>Novas oportunidades serão adicionadas pela nossa equipe.</small></div></div>
+ </section>
+ <section id="achadinhos"><div class="sectionhead"><h2>Achadinhos para descobrir</h2><span>Seleção da equipe</span></div><p style="color:#7b8190;margin:0">Os destaques aparecem aqui junto com a vitrine assim que forem cadastrados.</p></section>
+ <section id="cupons"><div class="sectionhead"><h2>Cupons e vantagens</h2><span>Economize nas compras</span></div><div class="empty"><b>Cupons em preparação</b>Assim que houver cupons ativos, eles serão exibidos nesta área.</div></section>
+ <section id="novidades"><div class="sectionhead"><h2>Novidades</h2><span>Fique de olho</span></div><div class="empty"><b>Novidades chegando</b>As novas ofertas serão destacadas aqui.</div></section>
+</main>
+<footer class="foot"><strong>ROBO DE OFERTAS</strong><p>Vitrine do aplicativo ROBO DE OFERTAS. O robô de busca e seleção funciona separadamente, nos bastidores.</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
 (async()=>{
  const root=document.querySelector('#products'),state=document.querySelector('#catalogState'),cfg=window.ROBO_SUPABASE_CONFIG||{};
- if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI'))return;
- try{
-  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-  const {data,error}=await client.from('storefront_offers').select('id,title,description,image_url,affiliate_url,current_price,previous_price,source_platform,category_slug,category_name').order('updated_at',{ascending:false}).limit(60);
-  if(error)throw error;
-  if(!data||!data.length){state.innerHTML='<b>Nenhuma oferta publicada ainda</b>Volte em breve para conferir as novidades.';return;}
+ let items=[];
+ const favorites=new Set(JSON.parse(localStorage.getItem('robo-favorites')||'[]'));
+ const money=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ function render(list){
   root.replaceChildren();
-  for(const item of data){
+  if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.innerHTML='<b>Nenhuma oferta nesta seleção ainda</b>Assim que houver produtos cadastrados e publicados, eles aparecerão aqui.';root.append(empty);return;}
+  for(const item of list){
    const card=document.createElement('article');card.className='product';card.dataset.category=item.category_slug||'';
    const photo=document.createElement('div');photo.className='photo';
-   if(item.image_url){try{const u=new URL(item.image_url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt=item.title||'Produto';img.loading='lazy';img.style='width:100%;height:100%;object-fit:contain';photo.replaceChildren(img);}}catch(_){}}
+   if(item.image_url){try{const u=new URL(item.image_url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt=item.title||'Produto';img.loading='lazy';photo.replaceChildren(img);}}catch(_){}}
    if(!photo.childElementCount)photo.textContent='✧';
-   const body=document.createElement('div');body.className='productbody';
-   const cat=document.createElement('small');cat.textContent=(item.category_name||'OFERTA').toUpperCase();
-   const title=document.createElement('h3');title.textContent=item.title||'Produto';
-   body.append(cat,title);
-   if(item.current_price!==null&&item.current_price!==undefined){const price=document.createElement('div');price.className='price';price.textContent=Number(item.current_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});body.append(price);}
-   if(item.description){const desc=document.createElement('p');desc.className='placeholder';desc.textContent=item.description;body.append(desc);}
-   if(item.affiliate_url){try{const u=new URL(item.affiliate_url);if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ver oferta';a.style='display:block;margin-top:12px;padding:10px;text-align:center;background:#6d56b6;color:white;border-radius:10px;text-decoration:none;font-weight:700';body.append(a);}}catch(_){}}
-   card.append(photo,body);root.append(card);
+   const fav=document.createElement('button');fav.className='favorite';fav.type='button';fav.setAttribute('aria-label','Adicionar aos favoritos');fav.textContent=favorites.has(item.id)?'♥':'♡';fav.addEventListener('click',()=>{favorites.has(item.id)?favorites.delete(item.id):favorites.add(item.id);localStorage.setItem('robo-favorites',JSON.stringify([...favorites]));fav.textContent=favorites.has(item.id)?'♥':'♡';if(activeFilter==='favorites')apply();});
+   const body=document.createElement('div');body.className='productbody';const cat=document.createElement('small');cat.textContent=(item.category_name||'OFERTA').toUpperCase();const title=document.createElement('h3');title.textContent=item.title||'Produto';body.append(cat,title);
+   if(item.current_price!==null&&item.current_price!==undefined){const price=document.createElement('span');price.className='price';price.textContent=money(item.current_price);body.append(price);}
+   if(item.previous_price!==null&&item.previous_price!==undefined){const old=document.createElement('span');old.className='oldprice';old.textContent=money(item.previous_price);body.append(old);}
+   if(item.description){const desc=document.createElement('p');desc.className='productdesc';desc.textContent=item.description;body.append(desc);}
+   if(item.affiliate_url){try{const u=new URL(item.affiliate_url);if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.className='buy';a.textContent='Conferir oferta';body.append(a);}}catch(_){}}
+   card.append(photo,fav,body);root.append(card);
   }
- }catch(_){state.innerHTML='<b>Não foi possível carregar as ofertas</b>O catálogo ainda precisa ser configurado. Tente novamente mais tarde.';}
+ }
+ let activeFilter='all',searchTerm='';
+ function apply(){
+  let list=items.filter(item=>{const matches=!searchTerm||[item.title,item.description,item.category_name].join(' ').toLocaleLowerCase('pt-BR').includes(searchTerm);return matches;});
+  if(activeFilter==='favorites')list=list.filter(item=>favorites.has(item.id));
+  if(activeFilter==='featured')list=list.slice(0,8);
+  if(activeFilter==='top')list=list.slice(0,10);
+  if(activeFilter==='popular'||activeFilter==='rated')list=list.slice(0,10);
+  render(list);document.querySelector('#catalogCount').textContent=list.length+' oferta(s)';
+ }
+ if(cfg.url&&cfg.anonKey&&!cfg.url.startsWith('COLE_AQUI')&&!cfg.anonKey.startsWith('COLE_AQUI')){
+  try{const client=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await client.from('storefront_offers').select('id,title,description,image_url,affiliate_url,current_price,previous_price,source_platform,category_slug,category_name').order('updated_at',{ascending:false}).limit(60);if(error)throw error;items=data||[];if(items.length){const first=items[0];document.querySelector('#featured h1').textContent=first.title||'Oferta em destaque';document.querySelector('#featured p').textContent=first.description||'Confira esta oportunidade selecionada.';const pic=document.querySelector('#featurePhoto');if(first.image_url){const img=document.createElement('img');img.src=first.image_url;img.alt=first.title||'Oferta em destaque';pic.replaceChildren(img);}if(first.affiliate_url){const cta=document.querySelector('.feature-cta');cta.href=first.affiliate_url;cta.target='_blank';cta.rel='noopener noreferrer';cta.textContent='Conferir oferta';}apply();}else{state.innerHTML='<b>Estamos preparando os achadinhos!</b>Em breve você verá aqui produtos com foto, preço e acesso direto à oferta.';}}catch(_){state.innerHTML='<b>Catálogo temporariamente indisponível</b>As ofertas aparecerão assim que a conexão for concluída.';}
+ }
+ const buttons=[...document.querySelectorAll('#filters button')];buttons.forEach(button=>button.addEventListener('click',()=>{buttons.forEach(b=>b.classList.remove('active'));button.classList.add('active');activeFilter=button.dataset.filter;apply();}));
+ document.querySelector('#search').addEventListener('submit',e=>{e.preventDefault();searchTerm=document.querySelector('#q').value.trim().toLocaleLowerCase('pt-BR');apply();document.querySelector('#vitrine').scrollIntoView({behavior:'smooth'});});
 })();
-</script>
-<script>
-const menuBtn=document.querySelector('#menuBtn');
-const menuPanel=document.querySelector('#menuPanel');
-menuBtn.addEventListener('click',()=>{const open=menuPanel.hidden;menuPanel.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));});
-document.addEventListener('click',e=>{if(!menuBtn.contains(e.target)&&!menuPanel.contains(e.target)){menuPanel.hidden=true;menuBtn.setAttribute('aria-expanded','false');}});
-let activeCategory='all',searchTerm='';
-function applyCatalogFilters(){
- document.querySelectorAll('#products .product').forEach(card=>{
-  const categoryMatch=activeCategory==='all'||card.dataset.category===activeCategory;
-  const searchMatch=!searchTerm||card.innerText.toLocaleLowerCase('pt-BR').includes(searchTerm);
-  card.hidden=!(categoryMatch&&searchMatch);
- });
-}
-const buttons=[...document.querySelectorAll('#filters button')];
-buttons.forEach(button=>button.addEventListener('click',()=>{
- buttons.forEach(item=>item.classList.remove('active'));
- button.classList.add('active');activeCategory=button.dataset.cat||'all';applyCatalogFilters();
-}));
-document.querySelector('#search').addEventListener('submit',event=>{
- event.preventDefault();searchTerm=document.querySelector('#q').value.trim().toLocaleLowerCase('pt-BR');applyCatalogFilters();
-});
-</script>
-<script>
-let installPrompt=null;
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();installPrompt=event;
- const button=document.querySelector('#installApp');
- if(button)button.hidden=false;
-});
-document.querySelector('#installApp')?.addEventListener('click',async()=>{
- if(!installPrompt)return;
- installPrompt.prompt();
- await installPrompt.userChoice;
- installPrompt=null;
- document.querySelector('#installApp').hidden=true;
-});
-window.addEventListener('appinstalled',()=>{
- const button=document.querySelector('#installApp');
- if(button){button.hidden=true;button.textContent='Aplicativo instalado';}
-});
+const menuBtn=document.querySelector('#menuBtn'),menuPanel=document.querySelector('#menuPanel');menuBtn.addEventListener('click',()=>{const open=menuPanel.hidden;menuPanel.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!menuBtn.contains(e.target)&&!menuPanel.contains(e.target)){menuPanel.hidden=true;menuBtn.setAttribute('aria-expanded','false');}});
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body></html>
