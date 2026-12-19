@@ -1,4 +1,4 @@
-// Conexão com o mesmo projeto Supabase utilizado pela antiga SHOP VIP.
+// Conexão com o mesmo projeto Supabase utilizado pela antiga plataforma anterior.
 // A chave sb_publishable é pública e pode ficar no frontend; nunca use service_role aqui.
 // O prefixo /shop-vip preserva o caminho da API utilizado pela aplicação legada.
 window.ROBO_SUPABASE_CONFIG = {
