@@ -24,7 +24,7 @@ const btn=document.querySelector('#run'),out=document.querySelector('#results');
 btn.addEventListener('click',async()=>{
  btn.disabled=true;out.innerHTML='';
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
- const base=(cfg.url||'').replace(/\\/shop-vip\\/?$/,'');
+ const base=(cfg.url||'').replace(/\/shop-vip\/?$/,'');
  const paths=[
   {label:'Caminho legado /shop-vip',url:base+'/shop-vip/auth/v1/health'},
   {label:'Caminho padrão',url:base+'/auth/v1/health'}
