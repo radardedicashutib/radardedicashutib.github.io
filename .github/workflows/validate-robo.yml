@@ -24,6 +24,12 @@ jobs:
           test -s robo-de-ofertas/painel.html
           test -s robo-de-ofertas/manifest.webmanifest
           test -s robo-de-ofertas/icon.svg
+          test -s robo-de-ofertas/produtos.html
+          test -s robo-de-ofertas/afiliados.html
+          test -s robo-de-ofertas/fila-ofertas.html
+          test -s robo-de-ofertas/grupos.html
+          test -s robo-de-ofertas/campanhas.html
+          test -s robo-de-ofertas/captador.html
           test -s robo-de-ofertas/sw.js
           node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('./robo-de-ofertas/manifest.webmanifest','utf8')); if(!m.name || !m.start_url || !m.scope || m.scope!=='/robo-de-ofertas/') process.exit(1)"
       - name: Check app JavaScript syntax
@@ -31,7 +37,7 @@ jobs:
           node --check robo-de-ofertas/sw.js
           node - <<'NODE'
           const fs = require('fs');
-          for (const file of ['index.html','login.html','painel.html']) {
+          for (const file of ['index.html','login.html','painel.html','produtos.html','afiliados.html','fila-ofertas.html','grupos.html','campanhas.html','captador.html']) {
             const html = fs.readFileSync('robo-de-ofertas/'+file,'utf8');
             const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
               .map(match => match[1]).filter(code => code.trim());
