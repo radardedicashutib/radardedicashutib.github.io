@@ -24,11 +24,11 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="brandmark">R</div><div><strong>ROBO DE OFERTAS</strong><small>INTELLIGENCE SUITE</small></div></div>
+ <div class="brand"><div class="brandmark">R</div><div><strong>ROBO DE OFERTAS</strong><small>PLATAFORMA DE AUTOMAÇÃO</small></div></div>
  <div><div class="nav-label">CENTRAL DE CONTROLE</div><nav class="nav">
   <button class="active" data-page="overview"><span class="ico">◈</span> Visão geral</button>
   <button data-page="robots"><span class="ico">🤖</span> Robôs</button>
-  <button onclick="location.href='captador.html'"><span class="ico">🧲</span> Captador VIP</button>
+  <button onclick="location.href='captador.html'"><span class="ico">🧲</span> Captador de Interessados</button>
   <button onclick="location.href='produtos.html'"><span class="ico">◇</span> Produtos</button>
   <button onclick="location.href='grupos.html'"><span class="ico">◉</span> Grupos WhatsApp</button>
   <button onclick="location.href='afiliados.html'"><span class="ico">↗</span> Afiliados</button>
@@ -37,13 +37,13 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
   <button data-page="approvals"><span class="ico">✓</span> Aprovações</button>
   <button data-page="settings"><span class="ico">⚙</span> Configurações</button>
  </nav></div>
- <div class="side-bottom"><b style="font-size:12px">AI CONTROL CENTER</b><div class="online">● Interface de demonstração</div><small>Conexões reais serão ativadas após configuração segura das integrações.</small></div>
+ <div class="side-bottom"><b style="font-size:12px">CENTRAL DE OPERAÇÃO</b><div class="online">● Interface de demonstração</div><small>Conexões reais serão ativadas após configuração segura das integrações.</small></div>
 </aside>
 <main class="main">
  <header class="top"><div><div class="eyebrow">PAINEL INTELIGENTE</div><h1 id="pageTitle">Visão geral</h1></div><div class="topright"><span class="pill">◆ Ambiente de desenvolvimento</span><div class="avatar">GE</div></div></header>
  <section class="page active" id="overview">
   <div class="grid stats">
-   <div class="card"><div class="stathead">Produtos monitorados <span class="staticon">◇</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Aguardando integração do Garimpador</div></div>
+   <div class="card"><div class="stathead">Ofertas garimpadas <span class="staticon">◇</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Aguardando integração do Garimpador</div></div>
    <div class="card"><div class="stathead">Ofertas na fila <span class="staticon">⇧</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Fila ainda não conectada</div></div>
    <div class="card"><div class="stathead">Grupos conectados <span class="staticon">◉</span></div><div class="statvalue">0</div><div class="muted" style="font-size:10px">Nenhuma sessão WhatsApp ativa</div></div>
    <div class="card"><div class="stathead">Comissões confirmadas <span class="staticon">♧</span></div><div class="statvalue">R$ 0,00</div><div class="muted" style="font-size:10px">Sem dados de afiliados conectados</div></div>
@@ -51,15 +51,15 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
   <div class="grid mainrow">
    <div class="card"><div class="cardtitle"><div><h2>Atividade da operação</h2><div class="sub">A visualização será preenchida com eventos reais</div></div><span class="pill">Sem dados</span></div><div class="chart"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><path d="M0 150 C55 145 70 120 115 128 S180 100 225 116 S290 60 340 82 S410 55 455 75 S530 25 600 42" fill="none" stroke="#9878ff" stroke-width="3" opacity=".8"/><path d="M0 170 C70 160 85 155 125 160 S205 130 250 145 S320 115 365 130 S435 90 480 110 S545 80 600 88" fill="none" stroke="#e7bd69" stroke-width="2" opacity=".75" stroke-dasharray="5 5"/></svg></div><div class="chartlabels"><span>Início</span><span>Monitoramento desativado</span><span>Agora</span></div><div class="legend" style="margin-top:12px"><span><i class="dot"></i>Ofertas (ilustrativo)</span><span><i class="dot" style="background:#9878ff"></i>Atividade (ilustrativa)</span></div></div>
    <div class="card"><div class="cardtitle"><div><h2>Status dos robôs</h2><div class="sub">Nenhum robô executando ainda</div></div></div><div class="robotlist">
-    <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador VIP</b><small>Captação e origem de interessados</small></div><span class="status">● Pausado</span></div>
-    <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador VIP</b><small>Pesquisa e classificação de ofertas</small></div><span class="status">● Pausado</span></div>
-    <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Robô de Ofertas VIP</b><small>Links, textos e distribuição</small></div><span class="status">● Pausado</span></div>
+    <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador de Interessados</b><small>Captação e origem de interessados</small></div><span class="status">● Pausado</span></div>
+    <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador de Ofertas</b><small>Pesquisa e classificação de ofertas</small></div><span class="status">● Pausado</span></div>
+    <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Distribuidor de Ofertas</b><small>Links, textos e distribuição</small></div><span class="status">● Pausado</span></div>
    </div></div>
   </div>
   <div class="grid lower">
    <div class="card"><div class="cardtitle"><div><h2>Últimas atividades</h2><div class="sub">Eventos registrados pelo sistema</div></div></div><div class="emptyhint">Ainda não há atividades. Os registros aparecerão aqui quando os serviços forem conectados.</div></div>
-   <div class="card"><div class="cardtitle"><div><h2>Publicação por categoria</h2><div class="sub">Política inicial definida</div></div></div>
-    <div class="category"><span>Moda VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Casa VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Ferramentas VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Eletrônicos VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Pet VIP</span><span class="tag">Automática*</span></div><div class="category"><span>Sex Shop VIP</span><span class="tag wait">Aprovação manual</span></div>
+   <div class="card"><div class="cardtitle"><div><h2>Grupos por categoria</h2><div class="sub">Política inicial definida</div></div></div>
+    <div class="category"><span>Moda</span><span class="tag">Automática*</span></div><div class="category"><span>Casa</span><span class="tag">Automática*</span></div><div class="category"><span>Ferramentas</span><span class="tag">Automática*</span></div><div class="category"><span>Eletrônicos</span><span class="tag">Automática*</span></div><div class="category"><span>Infantil e Pet</span><span class="tag">Automática*</span></div><div class="category"><span>Sex Shop</span><span class="tag wait">Aprovação manual</span></div>
     <div class="sub">*Após validações de link, conteúdo, limites e destino.</div>
    </div>
   </div>
@@ -67,13 +67,13 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
  </section>
  <section class="page" id="robots"><div class="grid lower">
   <div class="card"><div class="cardtitle"><h2>Robôs inteligentes</h2><span class="pill">3 módulos planejados</span></div>
-   <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador VIP</b><small>Rastreia campanhas, origem e interessados com consentimento.</small></div><span class="tag off">Não conectado</span></div><br>
-   <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador VIP</b><small>Busca oportunidades em fontes autorizadas e classifica por categoria e potencial.</small></div><span class="tag off">Não conectado</span></div><br>
-   <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Robô de Ofertas VIP</b><small>Valida links de afiliado, prepara conteúdo e organiza a distribuição.</small></div><span class="tag off">Não conectado</span></div>
+   <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador de Interessados</b><small>Rastreia campanhas, origem e interessados com consentimento.</small></div><span class="tag off">Não conectado</span></div><br>
+   <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador de Ofertas</b><small>Busca oportunidades em fontes autorizadas e classifica por categoria e potencial.</small></div><span class="tag off">Não conectado</span></div><br>
+   <div class="robot"><div class="roboticon">🚀</div><div class="robotinfo"><b>Distribuidor de Ofertas</b><small>Valida links de afiliado, prepara conteúdo e organiza a distribuição.</small></div><span class="tag off">Não conectado</span></div>
   </div><div class="card"><h2>Proteção operacional</h2><div class="category"><span>Limites de requisições</span><span class="tag wait">A configurar</span></div><div class="category"><span>Fila e intervalos</span><span class="tag wait">A configurar</span></div><div class="category"><span>Retry e circuit breaker</span><span class="tag wait">A configurar</span></div><div class="category"><span>Logs e alertas</span><span class="tag wait">A configurar</span></div><div class="notice">Ao detectar bloqueio ou limite, o sistema deverá pausar a integração e aguardar liberação. Não haverá tentativa de contornar restrições.</div></div>
  </div></section>
  <section class="page" id="products"><div class="toolbar"><input class="search" placeholder="Buscar produto (interface)"><button class="btn ghost" type="button">Importar por link — em breve</button></div><div class="card"><h2>Central de produtos</h2><p class="muted">Cadastro, imagens, preço, comissão, categoria, histórico e detecção de duplicados serão conectados nesta etapa.</p><div class="emptyhint">Nenhum produto carregado. Não há catálogo fictício nesta tela.</div></div></section>
- <section class="page" id="groups"><div class="card"><h2>Central de grupos WhatsApp</h2><p class="muted">Grupos previstos para a operação:</p><div class="category"><span>Moda VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Casa VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Ferramentas VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Eletrônicos VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Pet VIP</span><span class="tag off">Não conectado</span></div><div class="category"><span>Sex Shop VIP</span><span class="tag wait">Aprovação manual</span></div><div class="notice">A conexão será feita por integração autorizada. O sistema não enviará mensagens em massa sem consentimento e controles de frequência.</div></div></section>
+ <section class="page" id="groups"><div class="card"><h2>Central de grupos WhatsApp</h2><p class="muted">Grupos previstos para a operação:</p><div class="category"><span>Moda</span><span class="tag off">Não conectado</span></div><div class="category"><span>Casa</span><span class="tag off">Não conectado</span></div><div class="category"><span>Ferramentas</span><span class="tag off">Não conectado</span></div><div class="category"><span>Eletrônicos</span><span class="tag off">Não conectado</span></div><div class="category"><span>Infantil e Pet</span><span class="tag off">Não conectado</span></div><div class="category"><span>Sex Shop</span><span class="tag wait">Aprovação manual</span></div><div class="notice">A conexão será feita por integração autorizada. O sistema não enviará mensagens em massa sem consentimento e controles de frequência.</div></div></section>
  <section class="page" id="affiliates"><div class="grid lower"><div class="card"><h2>Programas de afiliados</h2><div class="category"><span>Shopee Afiliados</span><span class="tag wait">Integração pendente</span></div><div class="category"><span>Mercado Livre Afiliados</span><span class="tag wait">Integração pendente</span></div><div class="category"><span>Amazon (futuro)</span><span class="tag off">Não iniciado</span></div></div><div class="card"><h2>Indicadores financeiros</h2><p class="muted">Comissões estimadas e confirmadas serão separadas. Só serão exibidos valores retornados pelas plataformas.</p><div class="emptyhint">Aguardando conexão das contas de afiliado.</div></div></div></section>
  <section class="page" id="campaigns"><div class="card"><h2>Central de campanhas</h2><p class="muted">Rastreamento planejado por origem, campanha e canal.</p><div class="category"><span>Instagram</span><span class="tag off">Não conectado</span></div><div class="category"><span>Facebook</span><span class="tag off">Não conectado</span></div><div class="category"><span>TikTok</span><span class="tag off">Não conectado</span></div><div class="category"><span>Pinterest</span><span class="tag off">Não conectado</span></div><div class="category"><span>Google</span><span class="tag off">Não conectado</span></div></div></section>
  <section class="page" id="approvals"><div class="card"><h2>Fila de aprovação</h2><p class="muted">Conteúdos de Sex Shop exigirão aprovação manual antes de qualquer publicação. Decisões sensíveis também serão encaminhadas para revisão.</p><div class="emptyhint">Fila vazia. Nenhuma publicação foi agendada ou enviada.</div></div></section>
@@ -81,7 +81,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
  <div class="footer">ROBO DE OFERTAS · AI CONTROL CENTER · AMBIENTE DE DESENVOLVIMENTO</div>
 </main></div>
 <script>
-const titles={overview:"Visão geral",robots:"Central de robôs",products:"Central de produtos",groups:"Grupos WhatsApp",affiliates:"Central de afiliados",campaigns:"Central de campanhas",approvals:"Fila de aprovações",settings:"Configurações"};
+const titles={overview:"Visão geral",robots:"Robôs e automações",products:"Central de produtos",groups:"Grupos WhatsApp",affiliates:"Central de afiliados",campaigns:"Central de campanhas",approvals:"Fila de aprovações",settings:"Configurações"};
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));document.getElementById("pageTitle").textContent=titles[b.dataset.page]}));
 </script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
