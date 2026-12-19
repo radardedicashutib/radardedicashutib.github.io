@@ -1,6 +1,7 @@
-// Preencha com a URL e a chave PUBLICÁVEL do NOVO projeto Supabase.
-// Não use service_role, senha ou qualquer segredo neste arquivo.
+// Reutilize a URL e a chave PUBLICÁVEL do projeto Supabase já usado pela SHOP VIP.
+// Este arquivo não deve conter senha, service_role ou qualquer chave privada.
+// Antes de aplicar as migrations do ROBO DE OFERTAS, faça backup e revise o schema legado.
 window.ROBO_SUPABASE_CONFIG = {
-  url: "COLE_AQUI_A_URL_DO_NOVO_SUPABASE",
-  anonKey: "COLE_AQUI_A_CHAVE_PUBLICAVEL"
+  url: "COLE_AQUI_A_URL_DO_PROJETO_EXISTENTE",
+  anonKey: "COLE_AQUI_A_CHAVE_PUBLICAVEL_EXISTENTE"
 };
