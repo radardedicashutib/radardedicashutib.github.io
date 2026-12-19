@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shop-vip-v6";
+const CACHE = "robo-ofertas-shop-vip-v7";
 const PREFIX = "robo-ofertas-shop-vip-";
 const CORE = [
   "/shop-vip/",
@@ -13,7 +13,8 @@ const CORE = [
   "/shop-vip/afiliados.html",
   "/shop-vip/fila-ofertas.html",
   "/shop-vip/campanhas.html",
-  "/shop-vip/supabase-config.js"
+  "/shop-vip/supabase-config.js",
+  "/shop-vip/admin-guard.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
