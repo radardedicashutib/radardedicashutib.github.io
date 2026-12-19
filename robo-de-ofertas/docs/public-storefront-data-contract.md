@@ -16,6 +16,8 @@ A página inicial do ROBO DE OFERTAS deve consumir somente a view `public.storef
 - Somente produtos com `status = 'published'` aparecem.
 - Categorias inativas não aparecem.
 - A vitrine tem leitura pública; não recebe permissão de escrita.
+- A view usa `security_invoker = true`; as permissões e políticas RLS das tabelas base continuam valendo.
+- O papel `anon` recebe leitura apenas das colunas necessárias e políticas limitadas a produtos publicados e categorias ativas.
 - As tabelas operacionais continuam restritas a administradores pela RLS.
 - Não mostrar desconto, comissão ou selo de “mais vendido” sem dado comprovável.
 - Se não houver ofertas publicadas, mostrar estado vazio em vez de inventar produtos.
