@@ -25,7 +25,7 @@ jobs:
           test -s robo-de-ofertas/manifest.webmanifest
           test -s robo-de-ofertas/icon.svg
           test -s robo-de-ofertas/sw.js
-          node -e "const m=require('./robo-de-ofertas/manifest.webmanifest'); if(!m.name || !m.start_url || !m.scope || m.scope!=='/robo-de-ofertas/') process.exit(1)"
+          node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('./robo-de-ofertas/manifest.webmanifest','utf8')); if(!m.name || !m.start_url || !m.scope || m.scope!=='/robo-de-ofertas/') process.exit(1)"
       - name: Check app JavaScript syntax
         run: |
           node --check robo-de-ofertas/sw.js
