@@ -1,4 +1,5 @@
-const CACHE = "robo-ofertas-shell-v1";\nconst CACHE_PREFIX = "robo-ofertas-";
+const CACHE = "robo-ofertas-shell-v1";
+const CACHE_PREFIX = "robo-ofertas-";
 const CORE = [
   "/robo-de-ofertas/",
   "/robo-de-ofertas/index.html",
