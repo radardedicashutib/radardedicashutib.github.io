@@ -21,7 +21,10 @@ try{
      method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
      body:JSON.stringify({email,password})
    });
- } catch (_) { throw new Error('Não foi possível alcançar o servidor de autenticação. Verifique a conexão ou tente novamente.'); }
+ } catch (networkError) {
+   const detail = networkError && networkError.message ? networkError.message : String(networkError || 'erro de rede desconhecido');
+   throw new Error('Falha de rede ao chamar '+base+'/shop-vip/auth/v1/token. '+detail+'. Navegador: '+(navigator.onLine?'online':'offline')+'. Isso pode indicar bloqueio de CORS ou indisponibilidade do endpoint.');
+ }
  const result=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(result.msg||result.message||result.error_description||('Falha na autenticação (HTTP '+response.status+').'));
  if(!result.access_token||!result.refresh_token)throw new Error('O servidor não retornou uma sessão válida.');
