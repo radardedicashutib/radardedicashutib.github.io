@@ -14,7 +14,7 @@ try{
  if(!cfg.url||!cfg.anonKey)throw new Error('Configuração do Supabase não encontrada.');
  const email=document.querySelector('#email').value.trim();
  const password=document.querySelector('#password').value;
- const base=cfg.url.replace(/\\/shop-vip\\/?$/,'');
+ const base=cfg.url.replace(/\/shop-vip\/?$/,'');
  let response;
  try {
    response=await fetch(base+'/shop-vip/auth/v1/token?grant_type=password',{
