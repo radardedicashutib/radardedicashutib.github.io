@@ -16,6 +16,23 @@ small{color:#9eabc2}
 <p>Este teste verifica os dois caminhos de autenticação do mesmo projeto Supabase. Não pede nem envia sua senha e não altera nenhum dado.</p>
 <button id="run">Testar os dois endereços</button>
 <div id="results"></div>
+<button id="postTest" type="button">Testar POST de login (sem senha real)</button>
+<div id="postResult" class="item"><strong>Teste POST</strong><pre>Ainda não executado.</pre></div>
+<script>
+document.querySelector('#postTest').addEventListener('click',async()=>{
+ const box=document.querySelector('#postResult pre');box.textContent='Testando POST com credenciais fictícias…';
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ const base=(cfg.url||'').replace(/\\/+$/,'');
+ try{
+  const r=await fetch(base+'/auth/v1/token?grant_type=password',{
+   method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+   body:JSON.stringify({email:'diagnostico-invalido@example.invalid',password:'senha-ficticia-nao-utilizavel'})
+  });
+  const body=await r.text();
+  box.textContent='HTTP '+r.status+' '+r.statusText+'\\n'+body.slice(0,1000)+'\\nSe recebeu HTTP (mesmo 400), a chamada POST chegou ao Supabase e o navegador não bloqueou a requisição.';
+ }catch(e){box.textContent='Falha de rede/CORS no POST: '+(e&&e.message?e.message:String(e))+'\\nOrigem: '+location.origin+'\\nEndpoint: '+base+'/auth/v1/token';}
+});
+</script>
 <p><small>Se ambos falharem com erro de rede, a causa pode ser CORS, DNS ou configuração do gateway. Se um responder HTTP, esse é o caminho que devemos usar.</small></p>
 </main>
 <script src="supabase-config.js"></script>
