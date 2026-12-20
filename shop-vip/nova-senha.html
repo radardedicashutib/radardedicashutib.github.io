@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Nova senha | ROBO DE OFERTAS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 80% 0,#30245a 0,transparent 40%),#080d1b;color:#f5f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(100%,440px);background:#111a2e;border:1px solid #34405d;border-radius:22px;padding:28px}.gold{color:#e8c477}.brand{font-weight:800;letter-spacing:1px;margin-bottom:24px}h1{font-size:25px}p{color:#aab5ca;line-height:1.55;font-size:14px}label{display:block;margin:16px 0 7px;color:#c9d1e0;font-size:13px}input{width:100%;padding:14px;border:1px solid #394762;border-radius:11px;background:#e8efff;color:#111827;font-size:16px}button{width:100%;margin-top:20px;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#9878ff,#6b55bb);color:white;font-weight:800;font-size:15px}.msg{min-height:28px;margin-top:14px;color:#e8c477;font-size:13px;line-height:1.5}
+</style></head><body><main class="card"><div class="brand"><span class="gold">✦</span> ROBO DE OFERTAS</div><div class="gold">CONFIRMAÇÃO DE RECUPERAÇÃO</div><h1>Escolha sua nova senha</h1><p>Crie uma senha nova para sua conta administrativa. Use pelo menos 8 caracteres e não compartilhe com ninguém.</p><form id="newForm"><label for="password">Nova senha</label><input id="password" type="password" autocomplete="new-password" minlength="8" required><label for="confirm">Repita a nova senha</label><input id="confirm" type="password" autocomplete="new-password" minlength="8" required><button id="save" type="submit">Salvar nova senha</button></form><div class="msg" id="msg" role="status" aria-live="polite"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
+const form=document.querySelector('#newForm'),password=document.querySelector('#password'),confirm=document.querySelector('#confirm'),msg=document.querySelector('#msg'),btn=document.querySelector('#save');
+const cfg=window.ROBO_SUPABASE_CONFIG||{},client=window.supabase.createClient(cfg.url,cfg.anonKey);
+client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)msg.textContent='Link confirmado. Agora escolha sua nova senha.';});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(password.value!==confirm.value){msg.textContent='As senhas não coincidem.';return;}
+ btn.disabled=true;msg.textContent='Salvando nova senha…';
+ try{
+  const {data,error}=await client.auth.updateUser({password:password.value});
+  if(error)throw error;
+  if((data.user?.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw new Error('A conta confirmada não é a conta administrativa autorizada.');
+  msg.textContent='Senha atualizada com sucesso. Redirecionando para o login…';
+  await client.auth.signOut();
+  setTimeout(()=>location.href='login.html',1300);
+ }catch(err){msg.textContent='Não foi possível salvar: '+(err.message||'confirme se abriu o link mais recente recebido por e-mail')+'.';btn.disabled=false;}
+});
+</script></body></html>
