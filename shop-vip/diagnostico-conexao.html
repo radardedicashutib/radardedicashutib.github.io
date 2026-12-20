@@ -19,6 +19,8 @@ small{color:#9eabc2}
 <button id="postTest" type="button">Testar POST de login (sem senha real)</button>
 <div id="postResult" class="item"><strong>Teste POST</strong><pre>Ainda não executado.</pre></div>
 
+<button id="legacyPostTest" type="button">Testar POST da autenticação antiga</button>
+<div id="legacyPostResult" class="item"><strong>Teste POST legado</strong><pre>Ainda não executado.</pre></div>
 <p><small>Se ambos falharem com erro de rede, a causa pode ser CORS, DNS ou configuração do gateway. Se um responder HTTP, esse é o caminho que devemos usar.</small></p>
 </main>
 <script src="supabase-config.js"></script>
@@ -41,6 +43,23 @@ postBtn.addEventListener('click',async()=>{
   postBox.textContent='Falha de rede/CORS: '+(err&&err.message?err.message:String(err))+'\\nOrigem: '+location.origin+'\\nEndpoint: '+base+'/auth/v1/token';
  }
  postBtn.disabled=false;
+});
+const legacyBtn=document.querySelector('#legacyPostTest'),legacyBox=document.querySelector('#legacyPostResult pre');
+legacyBtn.addEventListener('click',async()=>{
+ legacyBtn.disabled=true;legacyBox.textContent='Testando rota antiga com credenciais fictícias…';
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ const base=(cfg.url||'').replace(/\\/shop-vip\\/?$/,'').replace(/\\/+$/,'');
+ try{
+  const response=await fetch(base+'/shop-vip/auth/v1/token?grant_type=password',{
+   method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+   body:JSON.stringify({email:'diagnostico-invalido@example.invalid',password:'senha-ficticia-nao-utilizavel'})
+  });
+  const body=await response.text();
+  legacyBox.textContent='HTTP '+response.status+' '+response.statusText+'\\n'+body.slice(0,1000)+'\\nPOST legado alcançou o servidor.';
+ }catch(err){
+  legacyBox.textContent='Falha de rede/CORS: '+(err&&err.message?err.message:String(err))+'\\nEndpoint: '+base+'/shop-vip/auth/v1/token';
+ }
+ legacyBtn.disabled=false;
 });
 btn.addEventListener('click',async()=>{
  btn.disabled=true;out.innerHTML='';
