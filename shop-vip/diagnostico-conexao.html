@@ -28,7 +28,7 @@ const postBtn=document.querySelector('#postTest'),postBox=document.querySelector
 postBtn.addEventListener('click',async()=>{
  postBtn.disabled=true;postBox.textContent='Testando POST com credenciais fictícias…';
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
- const base=(cfg.url||'').replace(/\\/+$/,'');
+ const base=(cfg.url||'').replace(/\/+$/,'');
  if(!cfg.anonKey||!base){postBox.textContent='Configuração do Supabase não carregada.';postBtn.disabled=false;return;}
  try{
   const response=await fetch(base+'/auth/v1/token?grant_type=password',{
