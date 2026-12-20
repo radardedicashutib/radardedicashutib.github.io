@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Recuperar senha | ROBO DE OFERTAS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 80% 0,#30245a 0,transparent 40%),#080d1b;color:#f5f6fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(100%,440px);background:#111a2e;border:1px solid #34405d;border-radius:22px;padding:28px;box-shadow:0 25px 70px #0007}.brand{font-weight:800;letter-spacing:1px;margin-bottom:24px}.gold{color:#e8c477}h1{font-size:25px;margin:8px 0}p{color:#aab5ca;line-height:1.55;font-size:14px}label{display:block;margin:16px 0 7px;color:#c9d1e0;font-size:13px}input{width:100%;padding:14px;border:1px solid #394762;border-radius:11px;background:#e8efff;color:#111827;font-size:16px}button{width:100%;margin-top:20px;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#9878ff,#6b55bb);color:white;font-weight:800;font-size:15px}button:disabled{opacity:.55}.msg{min-height:28px;margin-top:14px;color:#e8c477;font-size:13px;line-height:1.5}.back{display:block;text-align:center;color:#aeb8cd;margin-top:18px;text-decoration:none}
+</style></head><body><main class="card"><div class="brand"><span class="gold">✦</span> ROBO DE OFERTAS</div><div class="gold">RECUPERAÇÃO DE ACESSO</div><h1>Cadastrar nova senha</h1><p>Informe o e-mail da conta administrativa. Enviaremos um link de recuperação para você confirmar e escolher uma nova senha. Não informe sua senha atual aqui.</p>
+<form id="resetForm"><label for="email">E-mail cadastrado</label><input id="email" type="email" autocomplete="email" required><button id="send" type="submit">Enviar link para meu e-mail</button></form><div class="msg" id="msg" role="status" aria-live="polite"></div><a class="back" href="login.html">Voltar ao login</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
+const email=document.querySelector('#email'),form=document.querySelector('#resetForm'),msg=document.querySelector('#msg'),btn=document.querySelector('#send');
+email.value=new URLSearchParams(location.search).get('email')||'';
+form.addEventListener('submit',async e=>{
+ e.preventDefault();btn.disabled=true;msg.textContent='Enviando solicitação…';
+ try{
+  const cfg=window.ROBO_SUPABASE_CONFIG||{};
+  if(!cfg.url||!cfg.anonKey)throw new Error('Configuração de autenticação indisponível.');
+  const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {error}=await client.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+'/shop-vip/nova-senha.html'});
+  if(error)throw error;
+  msg.textContent='Se o e-mail estiver cadastrado, o link de recuperação será enviado. Confira a caixa de entrada e o spam.';
+ }catch(err){msg.textContent='Não foi possível solicitar a recuperação: '+(err.message||'erro desconhecido')+'.';}
+ btn.disabled=false;
+});
+</script></body></html>
