@@ -9,7 +9,7 @@
 <script>
 const form=document.querySelector('#loginForm'),msg=document.querySelector('#msg'),btn=document.querySelector('#submit');
 async function restoreExistingSession(){
- const cfg=window.ROBO_SUPABASE_CONFIG||{},base=(cfg.url||'').replace(/\\/+$/,'');
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};let base=cfg.url||'';while(base.endsWith('/'))base=base.slice(0,-1);
  if(!base||!cfg.anonKey)return false;
  let saved={};
  for(const key of ['vip-admin-session','robo-admin-session']){
