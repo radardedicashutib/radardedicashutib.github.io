@@ -21,7 +21,7 @@ async function start(){
  let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
  if(!saved.access_token||!saved.refresh_token)throw Error('Sessão não encontrada. Entre novamente.');
  const {data,error}=await db.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});if(error||!data.session)throw Error('Não foi possível validar a sessão.');
- const {data:admin,error:ae}=await db.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();if(ae||!admin)throw Error('Usuário sem permissão administrativa.');
+ if((data.session.user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Usuário sem permissão administrativa.');
  await load();
 }
 async function load(){
