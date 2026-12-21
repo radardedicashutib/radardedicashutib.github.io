@@ -1,22 +1,10 @@
 -- ROBO GE OFERTAS — instalação inicial no projeto GE SHOP VIP
 -- Execute no SQL Editor do projeto Supabase correto.
--- A tabela antiga public.products é RENOMEADA para public.products_legacy_shopee_vip.
--- Seus 537 registros ficam preservados, sem serem usados pelo novo painel.
+-- As tabelas antigas do Shopee VIP devem ser removidas antes deste instalador.
+-- Este script cria uma nova tabela public.products para o ROBO GE OFERTAS.
 -- Não ativa WhatsApp, afiliados, robôs nem publicações.
 
 begin;
-
-do $$
-begin
-  if to_regclass('public.products') is null then
-    raise exception 'A tabela public.products não foi encontrada. Instalação interrompida.';
-  end if;
-  if to_regclass('public.products_legacy_shopee_vip') is not null then
-    raise exception 'A tabela de arquivo public.products_legacy_shopee_vip já existe. Nada foi alterado.';
-  end if;
-end $$;
-
-alter table public.products rename to products_legacy_shopee_vip;
 
 create extension if not exists pgcrypto;
 
