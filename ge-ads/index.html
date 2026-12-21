@@ -97,25 +97,26 @@ for(const [code,count] of codes){const line=document.createElement('p');line.tex
 const link=document.createElement('a');link.href='/ge-ads/ge-intelligence.html?tab=8';link.style.color='#ffac60';link.textContent='Conferir ou cadastrar o SubID usado no Google Ads';out.append(link);
 const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Detalhes técnicos da API';details.append(summary);for(const [field,statuses] of Object.entries(a.audit)){const h=document.createElement('p');h.textContent=field;details.append(h);for(const [status,v] of Object.entries(statuses)){const t=document.createElement('small');t.textContent=status+': '+money(v.sum)+' ('+v.valid+'/'+v.count+' registros com valor)';details.append(t)}}out.append(details);};})();</script><style>#geads #gemetaSummary{display:block!important;width:100%}#geads #gemetaSummary .gegrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:12px}#geads #gemetaSummary .gemetric{min-width:0;width:100%;box-sizing:border-box}#geads #gemetaSummary b{white-space:nowrap;font-size:clamp(19px,5vw,28px)}#geads #gemetaStatus{display:block!important;width:100%;line-height:1.45}#geWeeklyOverview{margin:18px 0}#geWeeklyOverview h3{margin:0 0 12px}</style><script>(()=>{const $=id=>document.getElementById(id);const hero=document.querySelector('#geads .gehero'),scale=$('geScale'),chart=$('gechart'),filters=$('gefilters'),grid=$('gefrontgrid'),meta=$('gemetaSummary'),nav=$('gefrontnav');if(!hero||!scale||!chart||!filters||!grid||!meta||!nav)return;const heading=chart.previousElementSibling,note=$('gechartnote'),legend=note?.nextElementSibling;if(!heading||!note||!legend?.classList.contains('gelegend'))return;const weekly=document.createElement('section');weekly.id='geWeeklyOverview';hero.after(scale);scale.after(weekly);weekly.append(heading,chart,note,legend);weekly.after(nav);nav.after(filters);filters.after(grid);grid.after(meta);
 })();</script><script id="geAffiliateDashboardLayout">
-(()=>{const $=id=>document.getElementById(id);const ads=$('geads');if(!ads||$('geAffiliateDashboard'))return;
-const hero=ads.querySelector('.gehero'),scale=$('geScale'),weekly=$('geWeeklyOverview'),filters=$('gefilters'),grid=$('gefrontgrid'),meta=$('gemetaSummary'),nav=$('gefrontnav');
-if(!hero||!scale||!weekly||!filters||!grid||!meta||!nav)return;
+(()=>{const $=id=>document.getElementById(id),ads=$('geads');if(!ads||$('geAffiliateDashboard'))return;
+const hero=ads.querySelector('.gehero'),scale=$('geScale'),weekly=$('geWeeklyOverview'),filters=$('gefilters'),grid=$('gefrontgrid'),meta=$('gemetaSummary'),nav=$('gefrontnav');if(!hero||!scale||!weekly||!filters||!grid||!meta||!nav)return;
+const metric=id=>$(id)?.closest('.gemetric'),orders=metric('gefront4'),spend=metric('gefront0'),clicks=metric('gefront5');
 const shell=document.createElement('section');shell.id='geAffiliateDashboard';
-shell.innerHTML='<div class="geSalesHead"><div><span>GE ADS INTELLIGENCE PRO</span><h2>DASHBOARD DE VENDAS</h2><p>Comissões, pedidos e desempenho das campanhas em um só lugar.</p></div><div class="geSalesLive"><i></i> DADOS CONECTADOS</div></div><div class="geSalesFilters"><div class="geSalesFilterLabel">PERÍODO</div><div class="geSalesFilterSlot"></div><div class="geSalesFilterLabel geSalesMarketLabel">MARKETPLACE</div><div class="geSalesMarketSlot"></div></div><div class="geSalesKpis"><div class="geSalesKpi geSalesCommission"><span>◈</span><small>Comissões Shopee</small><div class="geSalesCommissionSlot"></div></div><div class="geSalesKpi"><span>▣</span><small>Pedidos vendidos · conversões</small><div class="geSalesOrdersSlot"></div></div><div class="geSalesKpi"><span>🏆</span><small>Maior comissão por pedido</small><b id="geSalesMaxCommission">—</b><em id="geSalesMaxStatus">Aguardando relatório completo</em></div><div class="geSalesKpi"><span>▤</span><small>Investimento Google Ads</small><div class="geSalesSpendSlot"></div></div><div class="geSalesKpi"><span>➤</span><small>Cliques Google Ads</small><div class="geSalesClicksSlot"></div></div></div><div class="geSalesCharts"><section class="geSalesChartPanel geSalesTrend"><h3>Comissões por dia</h3><p>Valores reais retornados pela Shopee</p><div class="geSalesWeeklySlot"></div></section><section class="geSalesChartPanel"><h3>Pedidos convertidos</h3><p>Conversões válidas no período selecionado</p><div class="geSalesOrdersBig" id="geSalesOrdersBig">—</div><small>Pedidos, não quantidade de itens.</small><div class="geSalesChartFoot">Fonte: relatório financeiro Shopee</div></section><section class="geSalesChartPanel"><h3>Destaque Shopee Video</h3><p>Melhor vendedor / vídeo por resultado</p><div class="geSalesNoData">Aguardando dados de atribuição por vídeo</div><div class="geSalesChartFoot">A consulta financeira atual não informa o nome do vendedor nem o vídeo responsável.</div></section></div><div class="geSalesLower"><div class="geSalesLowerPanel"><h3>Indicadores de tráfego pago</h3><div class="geSalesPaidSlot"></div></div><div class="geSalesLowerPanel"><h3>Meta Ads · consulta</h3><div class="geSalesMetaSlot"></div></div><div class="geSalesLowerPanel"><h3>Inteligência de escala</h3><div class="geSalesScaleSlot"></div></div></div><div class="geSalesFooter">GE ADS INTELLIGENCE PRO · Indicadores reais das integrações e registros disponíveis.</div>';
+shell.innerHTML='<header class="geSalesHead"><div><span>GE ADS INTELLIGENCE PRO</span><h2>DASHBOARD DE VENDAS</h2><p>Visão consolidada de comissões, pedidos e desempenho.</p></div><div class="geSalesLive"><i></i> CENTRAL DE OPERAÇÕES</div></header><div class="geSalesFilters"><b>PERÍODO</b><div class="geSalesFilterSlot"></div></div><div class="geSalesKpis"><div class="geSalesMax"><span>🏆</span><small>Maior comissão por pedido</small><strong id="geSalesMaxCommission">—</strong><em id="geSalesMaxStatus">Aguardando relatório completo</em></div></div><div class="geSalesCharts"><section class="geSalesChartPanel geSalesTrend"><h3>Comissões por dia</h3><p>Valores reais retornados pela Shopee</p><div class="geSalesWeeklySlot"></div></section><section class="geSalesChartPanel geSalesInsight"><h3>Desempenho de vendas</h3><div class="geSalesOrdersBig" id="geSalesOrdersBig">—</div><b>Pedidos convertidos</b><p>Conversões válidas no período selecionado. Pedidos, não itens.</p><div class="geSalesDivider"></div><h3>Destaque Shopee Video</h3><div class="geSalesNoData">Dados de vendedor e vídeo ainda não disponíveis na consulta financeira.</div></section></div><div class="geSalesLower"><section class="geSalesLowerPanel"><h3>Indicadores de tráfego pago</h3><div class="geSalesPaidSlot"></div></section><section class="geSalesLowerPanel"><h3>Meta Ads · consulta</h3><div class="geSalesMetaSlot"></div></section><section class="geSalesLowerPanel"><h3>Inteligência de escala</h3><div class="geSalesScaleSlot"></div></section></div><div class="geSalesHiddenSource"></div><footer class="geSalesFooter">GE ADS INTELLIGENCE PRO · Dados reais das integrações e registros existentes.</footer>';
 ads.insertBefore(shell,ads.firstChild);
-const kpis=grid.querySelectorAll('.gemetric');
-const byId=id=>$(id)?.closest('.gemetric');
-const orders=byId('gefront4'),spend=byId('gefront0'),clicks=byId('gefront5');
-if(orders){orders.querySelector('small').textContent='Pedidos vendidos · conversões';shell.querySelector('.geSalesOrdersSlot').append(orders);const big=shell.querySelector('#geSalesOrdersBig');const sync=()=>{big.textContent=$('gefront4')?.textContent||'—'};new MutationObserver(sync).observe($('gefront4'),{childList:true,subtree:true,characterData:true});sync()}
-if(spend){spend.querySelector('small').textContent='Investimento Google Ads';shell.querySelector('.geSalesSpendSlot').append(spend)}
-if(clicks){clicks.querySelector('small').textContent='Cliques Google Ads';shell.querySelector('.geSalesClicksSlot').append(clicks)}
-shell.querySelector('.geSalesCommissionSlot').append(hero);
+const kpis=shell.querySelector('.geSalesKpis');
+hero.classList.add('geSalesKpi','geSalesCommission');hero.querySelectorAll('small')[0].textContent='COMISSÕES SHOPEE';kpis.insertBefore(hero,kpis.firstChild);
+if(orders){orders.classList.add('geSalesKpi');orders.querySelector('small').textContent='PEDIDOS VENDIDOS · CONVERSÕES';kpis.insertBefore(orders,kpis.children[1]||null);const big=$('geSalesOrdersBig'),sync=()=>big.textContent=$('gefront4')?.textContent||'—';new MutationObserver(sync).observe($('gefront4'),{childList:true,subtree:true,characterData:true});sync()}
+const max=shell.querySelector('.geSalesMax');kpis.append(max);
+if(spend){spend.classList.add('geSalesKpi');spend.querySelector('small').textContent='INVESTIMENTO GOOGLE ADS';kpis.append(spend)}
+if(clicks){clicks.classList.add('geSalesKpi');clicks.querySelector('small').textContent='CLIQUES GOOGLE ADS';kpis.append(clicks)}
 shell.querySelector('.geSalesFilterSlot').append(filters);
 shell.querySelector('.geSalesWeeklySlot').append(weekly);
 shell.querySelector('.geSalesPaidSlot').append(grid);
 shell.querySelector('.geSalesMetaSlot').append(meta);
 shell.querySelector('.geSalesScaleSlot').append(scale);
-const updateMax=()=>{const a=window.geShopeeAudit;if(!a||!a.complete||!Array.isArray(a.sales)||!a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Aguardando relatório completo';return}const values=a.sales.map(x=>x.estimatedTotalCommission).filter(x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(x))).map(Number);if(values.length!==a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Valor por pedido incompleto';return}const max=Math.max(...values);$('geSalesMaxCommission').textContent=max.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});$('geSalesMaxStatus').textContent='Maior comissão individual · Shopee'};document.addEventListener('geAuditChange',updateMax);document.addEventListener('gePaidUpdated',updateMax);updateMax();
+shell.querySelector('.geSalesHiddenSource').append(grid);
+const updateMax=()=>{const a=window.geShopeeAudit;if(!a||!a.complete||!Array.isArray(a.sales)||!a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Aguardando relatório completo';return}const values=a.sales.map(x=>x.estimatedTotalCommission).filter(x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(x))).map(Number);if(values.length!==a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Valor por pedido incompleto';return}const maxValue=Math.max(...values);$('geSalesMaxCommission').textContent=maxValue.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});$('geSalesMaxStatus').textContent='Maior comissão individual · Shopee'};
+document.addEventListener('geAuditChange',updateMax);document.addEventListener('gePaidUpdated',updateMax);updateMax();
 })();
 </script><style id="geDesktopLayout">
 #geWeeklyOverview{display:block}
@@ -426,67 +427,52 @@ main{padding-left:250px!important}
 @media(max-width:390px){#geads #gefrontgrid{grid-template-columns:1fr 1fr!important}#gechart{height:190px!important;min-height:190px!important}#gechart .gebars{height:140px!important}}
 </style>
 <style id="geSalesDashboardVisual">
-body{background:#06172d!important;color:#f2f7ff!important}
-main{max-width:none!important;width:100%!important;padding:22px 26px 34px 235px!important}
-#gefrontnav{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:210px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:24px 13px!important;background:linear-gradient(180deg,#092440,#06152a)!important;border-right:1px solid #24496b!important;z-index:100!important}
-#gefrontnav:before{content:"GE ADS INTELLIGENCE"!important;color:#b5f0e9!important;font-size:15px!important;font-weight:900!important;margin:0 0 24px!important}
-#gefrontnav a{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-height:52px!important;padding:11px!important;border:1px solid #2b5274!important;border-radius:9px!important;background:#102d4b!important;color:#eaf5ff!important;font-size:13px!important}
-#gefrontnav a svg{width:21px!important;height:21px!important;stroke:#70d8d2!important;margin:0!important}
-#geAffiliateDashboard{display:block!important;width:100%!important;max-width:none!important;margin:0 0 20px!important;padding:17px!important;border:1px solid #254a6e!important;border-radius:13px!important;background:linear-gradient(145deg,#0a2342,#07172d)!important;box-shadow:0 14px 36px rgba(0,0,0,.28)!important}
-.geSalesHead{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 3px 14px;border-bottom:1px solid #244668;margin-bottom:14px}
-.geSalesHead>div:first-child>span{font-size:9px;font-weight:850;letter-spacing:.18em;color:#6bd8d1}
-.geSalesHead h2{font-size:clamp(22px,2.2vw,30px);line-height:1.15;margin:5px 0;color:#f5f8ff;letter-spacing:.02em}
-.geSalesHead p{font-size:11px;margin:0;color:#9eb8d1}
-.geSalesLive{white-space:nowrap;border:1px solid #2c7180;border-radius:30px;padding:9px 13px;color:#a8eee4;font-size:9px;letter-spacing:.1em;background:#0d2b45}
-.geSalesLive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#45d5c4;margin-right:7px;box-shadow:0 0 9px #45d5c4}
-.geSalesFilters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border:1px solid #284c70;border-radius:9px;background:#0b203b;margin-bottom:12px}
-.geSalesFilterLabel{font-size:9px;font-weight:850;letter-spacing:.1em;color:#9bb9d4}
-.geSalesMarketLabel,.geSalesMarketSlot{display:none!important}
-.geSalesFilters #gefilters{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
-.geSalesFilters #gefilters button{padding:7px 12px!important;border-radius:6px!important;border:1px solid #315779!important;background:#12304e!important;color:#d6e7f5!important;font-size:10px!important}
-.geSalesFilters #gefilters button.active{background:#16758a!important;border-color:#65d5cc!important;color:white!important}
-.geSalesKpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:13px}
-.geSalesKpi{min-width:0;min-height:119px;padding:12px;border:1px solid #2a5075;border-radius:9px;background:linear-gradient(145deg,#12375b,#0b2441);display:flex;flex-direction:column;align-items:flex-start;gap:7px;overflow:hidden}
-.geSalesKpi>span{font-size:18px;color:#70d9d2}
-.geSalesKpi>small{font-size:9px;line-height:1.35;color:#a9c4dc;margin:0;min-height:24px}
-.geSalesKpi>b{font-size:clamp(17px,1.65vw,24px);color:#fff;overflow-wrap:anywhere}
-.geSalesKpi em{font-style:normal;font-size:8px;color:#88a9c6;line-height:1.35}
-.geSalesKpi .gehero{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;gap:6px}
-.geSalesKpi .gehero small{font-size:8px!important;color:#b8d9e7!important;margin:0!important}
-.geSalesKpi .gehero b{font-size:clamp(19px,1.8vw,26px)!important;margin:0!important;color:#fff!important}
-.geSalesKpi .gemetric{display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-.geSalesKpi .gemetric:after{display:none!important}
-.geSalesKpi .gemetric svg{width:17px!important;height:17px!important;margin:0!important;stroke:#70d9d2!important}
-.geSalesKpi .gemetric small{font-size:8px!important;min-height:22px!important;margin:0!important;color:#b0c9df!important}
-.geSalesKpi .gemetric b{font-size:clamp(17px,1.55vw,22px)!important;margin:0!important;color:#fff!important}
-.geSalesCharts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px;margin:0 0 12px}
-.geSalesChartPanel{min-width:0;min-height:225px;padding:12px;border:1px solid #294e72;border-radius:9px;background:linear-gradient(145deg,#0d2949,#091d36);overflow:hidden}
-.geSalesChartPanel h3{font-size:12px;color:#f2f7ff;margin:0 0 4px}
-.geSalesChartPanel>p{font-size:9px;color:#91aec9;margin:0 0 10px}
+body{background:#06162b!important;color:#f3f7fc!important}main{max-width:none!important;width:100%!important;padding:20px 24px 34px 230px!important}
+#gefrontnav{position:fixed!important;inset:0 auto 0 0!important;width:205px!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:24px 12px!important;background:#081d36!important;border-right:1px solid #25486a!important;z-index:100!important}
+#gefrontnav:before{content:"GE ADS INTELLIGENCE"!important;color:#a9e9e4!important;font-size:14px!important;font-weight:850!important;margin:0 0 22px!important}
+#gefrontnav a{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:50px!important;padding:11px!important;border:1px solid #2b5274!important;border-radius:9px!important;background:#102c49!important;color:#eaf4ff!important;font-size:13px!important}
+#gefrontnav svg{width:20px!important;height:20px!important;margin:0!important;stroke:#74d7d0!important}
+#geAffiliateDashboard{display:block!important;width:100%!important;margin:0 0 18px!important;padding:18px!important;border:1px solid #284b6d!important;border-radius:13px!important;background:linear-gradient(145deg,#0b2340,#07172d)!important;box-shadow:0 12px 30px #0003!important}
+.geSalesHead{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:0 2px 15px;margin-bottom:14px;border-bottom:1px solid #284765}
+.geSalesHead>div:first-child>span{font-size:9px;font-weight:850;letter-spacing:.16em;color:#7bd9d2}
+.geSalesHead h2{font-size:clamp(23px,2.2vw,31px);margin:5px 0;color:#f4f8ff;letter-spacing:.01em}
+.geSalesHead p{font-size:11px;margin:0;color:#a5bad0}
+.geSalesLive{white-space:nowrap;padding:9px 13px;border:1px solid #327182;border-radius:24px;background:#0d2c45;color:#a9eee4;font-size:9px;letter-spacing:.08em}
+.geSalesLive i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4bd5c3;margin-right:7px}
+.geSalesFilters{display:flex;align-items:center;gap:14px;padding:9px 12px;margin-bottom:12px;border:1px solid #294b6d;border-radius:9px;background:#0b2039}
+.geSalesFilters>b{font-size:9px;letter-spacing:.12em;color:#9dbbd4}
+.geSalesFilters #gefilters{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.geSalesFilters #gefilters button{padding:8px 13px!important;border-radius:6px!important;background:#12314f!important;border:1px solid #315777!important;color:#dceafa!important;font-size:10px!important}
+.geSalesFilters #gefilters button.active{background:#14758a!important;border-color:#69d8cf!important;color:white!important}
+.geSalesKpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.geSalesKpi,.geSalesMax{min-width:0;min-height:132px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:8px!important;padding:14px!important;border:1px solid #2d5578!important;border-radius:9px!important;background:linear-gradient(150deg,#123657,#0c2542)!important;overflow:hidden}
+.geSalesKpi:after{display:none!important}.geSalesKpi>svg{width:20px!important;height:20px!important;margin:0!important;stroke:#7bdad4!important}
+.geSalesKpi>small,.geSalesMax>small{font-size:9px!important;line-height:1.4!important;min-height:25px!important;margin:0!important;color:#b5cadd!important}
+.geSalesKpi>b{font-size:clamp(18px,1.7vw,25px)!important;color:#fff!important;margin:auto 0 0!important;overflow-wrap:anywhere}
+.geSalesKpi .gehero{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;gap:8px!important}
+.geSalesKpi .gehero:after{display:none!important}.geSalesKpi .gehero small{font-size:9px!important;color:#b5cadd!important;margin:0!important}.geSalesKpi .gehero b{font-size:clamp(21px,2vw,29px)!important;margin:4px 0 0!important;color:#fff!important;white-space:normal!important}
+.geSalesKpi .gemetric{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.geSalesKpi .gemetric:after{display:none!important}.geSalesKpi .gemetric svg{width:20px!important;height:20px!important;margin:0!important;stroke:#7bdad4!important}.geSalesKpi .gemetric small{font-size:9px!important;min-height:25px!important;margin:0!important;color:#b5cadd!important}.geSalesKpi .gemetric b{font-size:clamp(18px,1.7vw,25px)!important;margin:auto 0 0!important;color:#fff!important}
+.geSalesMax>span{font-size:19px}.geSalesMax strong{font-size:clamp(19px,1.8vw,26px);color:#fff;margin:auto 0 0;overflow-wrap:anywhere}.geSalesMax em{font-style:normal;font-size:8px;color:#91aec8;line-height:1.4}
+.geSalesCharts{display:grid;grid-template-columns:1.45fr 1fr;gap:11px;margin-bottom:12px}
+.geSalesChartPanel{min-width:0;min-height:285px;padding:14px;border:1px solid #2a5073;border-radius:10px;background:linear-gradient(145deg,#0d2948,#091d35);overflow:hidden}
+.geSalesChartPanel h3{font-size:13px;color:#f0f6fc;margin:0 0 5px}.geSalesChartPanel>p{font-size:9px;color:#9cb6ce;margin:0 0 12px}
 .geSalesTrend .geSalesWeeklySlot #geWeeklyOverview{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 .geSalesTrend #geWeeklyOverview h3{display:none!important}
-.geSalesTrend #gechart{height:160px!important;min-height:160px!important;padding:8px!important;border:1px solid #23486a!important;background:#07182f!important}
-.geSalesTrend #gechart .gebars{height:115px!important}
-.geSalesTrend #gechart .geday{font-size:8px!important}
-.geSalesTrend #gechartnote,.geSalesTrend .gelegend{font-size:8px!important}
-.geSalesOrdersBig{font-size:clamp(32px,4vw,50px);font-weight:850;color:#f8fbff;margin:22px 0 6px}
-.geSalesChartPanel>small{font-size:9px;color:#9bb8d1}
-.geSalesChartFoot{margin-top:18px;padding-top:9px;border-top:1px solid #25476a;font-size:8px;line-height:1.5;color:#83a3bf}
-.geSalesNoData{display:flex;align-items:center;justify-content:center;min-height:95px;margin-top:12px;border:1px dashed #38617e;border-radius:8px;color:#a9c2d7;font-size:11px;text-align:center;padding:12px;background:rgba(8,24,44,.55)}
-.geSalesLower{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}
-.geSalesLowerPanel{min-width:0;padding:12px;border:1px solid #294e72;border-radius:9px;background:#0b213d;overflow:hidden}
-.geSalesLowerPanel h3{font-size:11px;color:#dcebf8;margin:0 0 9px}
+.geSalesTrend #gechart{height:220px!important;min-height:220px!important;padding:12px!important;border:1px solid #294b6d!important;border-radius:8px!important;background:#07182e!important}
+.geSalesTrend #gechart .gebars{height:165px!important}.geSalesTrend #gechart .geday{font-size:9px!important}
+.geSalesTrend #gechartnote,.geSalesTrend .gelegend{font-size:9px!important}
+.geSalesInsight{display:flex;flex-direction:column;align-items:flex-start}.geSalesOrdersBig{font-size:clamp(38px,4vw,54px);font-weight:850;color:#fff;margin:24px 0 2px}.geSalesInsight>b{font-size:11px;color:#8edbd5}.geSalesInsight>p{line-height:1.5}
+.geSalesDivider{width:100%;height:1px;background:#284765;margin:13px 0}.geSalesNoData{width:100%;min-height:75px;padding:13px;border:1px dashed #3b617e;border-radius:8px;background:#0a2039;color:#a8bfd4;font-size:10px;line-height:1.5}
+.geSalesLower{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px}.geSalesLowerPanel{min-width:0;padding:13px;border:1px solid #2a4e70;border-radius:9px;background:#0b213b;overflow:hidden}.geSalesLowerPanel h3{font-size:11px;color:#e1edf7;margin:0 0 10px}
 .geSalesLowerPanel #gefrontgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
-.geSalesLowerPanel #gefrontgrid .gemetric{min-height:75px!important;padding:8px!important;background:#12314f!important;border:1px solid #2c5578!important}
-.geSalesLowerPanel #gefrontgrid .gemetric small{font-size:8px!important;min-height:0!important}
-.geSalesLowerPanel #gefrontgrid .gemetric b{font-size:16px!important}
-.geSalesLowerPanel #gemetaSummary{margin:0!important}
-.geSalesLowerPanel #gemetaSummary .gegrid{grid-template-columns:1fr!important;gap:7px!important}
-.geSalesLowerPanel #gemetaSummary .gemetric{padding:9px!important;background:#12314f!important;border:1px solid #2c5578!important}
-.geSalesLowerPanel #gemetaSummary small{font-size:8px!important}
-.geSalesLowerPanel #gemetaSummary b{font-size:16px!important}
+.geSalesLowerPanel #gefrontgrid .gemetric{min-height:75px!important;padding:9px!important;background:#12314f!important;border:1px solid #2c5578!important}
+.geSalesLowerPanel #gefrontgrid .gemetric small{font-size:8px!important;min-height:0!important}.geSalesLowerPanel #gefrontgrid .gemetric b{font-size:16px!important}
+.geSalesLowerPanel #gemetaSummary{margin:0!important}.geSalesLowerPanel #gemetaSummary .gegrid{grid-template-columns:1fr!important;gap:7px!important}.geSalesLowerPanel #gemetaSummary .gemetric{padding:9px!important;background:#12314f!important;border:1px solid #2c5578!important}
+.geSalesLowerPanel #gemetaSummary small{font-size:8px!important}.geSalesLowerPanel #gemetaSummary b{font-size:16px!important}
 .geSalesLowerPanel #geScale{margin:0!important;padding:9px!important;background:#12314f!important;border:1px solid #2c5578!important}
-.geSalesFooter{font-size:8px;color:#7898b4;margin-top:12px;padding:9px 2px 0;border-top:1px solid #203e5e}
-@media(max-width:1200px){.geSalesKpis{grid-template-columns:repeat(3,minmax(0,1fr))}.geSalesCharts{grid-template-columns:1fr 1fr}.geSalesTrend{grid-column:1/-1}}
-@media(max-width:800px){main{padding:14px!important}.geSalesKpis{grid-template-columns:repeat(2,minmax(0,1fr))}.geSalesCharts,.geSalesLower{grid-template-columns:1fr}.geSalesTrend{grid-column:auto}#gefrontnav{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap!important;margin-bottom:12px!important;padding:10px!important}#gefrontnav:before{width:100%;margin-bottom:4px!important}#gefrontnav a{flex:1 1 42%!important;width:auto!important}.geSalesHead{align-items:flex-start;flex-direction:column}.geSalesLive{align-self:flex-start}}
+.geSalesHiddenSource{display:none!important}.geSalesFooter{font-size:8px;color:#7898b4;margin-top:12px;padding:10px 2px 0;border-top:1px solid #203e5e}
+@media(max-width:1150px){.geSalesKpis{grid-template-columns:repeat(3,minmax(0,1fr))}.geSalesCharts{grid-template-columns:1fr}.geSalesChartPanel{min-height:240px}}
+@media(max-width:800px){main{padding:12px!important}.geSalesKpis,.geSalesLower{grid-template-columns:repeat(2,minmax(0,1fr))}.geSalesCharts{grid-template-columns:1fr}#gefrontnav{position:relative!important;inset:auto!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap!important;margin-bottom:12px!important;padding:10px!important}#gefrontnav:before{width:100%;margin-bottom:4px!important}#gefrontnav a{flex:1 1 42%!important;width:auto!important}.geSalesHead{align-items:flex-start;flex-direction:column}.geSalesLive{align-self:flex-start}}
+@media(max-width:520px){.geSalesKpis,.geSalesLower{grid-template-columns:1fr 1fr}.geSalesKpi,.geSalesMax{min-height:115px!important}}
 </style></html>
