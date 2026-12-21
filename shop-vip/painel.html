@@ -6,8 +6,8 @@
 <link rel="manifest" href="/shop-vip/manifest.webmanifest">
 <link rel="icon" href="/shop-vip/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ROBO DE OFERTAS">
-<title>ROBO DE OFERTAS | AI Control Center</title>
+<meta name="apple-mobile-web-app-title" content="ROBO GE OFERTAS">
+<title>ROBO GE OFERTAS | AI Control Center</title>
 <style>
 :root{--bg:#080d1b;--panel:#111a2e;--panel2:#151f36;--line:#25314d;--muted:#91a0bd;--text:#f4f6fc;--gold:#e7bd69;--purple:#9878ff;--cyan:#65d4e8;--green:#62d6a0;--red:#ff7d88}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30245a 0,transparent 36%),var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -24,7 +24,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="brandmark">R</div><div><strong>ROBO DE OFERTAS</strong><small>PLATAFORMA DE AUTOMAÇÃO</small></div></div>
+ <div class="brand"><div class="brandmark">R</div><div><strong>ROBO GE OFERTAS</strong><small>PLATAFORMA DE AUTOMAÇÃO</small></div></div>
  <div><div class="nav-label">CENTRAL DE CONTROLE</div><nav class="nav">
   <button class="active" data-page="overview"><span class="ico">◈</span> Visão geral</button>
   <button data-page="robots"><span class="ico">🤖</span> Robôs</button>
@@ -38,19 +38,19 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
   <button onclick="location.href=&quot;distribuicao.html&quot;"><span class="ico">⇧</span> Distribuição</button>
   <button data-page="settings"><span class="ico">⚙</span> Configurações</button>
  </nav></div>
- <div class="side-bottom"><b style="font-size:12px">CENTRAL DE OPERAÇÃO</b><div class="online">● Interface de demonstração</div><small>Conexões reais serão ativadas após configuração segura das integrações.</small></div>
+ <div class="side-bottom"><b style="font-size:12px">CENTRAL DE OPERAÇÃO</b><div class="online" id="dashDbStatus">● Consultando banco...</div><small>Indicadores carregados diretamente do Supabase. Integrações externas permanecem desativadas.</small></div>
 </aside>
 <main class="main">
  <header class="top"><div><div class="eyebrow">PAINEL INTELIGENTE</div><h1 id="pageTitle">Visão geral</h1></div><div class="topright"><span class="pill">◆ Ambiente de desenvolvimento</span><div class="avatar">GE</div></div></header>
  <section class="page active" id="overview">
   <div class="grid stats">
-   <div class="card"><div class="stathead">Ofertas garimpadas <span class="staticon">◇</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Aguardando integração do Garimpador</div></div>
-   <div class="card"><div class="stathead">Ofertas na fila <span class="staticon">⇧</span></div><div class="statvalue">—</div><div class="muted" style="font-size:10px">Fila ainda não conectada</div></div>
-   <div class="card"><div class="stathead">Grupos conectados <span class="staticon">◉</span></div><div class="statvalue">0</div><div class="muted" style="font-size:10px">Nenhuma sessão WhatsApp ativa</div></div>
-   <div class="card"><div class="stathead">Comissões confirmadas <span class="staticon">♧</span></div><div class="statvalue">R$ 0,00</div><div class="muted" style="font-size:10px">Sem dados de afiliados conectados</div></div>
+   <div class="card"><div class="stathead">Ofertas garimpadas <span class="staticon">◇</span></div><div class="statvalue" id="dashProducts">—</div><div class="muted" style="font-size:10px">Produtos no catálogo</div></div>
+   <div class="card"><div class="stathead">Ofertas na fila <span class="staticon">⇧</span></div><div class="statvalue" id="dashQueue">—</div><div class="muted" style="font-size:10px">Tarefas pausadas ou pendentes</div></div>
+   <div class="card"><div class="stathead">Grupos conectados <span class="staticon">◉</span></div><div class="statvalue" id="dashGroups">—</div><div class="muted" style="font-size:10px">Grupos marcados como conectados</div></div>
+   <div class="card"><div class="stathead">Comissões confirmadas <span class="staticon">♧</span></div><div class="statvalue" id="dashCommission">—</div><div class="muted" style="font-size:10px">Soma das comissões confirmadas</div></div>
   </div>
   <div class="grid mainrow">
-   <div class="card"><div class="cardtitle"><div><h2>Atividade da operação</h2><div class="sub">A visualização será preenchida com eventos reais</div></div><span class="pill">Sem dados</span></div><div class="chart"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><path d="M0 150 C55 145 70 120 115 128 S180 100 225 116 S290 60 340 82 S410 55 455 75 S530 25 600 42" fill="none" stroke="#9878ff" stroke-width="3" opacity=".8"/><path d="M0 170 C70 160 85 155 125 160 S205 130 250 145 S320 115 365 130 S435 90 480 110 S545 80 600 88" fill="none" stroke="#e7bd69" stroke-width="2" opacity=".75" stroke-dasharray="5 5"/></svg></div><div class="chartlabels"><span>Início</span><span>Monitoramento desativado</span><span>Agora</span></div><div class="legend" style="margin-top:12px"><span><i class="dot"></i>Ofertas (ilustrativo)</span><span><i class="dot" style="background:#9878ff"></i>Atividade (ilustrativa)</span></div></div>
+   <div class="card"><div class="cardtitle"><div><h2>Atividade da operação</h2><div class="sub">Atividades registradas no banco</div></div><span class="pill" id="dashActivityStatus">Aguardando dados</span></div><div class="chart"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><path d="M0 150 C55 145 70 120 115 128 S180 100 225 116 S290 60 340 82 S410 55 455 75 S530 25 600 42" fill="none" stroke="#9878ff" stroke-width="3" opacity=".8"/><path d="M0 170 C70 160 85 155 125 160 S205 130 250 145 S320 115 365 130 S435 90 480 110 S545 80 600 88" fill="none" stroke="#e7bd69" stroke-width="2" opacity=".75" stroke-dasharray="5 5"/></svg></div><div class="chartlabels"><span>Início</span><span>Monitoramento desativado</span><span>Agora</span></div><div class="legend" style="margin-top:12px"><span>O gráfico decorativo não representa métricas reais.</span></div></div>
    <div class="card"><div class="cardtitle"><div><h2>Status dos robôs</h2><div class="sub">Nenhum robô executando ainda</div></div></div><div class="robotlist">
     <div class="robot"><div class="roboticon">🧲</div><div class="robotinfo"><b>Captador de Interessados</b><small>Captação e origem de interessados</small></div><span class="status">● Pausado</span></div>
     <div class="robot"><div class="roboticon">🔎</div><div class="robotinfo"><b>Garimpador de Ofertas</b><small>Pesquisa e classificação de ofertas</small></div><span class="status">● Pausado</span></div>
@@ -59,7 +59,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
   </div>
   <div class="grid lower">
    <div class="card"><div class="cardtitle"><div><h2>Últimas atividades</h2><div class="sub">Eventos registrados pelo sistema</div></div></div><div class="emptyhint">Ainda não há atividades. Os registros aparecerão aqui quando os serviços forem conectados.</div></div>
-   <div class="card"><div class="cardtitle"><div><h2>Grupos por categoria</h2><div class="sub">Política inicial definida</div></div></div>
+   <div class="card"><div class="cardtitle"><div><h2>Grupos por categoria</h2><div class="sub">Categorias ativas no banco</div></div></div>
     <div class="category"><span>Moda</span><span class="tag">Automática*</span></div><div class="category"><span>Casa</span><span class="tag">Automática*</span></div><div class="category"><span>Ferramentas</span><span class="tag">Automática*</span></div><div class="category"><span>Eletrônicos</span><span class="tag">Automática*</span></div><div class="category"><span>Infantil e Pet</span><span class="tag">Automática*</span></div><div class="category"><span>Sex Shop</span><span class="tag wait">Aprovação manual</span></div>
     <div class="sub">*Após validações de link, conteúdo, limites e destino.</div>
    </div>
@@ -79,7 +79,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
  <section class="page" id="campaigns"><div class="card"><h2>Central de campanhas</h2><p class="muted">Rastreamento planejado por origem, campanha e canal.</p><div class="category"><span>Instagram</span><span class="tag off">Não conectado</span></div><div class="category"><span>Facebook</span><span class="tag off">Não conectado</span></div><div class="category"><span>TikTok</span><span class="tag off">Não conectado</span></div><div class="category"><span>Pinterest</span><span class="tag off">Não conectado</span></div><div class="category"><span>Google</span><span class="tag off">Não conectado</span></div></div></section>
  <section class="page" id="approvals"><div class="card"><h2>Fila de aprovação</h2><p class="muted">Conteúdos de Sex Shop exigirão aprovação manual antes de qualquer publicação. Decisões sensíveis também serão encaminhadas para revisão.</p><div class="emptyhint">Fila vazia. Nenhuma publicação foi agendada ou enviada.</div></div></section>
  <section class="page" id="settings"><div class="grid lower"><div class="card"><h2>Políticas de publicação</h2><p class="muted">Configuração inicial acordada para o projeto.</p><div class="category"><span>Moda, Casa, Ferramentas, Eletrônicos e Pet</span><span class="tag">Automática após validação</span></div><div class="category"><span>Sex Shop</span><span class="tag wait">Aprovação manual</span></div></div><div class="card"><h2>Segurança e integrações</h2><div class="category"><span>Autenticação administrativa</span><span class="tag wait">Configurada — teste pendente</span></div><div class="category"><span>Banco Supabase compartilhado</span><span class="tag wait">Aguardando teste de conexão</span></div><div class="category"><span>Backups e auditoria</span><span class="tag off">Pendente</span></div><div class="category"><span>Chaves secretas no servidor</span><span class="tag off">Pendente</span></div></div></div></section>
- <div class="footer">ROBO DE OFERTAS · AI CONTROL CENTER · AMBIENTE DE DESENVOLVIMENTO</div>
+ <div class="footer">ROBO GE OFERTAS · AI CONTROL CENTER · AMBIENTE DE DESENVOLVIMENTO</div>
 </main></div>
 <script>
 const titles={overview:"Visão geral",robots:"Robôs e automações",products:"Central de produtos",groups:"Grupos WhatsApp",affiliates:"Central de afiliados",campaigns:"Central de campanhas",approvals:"Fila de aprovações",settings:"Configurações"};
@@ -87,6 +87,39 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
 </script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script>
+(async function(){
+ const status=document.getElementById("dashDbStatus"), cfg=window.ROBO_SUPABASE_CONFIG||{};
+ try{
+  if(!window.supabase||!cfg.url||!cfg.anonKey) throw new Error("Configuração do Supabase indisponível.");
+  const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+  let saved={}; try{saved=JSON.parse(localStorage.getItem("vip-admin-session")||"{}")}catch(e){}
+  if(!saved.access_token||!saved.refresh_token) throw new Error("Sessão administrativa não encontrada.");
+  const auth=await db.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+  if(auth.error||!auth.data.session) throw new Error("Sessão expirada. Entre novamente.");
+  const results=await Promise.all([
+   db.from("products").select("id",{count:"exact",head:true}),
+   db.from("publication_jobs").select("id",{count:"exact",head:true}).in("status",["paused","queued","running"]),
+   db.from("whatsapp_groups").select("id",{count:"exact",head:true}).eq("connection_status","connected").eq("active",true),
+   db.from("products").select("commission_confirmed").not("commission_confirmed","is",null),
+   db.from("offer_categories").select("name,publication_mode").eq("active",true).order("name"),
+   db.from("activity_logs").select("id",{count:"exact",head:true})
+  ]);
+  for(const r of results) if(r.error) throw r.error;
+  document.getElementById("dashProducts").textContent=results[0].count||0;
+  document.getElementById("dashQueue").textContent=results[1].count||0;
+  document.getElementById("dashGroups").textContent=results[2].count||0;
+  const total=(results[3].data||[]).reduce((n,p)=>n+Number(p.commission_confirmed||0),0);
+  document.getElementById("dashCommission").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const box=document.getElementById("dashCategories"); box.replaceChildren();
+  (results[4].data||[]).forEach(cat=>{const row=document.createElement("div");row.className="category";const name=document.createElement("span");name.textContent=cat.name;const badge=document.createElement("span");badge.className="tag wait";badge.textContent="Aprovação manual";row.append(name,badge);box.append(row)});
+  if(!results[4].data||!results[4].data.length) box.textContent="Nenhuma categoria ativa cadastrada.";
+  document.getElementById("dashActivityStatus").textContent=(results[5].count||0)+" registros";
+  status.textContent="● Banco conectado — dados reais";
+ }catch(err){status.textContent="● Falha ao consultar banco: "+(err.message||"erro desconhecido");status.style.color="#ff9ba3";}
+})();
+</script>
 <script src="admin-guard.js"></script>
 </body></html>
