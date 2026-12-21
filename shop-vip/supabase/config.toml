@@ -1,0 +1,4 @@
+project_id = "dskuazxuqttwwrzaehbo"
+
+[functions.import-product]
+verify_jwt = true
