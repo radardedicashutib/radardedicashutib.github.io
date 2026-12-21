@@ -45,7 +45,11 @@ function renderProducts(){
   const action=document.createElement('button');action.className='btn';action.textContent='Preparar tarefa pausada';action.disabled=!options.length;action.addEventListener('click',async()=>{
    if(!select.value){$('msg').textContent='Selecione um grupo antes de continuar.';return}
    const group=options.find(g=>g.id===select.value);if(!confirm('Criar tarefa PAUSADA para "'+p.title+'" no grupo "'+group.name+'"? Nenhuma mensagem será enviada.'))return;
-   action.disabled=true;$('msg').textContent='Registrando tarefa pausada...';
+   action.disabled=true;$('msg').textContent='Verificando duplicidade...';
+   const {data:existing,error:dupErr}=await db.from('publication_jobs').select('id,status').eq('product_id',p.id).eq('group_id',group.id).in('status',['paused','queued','running','sent']).limit(1).maybeSingle();
+   if(dupErr){action.disabled=false;$('msg').textContent='Falha ao verificar duplicidade: '+dupErr.message;return}
+   if(existing){action.disabled=false;$('msg').textContent='Já existe tarefa '+({paused:'pausada',queued:'na fila',running:'em execução',sent:'enviada'}[existing.status]||existing.status)+' para este produto e grupo.';return}
+   $('msg').textContent='Registrando tarefa pausada...';
    const {data:ap,error:apErr}=await db.from('approvals').select('id').eq('product_id',p.id).eq('decision','approved').order('reviewed_at',{ascending:false}).limit(1).maybeSingle();
    if(apErr){action.disabled=false;$('msg').textContent=apErr.message;return}
    const {error}=await db.from('publication_jobs').insert({product_id:p.id,group_id:group.id,approval_id:ap?.id||null,status:'paused'});
@@ -56,7 +60,9 @@ function renderProducts(){
 }
 function renderJobs(){
  $('jobs').replaceChildren();if(!jobs.length){$('jobs').innerHTML='<div class="empty">Nenhuma tarefa preparada ainda.</div>';return}
- jobs.forEach(j=>{const el=document.createElement('div');el.className='item';const row=document.createElement('div');row.className='row';const title=document.createElement('b');title.textContent=j.products?.title||'Produto';const tag=document.createElement('span');tag.className='tag';tag.textContent=({paused:'Pausada',queued:'Na fila',running:'Em execução',sent:'Enviada',failed:'Falhou',cancelled:'Cancelada'})[j.status]||j.status;row.append(title,tag);const details=document.createElement('div');details.className='details';details.textContent='Destino: '+(j.whatsapp_groups?.name||'Grupo não definido');el.append(row,details);$('jobs').append(el)});
+ jobs.forEach(j=>{const el=document.createElement('div');el.className='item';const row=document.createElement('div');row.className='row';const title=document.createElement('b');title.textContent=j.products?.title||'Produto';const tag=document.createElement('span');tag.className='tag';tag.textContent=({paused:'Pausada',queued:'Na fila',running:'Em execução',sent:'Enviada',failed:'Falhou',cancelled:'Cancelada'})[j.status]||j.status;row.append(title,tag);const details=document.createElement('div');details.className='details';details.textContent='Destino: '+(j.whatsapp_groups?.name||'Grupo não definido');el.append(row,details);
+  if(j.status==='paused'){const cancel=document.createElement('button');cancel.className='btn ghost';cancel.textContent='Cancelar tarefa';cancel.addEventListener('click',async()=>{if(!confirm('Cancelar esta tarefa pausada?'))return;cancel.disabled=true;const {error}=await db.from('publication_jobs').update({status:'cancelled'}).eq('id',j.id).eq('status','paused');if(error){cancel.disabled=false;$('msg').textContent='Falha ao cancelar: '+error.message;return}$('msg').textContent='Tarefa pausada cancelada.';await load()});el.append(cancel)}
+  $('jobs').append(el)});
 }
 $('refresh').addEventListener('click',()=>load().catch(e=>$('msg').textContent=e.message||'Falha ao atualizar.'));
 start().catch(e=>$('msg').textContent=e.message||'Falha ao iniciar distribuição.');
