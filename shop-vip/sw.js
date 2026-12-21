@@ -1,4 +1,4 @@
-const CACHE = "robo-ofertas-shop-vip-v8";
+const CACHE = "robo-ofertas-shop-vip-v9";
 const PREFIX = "robo-ofertas-shop-vip-";
 const CORE = [
   "/shop-vip/",
