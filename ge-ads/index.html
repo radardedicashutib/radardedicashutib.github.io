@@ -800,4 +800,50 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:18
  #geAffiliateDashboard .geRefEvolution #gechart .gebars{gap:2px!important}
  #geAffiliateDashboard .geRefEvolution #gechart .geday{font-size:9px!important}
 }
+</style>
+<style id="geEvolutionFullWidthFix">
+/* O gráfico de comissões ocupa toda a largura disponível do painel. */
+#geAffiliateDashboard .geRefContent{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:auto auto auto!important;
+ gap:12px!important;
+ align-items:stretch!important;
+}
+#geAffiliateDashboard .geRefEvolution{
+ grid-column:1/-1!important;
+ grid-row:1!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#geAffiliateDashboard .geRefEvolution .geRefChartSlot,
+#geAffiliateDashboard .geRefEvolution #geWeeklyOverview{
+ width:100%!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+}
+#geAffiliateDashboard .geRefEvolution #gechart{
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+#geAffiliateDashboard .geRefProduct{grid-column:1!important;grid-row:2!important}
+#geAffiliateDashboard .geRefSale{grid-column:2!important;grid-row:2!important}
+#geAffiliateDashboard .geRefCategory{grid-column:3/5!important;grid-row:2!important}
+#geAffiliateDashboard .geRefDaily{grid-column:1/5!important;grid-row:3!important}
+@media(max-width:900px){
+ #geAffiliateDashboard .geRefContent{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+ #geAffiliateDashboard .geRefEvolution,
+ #geAffiliateDashboard .geRefDaily{grid-column:1/-1!important;grid-row:auto!important}
+ #geAffiliateDashboard .geRefProduct,
+ #geAffiliateDashboard .geRefSale,
+ #geAffiliateDashboard .geRefCategory{grid-column:auto!important;grid-row:auto!important}
+}
+@media(max-width:620px){
+ #geAffiliateDashboard .geRefContent{grid-template-columns:minmax(0,1fr)!important}
+ #geAffiliateDashboard .geRefEvolution,
+ #geAffiliateDashboard .geRefDaily,
+ #geAffiliateDashboard .geRefProduct,
+ #geAffiliateDashboard .geRefSale,
+ #geAffiliateDashboard .geRefCategory{grid-column:1!important;grid-row:auto!important}
+}
 </style></html>
