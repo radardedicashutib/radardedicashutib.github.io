@@ -55,10 +55,14 @@ async function decide(p,decision,note){
  const verb=decision==='approved'?'aprovar':'rejeitar';if(!confirm('Confirma '+verb+' a oferta "'+p.title+'"?'))return;
  $('msg').textContent='Registrando decisão...';
  const {data:userData}=await db.auth.getUser();const userId=userData?.user?.id||null;
+ const {data:approval,error:approvalError}=await db.from('approvals').insert({product_id:p.id,category_id:p.category_id,requested_by:'admin',decision,reviewer_user_id:userId,reviewer_note:note.trim()||null,reviewed_at:new Date().toISOString()}).select('id').single();
+ if(approvalError)throw approvalError;
  const {data:updated,error:updateError}=await db.from('products').update({status:decision}).eq('id',p.id).in('status',['draft','review']).select('id');
- if(updateError)throw updateError;if(!updated?.length)throw Error('O status mudou ou a oferta já foi revisada. Atualize a tela.');
- const {error:approvalError}=await db.from('approvals').insert({product_id:p.id,category_id:p.category_id,requested_by:'admin',decision,reviewer_user_id:userId,reviewer_note:note.trim()||null,reviewed_at:new Date().toISOString()});
- if(approvalError){$('msg').textContent='Status atualizado, mas não foi possível gravar o histórico de aprovação: '+approvalError.message;await load();return}
+ if(updateError||!updated?.length){
+  await db.from('approvals').delete().eq('id',approval.id);
+  if(updateError)throw updateError;
+  throw Error('O status mudou ou a oferta já foi revisada. Atualize a tela.');
+ }
  $('msg').textContent=decision==='approved'?'Oferta aprovada. Nenhuma publicação ou envio foi iniciado.':'Oferta rejeitada e registrada.';
  await load();
 }
