@@ -43,6 +43,10 @@ async function restoreExistingSession(){
    }
   }catch(_){}
  }
+ // Remove tokens locais inválidos para evitar redirecionamento repetido.
+ localStorage.removeItem('vip-admin-session');
+ localStorage.removeItem('robo-admin-session');
+ sessionStorage.removeItem('vip-admin-token');
  return false;
 }
 restoreExistingSession();
