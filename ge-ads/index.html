@@ -375,4 +375,48 @@ main{background:transparent!important}
 @media(max-width:1180px){#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashLayout{grid-template-columns:minmax(140px,.8fr) minmax(340px,2fr)!important}}
 @media(max-width:760px){.geDashLayout{grid-template-columns:1fr!important}#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashRail,.geDashRight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashCenter{grid-row:1}}
 @media(max-width:460px){.geDashRail,.geDashRight{grid-template-columns:1fr!important}#geads #gefrontgrid{grid-template-columns:1fr 1fr!important}#gechart{height:175px!important;min-height:175px!important}#gechart .gebars{height:125px!important}}
+</style>
+<style id="geSalesDashboardFinalLayout">
+/* Estrutura: navegação vertical existente + área principal de vendas */
+body{background:#06152b!important;color:#f4f8ff!important}
+main{padding-left:250px!important}
+#gefrontnav{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:218px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:28px 15px!important;background:linear-gradient(180deg,#08203b,#06152a)!important;border-right:1px solid #21466a!important;z-index:50!important}
+#gefrontnav:before{content:"GE ADS INTELLIGENCE"!important;display:block!important;color:#9ce9e4!important;font-size:15px!important;font-weight:850!important;letter-spacing:.04em!important;margin:0 0 25px!important;text-shadow:0 0 16px rgba(76,210,203,.25)}
+#gefrontnav a{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;min-height:52px!important;padding:12px!important;border:1px solid #23496c!important;border-radius:10px!important;background:linear-gradient(135deg,#102e4d,#0b2039)!important;color:#e4f2ff!important;font-size:14px!important;text-decoration:none!important}
+#gefrontnav a:hover,#gefrontnav a:focus-visible{background:#154366!important;border-color:#58c8c6!important;color:#fff!important}
+#gefrontnav svg{color:#70d6d1!important;stroke:#70d6d1!important;flex:0 0 22px!important}
+#geAffiliateDashboard{width:100%!important;max-width:none!important;margin:0 0 20px!important;padding:18px!important;border-radius:15px!important;border:1px solid #24476b!important;background:linear-gradient(145deg,#0b2443,#07182f 72%)!important;box-shadow:0 18px 45px rgba(0,0,0,.28)!important}
+.geDashMast{margin:0 0 15px!important;padding:0 2px 12px!important;border-bottom:1px solid #244466!important}
+.geDashMast h2{font-size:clamp(23px,2.4vw,32px)!important;letter-spacing:-.025em!important;color:#f5f9ff!important}
+.geDashMast p{color:#a7bfd8!important}
+.geDashLive{background:#0b2945!important;border-color:#2b6079!important;color:#9ee9df!important}
+.geDashTabs{display:none!important}
+.geDashLayout{display:block!important;width:100%!important}
+.geDashRail,.geDashRight{display:none!important}
+.geDashCenter{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.geDashCenterHead{display:flex!important;justify-content:space-between!important;align-items:center!important;margin:0!important;padding:0 2px!important}
+.geDashCenterHead>span:first-child{font-size:11px!important;color:#81ded8!important;letter-spacing:.15em!important}
+.geDashCenterHead>span:last-child{font-size:10px!important;color:#9db5d0!important}
+.geDashHeroSlot,.geDashFilterSlot,.geDashMetricsSlot,.geDashChartSlot{width:100%!important;min-width:0!important}
+#geads .gehero{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:112px!important;margin:0!important;padding:17px 22px!important;border-radius:11px!important;border:1px solid #328a9c!important;background:linear-gradient(110deg,#10516e,#126c7a 55%,#174c70)!important}
+#geads .gehero b{font-size:clamp(29px,3vw,42px)!important;color:#fff!important}
+#geads #gefilters{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:none!important;margin:0!important;padding:10px 12px!important;border:1px solid #25476b!important;border-radius:10px!important;background:#0a1d37!important}
+#geads #gefilters button{padding:9px 15px!important;border-radius:7px!important;background:#112e4c!important;border:1px solid #315778!important;color:#c7d9ea!important;font-size:11px!important}
+#geads #gefilters button.active{background:#147187!important;border-color:#62d3cc!important;color:#fff!important}
+#geads #gefrontgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;margin:0!important}
+#geads #gefrontgrid .gemetric{min-width:0!important;min-height:116px!important;padding:14px!important;border-radius:10px!important;border:1px solid #2a5075!important;background:linear-gradient(145deg,#12365a,#0c2442)!important}
+#geads #gefrontgrid .gemetric:after{background:linear-gradient(#55d0c8,#347da2)!important;width:3px!important}
+#geads #gefrontgrid .gemetric svg{stroke:#75d9d3!important}
+#geads #gefrontgrid .gemetric small{font-size:10px!important;line-height:1.4!important;color:#a9c1d9!important}
+#geads #gefrontgrid .gemetric b{font-size:clamp(18px,1.8vw,25px)!important;color:#fff!important}
+#geads #geWeeklyOverview{width:100%!important;margin:0!important;padding:15px!important;border:1px solid #2b5276!important;border-radius:11px!important;background:linear-gradient(145deg,#0c2544,#091a32)!important}
+#geWeeklyOverview h3{font-size:15px!important;color:#f0f7ff!important}
+#gechart{height:260px!important;min-height:260px!important;padding:14px!important;border:1px solid #25496c!important;border-radius:9px!important;background:#07182e!important}
+#gechart .gebars{height:205px!important}
+#gechart .geday{color:#b7cbe0!important}
+#gechartnote,.gelegend{color:#9bb5cf!important}
+#geadsDashboardFooter{border-top:1px solid #203e5f!important;margin-top:3px!important;padding-top:12px!important;color:#8ca8c2!important}
+@media(max-width:900px){main{padding-left:230px!important}#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:650px){main{padding:12px!important}#gefrontnav{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap!important;padding:10px!important;margin-bottom:12px!important}#gefrontnav:before{width:100%;margin:0 0 4px!important}#gefrontnav a{width:auto!important;flex:1 1 42%!important;min-height:43px!important;font-size:11px!important}#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashMast{display:block!important}.geDashLive{display:inline-block;margin-top:8px}}
+@media(max-width:390px){#geads #gefrontgrid{grid-template-columns:1fr 1fr!important}#gechart{height:190px!important;min-height:190px!important}#gechart .gebars{height:140px!important}}
 </style></html>
