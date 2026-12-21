@@ -572,4 +572,47 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:18
 @media(max-width:560px){
  #geAffiliateDashboard .geRefLower #gefrontgrid{grid-template-columns:1fr!important}
 }
+</style><style id="geEvolutionWideFix">
+/* Evolução das comissões: painel e gráfico ocupam toda a largura disponível. */
+#geAffiliateDashboard .geRefEvolution{
+  grid-column:1 / 4!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  min-height:310px!important;
+}
+#geAffiliateDashboard .geRefEvolution .geRefChartSlot,
+#geAffiliateDashboard .geRefEvolution .geRefChartSlot #geWeeklyOverview{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+}
+#geAffiliateDashboard .geRefEvolution .geRefChartSlot #gechart{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:210px!important;
+  min-height:210px!important;
+  box-sizing:border-box!important;
+}
+#geAffiliateDashboard .geRefEvolution .geRefChartSlot #gechart .gebars{
+  height:145px!important;
+  min-height:145px!important;
+}
+#geAffiliateDashboard .geRefContent .geRefProduct{grid-column:1!important;grid-row:2!important}
+#geAffiliateDashboard .geRefContent .geRefSale{grid-column:2!important;grid-row:2!important}
+#geAffiliateDashboard .geRefContent .geRefCategory{grid-column:3!important;grid-row:2!important}
+#geAffiliateDashboard .geRefContent .geRefDaily{grid-column:1/4!important;grid-row:3!important}
+@media(max-width:1120px){
+ #geAffiliateDashboard .geRefEvolution{grid-column:1/-1!important}
+ #geAffiliateDashboard .geRefContent .geRefProduct,
+ #geAffiliateDashboard .geRefContent .geRefSale,
+ #geAffiliateDashboard .geRefContent .geRefCategory,
+ #geAffiliateDashboard .geRefContent .geRefDaily{grid-column:1/-1!important;grid-row:auto!important}
+}
 </style></html>
