@@ -258,4 +258,50 @@ main>header h1{font-size:13px!important;letter-spacing:.11em;color:#d5c9ff!impor
 #geAffiliateDashboard{display:block!important;width:100%;grid-template-columns:none!important}
 #geads{display:block!important;width:100%;min-width:0}
 .geDashLayout{width:100%}
-</style></html>
+</style>
+<style id="geAffiliateReferenceLayoutV2">
+#geads{display:block!important;width:100%!important;min-width:0!important}
+#geAffiliateDashboard{display:block!important;width:100%!important;max-width:none!important;margin:0 0 22px!important;padding:18px!important;border:1px solid #34466d!important;border-radius:18px!important;background:radial-gradient(ellipse at 50% 0%,rgba(52,78,139,.24),transparent 52%),linear-gradient(145deg,#0b1730,#080e1e 75%)!important;overflow:hidden}
+.geDashMast{margin-bottom:14px!important}
+.geDashTabs{display:flex;gap:7px;flex-wrap:wrap;padding:9px;margin:0 0 14px;border:1px solid #293b61;border-radius:12px;background:#0a1328}
+.geDashTabs a{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid transparent;border-radius:8px;color:#aebcdb!important;text-decoration:none!important;font-size:11px;font-weight:650;white-space:nowrap}
+.geDashTabs a[aria-current=page]{background:linear-gradient(135deg,#3a416b,#51405d);border-color:#c49a6a;color:#fff0d7!important;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.geDashTabs a:hover{border-color:#6e7fa8;color:#fff!important;background:#172442}
+.geDashLayout{display:grid!important;grid-template-columns:minmax(170px,.8fr) minmax(420px,2.65fr) minmax(205px,1fr)!important;gap:12px!important;align-items:start!important;width:100%!important}
+.geDashCenter{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important;padding:12px!important}
+.geDashCenterHead{order:0!important;margin:0 0 2px!important}
+.geDashHeroSlot{order:1!important}
+.geDashFilterSlot{order:2!important}
+.geDashMetricsSlot{order:3!important}
+.geDashChartSlot{order:4!important;min-width:0}
+.geDashCenter #gefilters{margin:0!important}
+.geDashCenter #gefrontgrid{margin:0!important}
+.geDashCenter #gefrontgrid .gemetric{min-height:94px!important}
+.geDashCenter #geWeeklyOverview{margin:0!important}
+.geDashRight{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0}
+.geDashRight .geDashMetaSlot{order:1}
+.geDashRight .geDashScaleSlot{order:2}
+.geDashRight .geDashMetaSlot:before{content:"META ADS · CONSULTA";display:block;font-size:9px;letter-spacing:.14em;font-weight:800;color:#e5b66c;margin:5px 0 2px}
+.geDashRight .geDashScaleSlot:before{content:"INTELIGÊNCIA DE ESCALA";display:block;font-size:9px;letter-spacing:.14em;font-weight:800;color:#e5b66c;margin:5px 0 7px}
+.geDashRail{gap:9px!important}
+.geDashCenter .gehero{margin:0!important}
+#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#geads #gefrontgrid .gemetric{min-width:0}
+#geWeeklyOverview{padding:13px!important}
+#gechart{height:220px!important;min-height:220px!important;display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:9px!important;padding:14px 12px 8px!important}
+#gechart .geday{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;gap:5px!important;color:#c3cce2!important;font-size:10px!important}
+#gechart .gebars{height:170px!important;width:100%!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;gap:4px!important;border-bottom:1px solid #34466b!important}
+#gechart .gebars i{display:block!important;flex:0 1 15px!important;width:15px!important;min-height:2px!important;border-radius:5px 5px 0 0!important;box-shadow:0 0 10px rgba(244,164,76,.18)}
+#gechartnote{margin-top:8px!important}
+.geDashRight #gemetaSummary{margin:0!important}
+.geDashRight #gemetaSummary .gegrid{grid-template-columns:1fr!important}
+.geDashRight #geScale{margin:0!important}
+#geads #geshopeeLive{margin:0!important}
+#geads #geadsDashboardFooter{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 2px 0;color:#8292b4;font-size:10px}
+@media(max-width:1120px){.geDashLayout{grid-template-columns:minmax(150px,.75fr) minmax(360px,2fr)!important}.geDashRight{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashRight>.geDashPanelTitle{grid-column:1/-1}.geDashRight .geDashMetaSlot,.geDashRight .geDashScaleSlot{min-width:0}}
+@media(max-width:760px){main{padding:12px!important}.geDashLayout{grid-template-columns:1fr!important}.geDashCenter{grid-row:1}.geDashRail,.geDashRight{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.geDashRight{grid-column:auto!important}.geDashPanelTitle{grid-column:1/-1}.geDashTabs{overflow-x:auto;flex-wrap:nowrap}.geDashTabs a{font-size:10px;padding:8px 10px}#geads #gefrontgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:460px){.geDashRail,.geDashRight{grid-template-columns:1fr!important}.geDashPanelTitle{grid-column:auto}.geDashCenter{padding:8px!important}#gechart{height:170px!important;min-height:170px!important}#gechart .gebars{height:125px!important}}
+</style>
+<script id="geAffiliateReferenceTabs">
+(()=>{const shell=document.getElementById('geAffiliateDashboard');if(!shell||shell.querySelector('.geDashTabs'))return;const mast=shell.querySelector('.geDashMast');if(!mast)return;const nav=document.createElement('nav');nav.className='geDashTabs';nav.setAttribute('aria-label','Navegação do painel');nav.innerHTML='<a href="/ge-ads/" aria-current="page">◫ Visão geral</a><a href="/ge-ads/ge-intelligence.html?tab=3">▣ Shopee</a><a href="/ge-ads/ge-intelligence.html?tab=8">↗ Google Ads</a><a href="/ge-ads/ge-intelligence.html?tab=6">◎ Meta Ads</a><a href="/ge-ads/ge-intelligence.html?tab=4">▤ Financeiro</a><a href="/ge-ads/ge-intelligence.html?tab=0">⌕ Radar</a>';mast.after(nav);const center=shell.querySelector('.geDashCenter');if(center){const foot=document.createElement('div');foot.id='geadsDashboardFooter';foot.innerHTML='<span>GE ADS INTELLIGENCE PRO · PAINEL DE AFILIADOS</span><span>Indicadores exibidos conforme dados retornados pelas plataformas e registros existentes.</span>';center.append(foot)}})();
+</script></html>
