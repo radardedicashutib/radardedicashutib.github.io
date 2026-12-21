@@ -87,7 +87,7 @@ async function loadCategories(){
  categories.forEach(c=>{const o=cell('option','',c.name);o.value=c.id;$('category').append(o)});
 }
 async function loadProducts(){
- $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,category_id,source_url,current_price,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
+ $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,category_id,source_url,affiliate_url,image_url,source_platform,current_price,previous_price,commission_estimated,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
  if(error){$('rows').replaceChildren();const tr=document.createElement('tr'),td=cell('td','empty','Falha ao carregar produtos: '+error.message);td.colSpan=5;tr.append(td);$('rows').append(tr);return}
  allProducts=data||[];$('countAll').textContent=allProducts.length;$('countDraft').textContent=allProducts.filter(p=>p.status==='draft').length;$('countPublished').textContent=allProducts.filter(p=>p.status==='published').length;renderRows();
 }
@@ -95,7 +95,26 @@ function renderRows(){
  const q=$('q').value.trim().toLowerCase(),s=$('status').value;
  const rows=allProducts.filter(p=>(!q||p.title.toLowerCase().includes(q))&&(!s||p.status===s));$('rows').replaceChildren();
  if(!rows.length){const tr=document.createElement('tr'),td=cell('td','empty','Nenhuma oferta encontrada.');td.colSpan=5;tr.append(td);$('rows').append(tr);return}
- rows.forEach(p=>{const tr=document.createElement('tr'),name=cell('td','',p.title),strong=cell('strong','',p.title);name.replaceChildren(strong);const cat=cell('td','',p.offer_categories?.name||'Sem categoria'),price=cell('td','',money(p.current_price)),st=cell('td','pill '+(p.status==='published'?'ok':p.status==='draft'?'warn':''),statusLabel[p.status]||p.status),actions=cell('td','','');if(p.status==='draft'){const edit=cell('button','btn2','Editar');edit.type='button';edit.addEventListener('click',()=>beginEdit(p));const del=cell('button','btn2','Excluir');del.type='button';del.style.marginLeft='5px';del.addEventListener('click',()=>deleteDraft(p));actions.append(edit,del)}else actions.textContent='Somente leitura';tr.append(name,cat,price,st,actions);$('rows').append(tr)})
+ rows.forEach(p=>{const tr=document.createElement('tr'),name=cell('td','',p.title),strong=cell('strong','',p.title);name.replaceChildren(strong);const cat=cell('td','',p.offer_categories?.name||'Sem categoria'),price=cell('td','',money(p.current_price)),st=cell('td','pill '+(p.status==='published'?'ok':p.status==='draft'?'warn':''),statusLabel[p.status]||p.status),actions=cell('td','','');if(p.status==='draft'){const check=cell('button','btn2','Verificar');check.type='button';check.addEventListener('click',()=>reviewProduct(p));const edit=cell('button','btn2','Editar');edit.type='button';edit.addEventListener('click',()=>beginEdit(p));const del=cell('button','btn2','Excluir');del.type='button';del.style.marginLeft='5px';del.addEventListener('click',()=>deleteDraft(p));actions.append(check,edit,del)}else actions.textContent='Somente leitura';tr.append(name,cat,price,st,actions);$('rows').append(tr)})
+}
+function reviewProduct(p){
+ const issues=[],warnings=[];
+ if(!p.title||p.title.trim().length<4)issues.push('Nome do produto ausente ou muito curto.');
+ if(!p.category_id)issues.push('Categoria não selecionada.');
+ if(!p.source_platform)issues.push('Plataforma de origem não informada.');
+ const validHttps=v=>{if(!v)return false;try{return new URL(v).protocol==='https:'}catch{return false}};
+ if(!validHttps(p.source_url))issues.push('Link original ausente ou inválido (HTTPS).');
+ if(!validHttps(p.affiliate_url))issues.push('Link de afiliado ausente ou inválido (HTTPS).');
+ if(p.current_price==null||Number(p.current_price)<=0)issues.push('Preço atual não informado ou inválido.');
+ if(p.previous_price!=null&&p.current_price!=null&&Number(p.previous_price)<=Number(p.current_price))warnings.push('Preço anterior não é maior que o preço atual; não anuncie desconto.');
+ if(p.commission_estimated!=null&&Number(p.commission_estimated)<0)issues.push('Comissão estimada inválida.');
+ const norm=v=>(v||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const dup=allProducts.filter(x=>x.id!==p.id&&((p.source_url&&x.source_url&&p.source_url===x.source_url)||(p.affiliate_url&&x.affiliate_url&&p.affiliate_url===x.affiliate_url)||(norm(p.title)&&norm(p.title)===norm(x.title))));
+ if(dup.length)warnings.push('Possível duplicado: '+dup.map(x=>x.title).slice(0,3).join(', ')+'.');
+ const msg=[issues.length?'PENDÊNCIAS: '+issues.join(' • '):'Campos obrigatórios verificados.'];
+ if(warnings.length)msg.push('ATENÇÃO: '+warnings.join(' • '));
+ msg.push('Resultado: '+(issues.length?'Ainda não pronto para aprovação.':'Revisão básica concluída; confira manualmente preço, disponibilidade e destino do link.'));
+ $('listMsg').textContent=p.title+' — '+msg.join(' ');
 }
 function beginEdit(p){
  editingId=p.id;$('formTitle').textContent='✎ Editar rascunho';$('title').value=p.title||'';$('category').value=p.category_id||'';$('platform').value=p.source_platform||'';$('price').value=p.current_price??'';$('oldPrice').value=p.previous_price??'';$('commission').value=p.commission_estimated??'';$('image').value=p.image_url||'';$('source').value=p.source_url||'';$('affiliate').value=p.affiliate_url||'';$('description').value=p.description||'';$('save').textContent='Salvar alterações';$('cancelEdit').hidden=false;$('formMsg').textContent='Editando rascunho. Produtos em outros status ficam protegidos contra edição nesta tela.';window.scrollTo({top:0,behavior:'smooth'});
