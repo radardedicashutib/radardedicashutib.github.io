@@ -101,20 +101,19 @@ const details=document.createElement('details');const summary=document.createEle
 const hero=ads.querySelector('.gehero'),weekly=$('geWeeklyOverview'),filters=$('gefilters'),grid=$('gefrontgrid'),meta=$('gemetaSummary'),scale=$('geScale'),nav=$('gefrontnav');
 if(!hero||!weekly||!filters||!grid||!meta||!scale||!nav)return;
 const shell=document.createElement('section');shell.id='geAffiliateDashboard';
-shell.innerHTML='<header class="geBoardHead"><div class="geBoardBrand"><span>GE ADS INTELLIGENCE PRO</span><h2>DASHBOARD DE VENDAS</h2><p>Visão geral de comissões, conversões e desempenho.</p></div><div class="geBoardFilters"><label>PERÍODO<div class="geBoardPeriodSlot"></div></label><label>MARKETPLACE<div class="geBoardMarketSlot"></div></label></div></header><div class="geBoardKpis"><article class="geBoardKpi geBoardCommission"><small>COMISSÕES SHOPEE</small><div class="geBoardCommissionSlot"></div><span>Comissões estimadas · pendentes + concluídas</span></article><article class="geBoardKpi"><small>PEDIDOS / CONVERSÕES</small><div class="geBoardOrdersSlot"></div><span>Conversões válidas Shopee</span></article><article class="geBoardKpi"><small>MAIOR COMISSÃO INDIVIDUAL</small><strong id="geSalesMaxCommission">—</strong><span id="geSalesMaxStatus">Aguardando relatório completo</span></article><article class="geBoardKpi"><small>INVESTIMENTO GOOGLE ADS</small><div class="geBoardSpendSlot"></div><span>Investimento registrado / conectado</span></article><article class="geBoardKpi"><small>CLIQUES GOOGLE ADS</small><div class="geBoardClicksSlot"></div><span>Cliques retornados pela integração</span></article></div><div class="geBoardMainGrid"><section class="geBoardPanel geBoardEvolution"><h3>▥ EVOLUÇÃO DAS COMISSÕES</h3><p>Valores reais retornados pela Shopee e investimentos registrados.</p><div class="geBoardChartSlot"></div></section><section class="geBoardPanel geBoardProduct"><h3>🏆 PRODUTO EM DESTAQUE</h3><div class="geBoardPlaceholder"><b>Dados por produto não disponíveis</b><span>A consulta atual não retorna ranking de produtos por vendas ou comissão.</span></div></section><section class="geBoardPanel geBoardSaleType"><h3>◉ TIPO DE VENDA</h3><div class="geBoardPlaceholder"><b>Sem dados segmentados</b><span>Não há divisão confirmada entre Shopee Video, loja ou outros canais.</span></div></section><section class="geBoardPanel geBoardDaily"><h3>▤ EVOLUÇÃO DIÁRIA</h3><div class="geBoardDailyInfo">O gráfico disponível apresenta a evolução semanal das comissões. A visão diária detalhada depende de histórico diário completo.</div><div class="geBoardChartSlot geBoardChartSlotSecondary"></div></section><section class="geBoardPanel geBoardPayment"><h3>◉ TIPO DE PAGAMENTO</h3><div class="geBoardPlaceholder"><b>Sem dados de pagamento</b><span>A integração de afiliados não informa o meio de pagamento do comprador.</span></div></section><section class="geBoardPanel geBoardCategory"><h3>▦ CATEGORIAS</h3><div class="geBoardPlaceholder"><b>Ranking de categorias indisponível</b><span>Será exibido quando houver dados de vendas vinculados às categorias.</span></div></section></div><div class="geBoardLower"><section class="geBoardLowerPanel"><h3>INDICADORES COMPLEMENTARES</h3><div class="geBoardPaidSlot"></div></section><section class="geBoardLowerPanel"><h3>META ADS · CONSULTA</h3><div class="geBoardMetaSlot"></div></section><section class="geBoardLowerPanel"><h3>INTELIGÊNCIA DE ESCALA</h3><div class="geBoardScaleSlot"></div></section></div><footer class="geBoardFooter">GE ADS INTELLIGENCE PRO · Os indicadores exibem dados reais disponíveis. Campos sem integração permanecem identificados como indisponíveis.</footer>';
+shell.innerHTML='<header class="geRefHeader"><div class="geRefLogo"><span class="geRefIcon">▥</span><div><h2>DASHBOARD DE VENDAS</h2><b>GE ADS INTELLIGENCE PRO</b></div></div><div class="geRefFilters"><label>PERÍODO<div class="geRefPeriod"></div></label><label>MARKETPLACE<div class="geRefMarket"></div></label></div><div class="geRefMark"><span>GE</span><b>INTELIGÊNCIA<br>DE VENDAS</b></div></header><div class="geRefKpis"><article class="geRefKpi geRefCommission"><small>COMISSÕES TOTAIS</small><div class="geRefCommissionSlot"></div><span>Comissões estimadas · pendentes + concluídas</span></article><article class="geRefKpi"><small>PEDIDOS / CONVERSÕES</small><div class="geRefOrdersSlot"></div><span>Conversões válidas Shopee</span></article><article class="geRefKpi"><small>MAIOR COMISSÃO</small><strong id="geSalesMaxCommission">—</strong><span id="geSalesMaxStatus">Aguardando relatório completo</span></article><article class="geRefTop"><small>INVESTIMENTO ADS</small><div class="geRefSpendSlot"></div><b>GOOGLE ADS</b></article><article class="geRefTop"><small>CLIQUES ADS</small><div class="geRefClicksSlot"></div><b>GOOGLE ADS</b></article></div><div class="geRefContent"><section class="geRefPanel geRefEvolution"><h3>▥ EVOLUÇÃO DAS COMISSÕES</h3><div class="geRefChartSlot"></div></section><section class="geRefPanel geRefProduct"><h3>♜ PRODUTO EM DESTAQUE</h3><div class="geRefPlaceholder"><b>Ranking de produtos indisponível</b><span>A integração atual não retorna comissão individual por produto.</span></div></section><section class="geRefPanel geRefSale"><h3>◉ TIPO DE VENDA</h3><div class="geRefPlaceholder"><b>Sem dados segmentados</b><span>Não há divisão confirmada entre Shopee Video, loja e outros canais.</span></div></section><section class="geRefPanel geRefCategory"><h3>♛ CATEGORIAS</h3><div class="geRefPlaceholder"><b>Ranking de categorias indisponível</b><span>Será exibido quando houver dados de vendas vinculados às categorias.</span></div></section><section class="geRefPanel geRefDaily"><h3>▤ DESEMPENHO DO PERÍODO</h3><div class="geRefDailyBody"><div class="geRefDailyStat"><strong id="geRefDailyOrders">10</strong><span>Conversões válidas reportadas</span></div><div class="geRefDailyStat"><strong id="geRefDailyCommission">R$ 145,10</strong><span>Comissões estimadas no período exibido</span></div><p>O histórico disponível é semanal. Não há série diária ou mensal completa para desenhar uma evolução sem estimar valores.</p></div></section><section class="geRefPanel geRefPayment"><h3>◉ TIPO DE PAGAMENTO</h3><div class="geRefPlaceholder"><b>Sem dados de pagamento</b><span>A integração de afiliados não informa o meio de pagamento do comprador.</span></div></section></div><div class="geRefLower"><section><h3>INDICADORES COMPLEMENTARES</h3><div class="geRefPaidSlot"></div></section><section><h3>META ADS · CONSULTA</h3><div class="geRefMetaSlot"></div></section><section><h3>INTELIGÊNCIA DE ESCALA</h3><div class="geRefScaleSlot"></div></section></div><footer class="geRefFooter">GE ADS INTELLIGENCE PRO · Dados conectados e registros existentes. Indicadores sem integração permanecem identificados.</footer>';
 ads.insertBefore(shell,ads.firstChild);
-const pick=id=>$(id)?.closest('.gemetric');
-const move=(id,slot,label)=>{const el=pick(id);if(!el)return;if(label){const small=el.querySelector('small');if(small)small.textContent=label}shell.querySelector(slot).append(el);el.classList.add('geBoardMetricInner')};
-shell.querySelector('.geBoardCommissionSlot').append(hero);
-move('gefront4','.geBoardOrdersSlot','Pedidos vendidos · conversões');
-move('gefront0','.geBoardSpendSlot','Investimento Google Ads');
-move('gefront5','.geBoardClicksSlot','Cliques Google Ads');
-shell.querySelector('.geBoardPeriodSlot').append(filters);
-const platform=ads.querySelector('#geplatform')?.closest('label');if(platform)shell.querySelector('.geBoardMarketSlot').append(platform);
-shell.querySelector('.geBoardChartSlot').append(weekly);
-shell.querySelector('.geBoardPaidSlot').append(grid);
-shell.querySelector('.geBoardMetaSlot').append(meta);
-shell.querySelector('.geBoardScaleSlot').append(scale);
+const pick=id=>$(id)?.closest('.gemetric'),move=(id,slot,label)=>{const el=pick(id);if(!el)return;const small=el.querySelector('small');if(label&&small)small.textContent=label;shell.querySelector(slot).append(el);el.classList.add('geRefMetric')};
+shell.querySelector('.geRefCommissionSlot').append(hero);
+move('gefront4','.geRefOrdersSlot','Pedidos vendidos · conversões');
+move('gefront0','.geRefSpendSlot','Investimento Google Ads');
+move('gefront5','.geRefClicksSlot','Cliques Google Ads');
+shell.querySelector('.geRefPeriod').append(filters);
+const platform=ads.querySelector('#geplatform')?.closest('label');if(platform)shell.querySelector('.geRefMarket').append(platform);
+shell.querySelector('.geRefChartSlot').append(weekly);
+shell.querySelector('.geRefPaidSlot').append(grid);
+shell.querySelector('.geRefMetaSlot').append(meta);
+shell.querySelector('.geRefScaleSlot').append(scale);
 const updateMax=()=>{const a=window.geShopeeAudit;if(!a||!a.complete||!Array.isArray(a.sales)||!a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Aguardando relatório completo';return}const vals=a.sales.map(x=>x.estimatedTotalCommission).filter(x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(x))).map(Number);if(vals.length!==a.sales.length){$('geSalesMaxCommission').textContent='—';$('geSalesMaxStatus').textContent='Valor individual incompleto';return}$('geSalesMaxCommission').textContent=Math.max(...vals).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});$('geSalesMaxStatus').textContent='Maior comissão individual · Shopee'};
 document.addEventListener('geAuditChange',updateMax);document.addEventListener('gePaidUpdated',updateMax);updateMax();
 })();
@@ -427,55 +426,77 @@ main{padding-left:250px!important}
 @media(max-width:390px){#geads #gefrontgrid{grid-template-columns:1fr 1fr!important}#gechart{height:190px!important;min-height:190px!important}#gechart .gebars{height:140px!important}}
 </style>
 <style id="geSalesDashboardVisual">
-*{box-sizing:border-box}body{background:#061a33!important;color:#f3f7ff!important}main{max-width:none!important;width:100%!important;margin:0!important;padding:18px 22px 34px 226px!important}
-#gefrontnav{position:fixed!important;inset:0 auto 0 0!important;width:205px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:22px 12px!important;background:linear-gradient(180deg,#082b50,#061a33)!important;border-right:1px solid #244b70!important;z-index:100!important}
-#gefrontnav:before{content:"GE ADS INTELLIGENCE"!important;color:#d5edff!important;font-size:14px!important;font-weight:900!important;letter-spacing:.03em!important;margin:4px 0 22px!important}
-#gefrontnav a{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-height:51px!important;padding:11px!important;border:1px solid #28577d!important;border-radius:9px!important;background:#0c3156!important;color:#edf6ff!important;font-size:13px!important;font-weight:700!important}
-#gefrontnav a:hover{background:#12416d!important;border-color:#58a6ce!important}#gefrontnav svg{width:21px!important;height:21px!important;margin:0!important;stroke:#6ed4d0!important}
-#geAffiliateDashboard{display:block!important;width:100%!important;margin:0 0 20px!important;padding:16px!important;border:1px solid #245078!important;border-radius:14px!important;background:#082344!important;box-shadow:0 12px 32px #0004!important}
-.geBoardHead{display:flex;align-items:stretch;justify-content:space-between;gap:12px;margin-bottom:13px}
-.geBoardBrand{flex:1;min-width:230px;padding:14px 16px;border-radius:10px;background:#0b3b68;border:1px solid #1c5686}
-.geBoardBrand>span{font-size:9px;letter-spacing:.16em;font-weight:900;color:#a6e7e6}.geBoardBrand h2{font-size:clamp(22px,2.5vw,32px);line-height:1.1;margin:6px 0;color:#fff}.geBoardBrand p{font-size:10px;margin:0;color:#c0d8eb}
-.geBoardFilters{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:13px 15px;border:1px solid #1e507a;border-radius:10px;background:#0a3158;min-width:300px}
-.geBoardFilters label{font-size:9px;font-weight:850;color:#d8eaf8;letter-spacing:.06em;min-width:110px}.geBoardFilters .gefilters{display:flex!important;gap:4px!important;flex-wrap:wrap!important;margin:6px 0 0!important;padding:0!important;border:0!important;background:transparent!important}
-.geBoardFilters .gefilters button{padding:6px 8px!important;border-radius:5px!important;background:#0b2746!important;border:1px solid #46708f!important;color:#e5f3ff!important;font-size:9px!important}
-.geBoardFilters .gefilters button.active{background:#167a9a!important;border-color:#7bd9dc!important}
-.geBoardFilters select{margin-top:6px!important;width:100%!important;min-width:110px!important;padding:7px!important;border:1px solid #5d87a5!important;border-radius:5px!important;background:#092746!important;color:#fff!important;font-size:10px!important}
-.geBoardKpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.geBoardKpi{min-width:0;min-height:112px;padding:13px;border:1px solid #245b86;border-radius:10px;background:#0b3b67;display:flex;flex-direction:column;align-items:flex-start;gap:7px;overflow:hidden}
-.geBoardKpi>small{font-size:9px;font-weight:850;letter-spacing:.04em;color:#ffdf58;margin:0;line-height:1.35;min-height:23px}
-.geBoardKpi>span{font-size:8px;color:#a9cce4;line-height:1.35;margin-top:auto}
-.geBoardKpi>strong{font-size:clamp(17px,1.8vw,25px);color:#fff;margin:auto 0 0;overflow-wrap:anywhere}
-.geBoardKpi .gehero{width:100%!important;display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
-.geBoardKpi .gehero small{font-size:8px!important;color:#b8d6e9!important;margin:0!important}.geBoardKpi .gehero b{font-size:clamp(20px,2vw,28px)!important;color:#fff!important;margin:0!important;white-space:normal!important}
-.geBoardKpi .gemetric{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;gap:5px!important}
-.geBoardKpi .gemetric svg{width:18px!important;height:18px!important;stroke:#8ce2dc!important;margin:0!important}.geBoardKpi .gemetric small{font-size:8px!important;color:#b8d6e9!important;margin:0!important;min-height:0!important}.geBoardKpi .gemetric b{font-size:clamp(18px,1.7vw,24px)!important;color:#fff!important;margin:auto 0 0!important}
-.geBoardMainGrid{display:grid;grid-template-columns:1.55fr .9fr .9fr 1.05fr;grid-template-rows:minmax(205px,auto) minmax(205px,auto);gap:10px}
-.geBoardPanel{min-width:0;min-height:205px;padding:13px;border:1px solid #24557e;border-radius:12px;background:#0a345d;overflow:hidden}
-.geBoardPanel h3{font-size:12px;color:#f4f8ff;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid #38698c;letter-spacing:.02em}
-.geBoardPanel>p{font-size:9px;color:#aac8df;margin:0 0 8px}
-.geBoardEvolution{grid-column:1;grid-row:1}.geBoardProduct{grid-column:2;grid-row:1}.geBoardSaleType{grid-column:3;grid-row:1}
-.geBoardDaily{grid-column:1/3;grid-row:2}.geBoardPayment{grid-column:3;grid-row:2}.geBoardCategory{grid-column:4;grid-row:1/3;margin-top:0}
-.geBoardEvolution .geBoardChartSlot #geWeeklyOverview{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
-.geBoardEvolution #geWeeklyOverview h3{display:none!important}
-.geBoardEvolution #gechart{height:180px!important;min-height:180px!important;padding:10px!important;border:1px solid #28547a!important;border-radius:8px!important;background:#08294b!important}
-.geBoardEvolution #gechart .gebars{height:125px!important}.geBoardEvolution #gechart .geday{font-size:8px!important}
-.geBoardEvolution #gechartnote,.geBoardEvolution .gelegend{font-size:8px!important}
-.geBoardPlaceholder{height:calc(100% - 32px);min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px}
-.geBoardPlaceholder b{font-size:11px;color:#d7ebfa}.geBoardPlaceholder span{font-size:9px;line-height:1.5;color:#a8c5dd}
-.geBoardDailyInfo{font-size:9px;color:#a9c6dd;line-height:1.5;margin:8px 0}
-.geBoardDaily .geBoardChartSlotSecondary{display:none}
-.geBoardLower{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;margin-top:11px}
-.geBoardLowerPanel{min-width:0;padding:12px;border:1px solid #24557e;border-radius:10px;background:#092b4e;overflow:hidden}
-.geBoardLowerPanel h3{font-size:10px;color:#dcecf9;margin:0 0 9px;letter-spacing:.06em}
-.geBoardLowerPanel #gefrontgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important}
-.geBoardLowerPanel #gefrontgrid .gemetric{min-height:72px!important;padding:8px!important;border:1px solid #2b5a7f!important;border-radius:7px!important;background:#0c3a64!important}
-.geBoardLowerPanel #gefrontgrid .gemetric small{font-size:8px!important;min-height:0!important}.geBoardLowerPanel #gefrontgrid .gemetric b{font-size:15px!important}
-.geBoardLowerPanel #gemetaSummary{margin:0!important}.geBoardLowerPanel #gemetaSummary .gegrid{grid-template-columns:1fr!important;gap:7px!important}
-.geBoardLowerPanel #gemetaSummary .gemetric{padding:8px!important;border:1px solid #2b5a7f!important;border-radius:7px!important;background:#0c3a64!important}
-.geBoardLowerPanel #gemetaSummary small{font-size:8px!important}.geBoardLowerPanel #gemetaSummary b{font-size:15px!important}
-.geBoardLowerPanel #geScale{margin:0!important;padding:8px!important;background:#0c3a64!important;border:1px solid #2b5a7f!important}
-.geBoardFooter{font-size:8px;color:#8daec8;margin-top:12px;padding-top:9px;border-top:1px solid #234b6d}
-@media(max-width:1150px){.geBoardHead{flex-direction:column}.geBoardFilters{justify-content:flex-start;min-width:0}.geBoardKpis{grid-template-columns:repeat(3,minmax(0,1fr))}.geBoardMainGrid{grid-template-columns:1.3fr 1fr;grid-template-rows:auto}.geBoardEvolution,.geBoardProduct,.geBoardSaleType,.geBoardDaily,.geBoardPayment,.geBoardCategory{grid-column:auto;grid-row:auto}.geBoardCategory{margin:0}.geBoardLower{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){main{padding:12px!important}#gefrontnav{position:relative!important;inset:auto!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap!important;padding:10px!important;margin-bottom:12px!important}#gefrontnav:before{width:100%;margin:0 0 5px!important}#gefrontnav a{flex:1 1 42%!important;width:auto!important}.geBoardKpis{grid-template-columns:repeat(2,minmax(0,1fr))}.geBoardMainGrid,.geBoardLower{grid-template-columns:1fr}.geBoardEvolution,.geBoardProduct,.geBoardSaleType,.geBoardDaily,.geBoardPayment,.geBoardCategory{grid-column:1;grid-row:auto}.geBoardFilters{flex-direction:column;align-items:stretch}.geBoardFilters label{width:100%}}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 78% 0%,#52250d 0%,#2b170c 42%,#130d09 100%)!important;color:#fff3e7!important}
+main{max-width:none!important;width:100%!important;margin:0!important;padding:18px 22px 36px 226px!important}
+#gefrontnav{position:fixed!important;inset:0 auto 0 0!important;width:205px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:20px 12px!important;background:#100d0b!important;border-right:1px solid #70401f!important;z-index:100!important;overflow-y:auto!important}
+#gefrontnav:before{content:"GE ADS INTELLIGENCE"!important;color:#ffad55!important;font-size:14px!important;font-weight:900!important;letter-spacing:.04em!important;margin:6px 0 22px!important}
+#gefrontnav a{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:49px!important;padding:10px!important;border:1px solid #633b20!important;border-radius:9px!important;background:#24170f!important;color:#fff0df!important;font-size:13px!important;font-weight:700!important}
+#gefrontnav a:hover{background:#42230f!important;border-color:#ff9b3d!important}
+#gefrontnav svg{width:21px!important;height:21px!important;margin:0!important;stroke:#ff9d43!important}
+#geAffiliateDashboard{width:100%!important;margin:0 0 20px!important;padding:14px!important;border:1px solid #713f20!important;border-radius:14px!important;background:linear-gradient(145deg,#21150e,#17100c)!important;box-shadow:0 12px 32px #0005!important}
+.geRefHeader{display:grid!important;grid-template-columns:1.2fr 1fr .55fr!important;gap:10px!important;margin-bottom:12px!important;align-items:stretch!important}
+.geRefLogo{display:flex!important;align-items:center!important;gap:13px!important;min-width:0!important;padding:12px 16px!important;border-radius:11px!important;background:linear-gradient(110deg,#54280e,#a84b11)!important;border:1px solid #d27a32!important}
+.geRefIcon{font-size:38px!important;color:#ffd05c!important;line-height:1!important}
+.geRefLogo h2{font-size:clamp(18px,2.2vw,30px)!important;line-height:1.08!important;margin:0!important;color:#fff!important;font-weight:900!important}
+.geRefLogo b{display:block!important;font-size:10px!important;letter-spacing:.12em!important;color:#ffda9b!important;margin-top:5px!important}
+.geRefFilters{display:flex!important;gap:12px!important;align-items:center!important;justify-content:space-evenly!important;flex-wrap:wrap!important;padding:12px!important;border:1px solid #704323!important;border-radius:11px!important;background:#2b1a10!important}
+.geRefFilters label{font-size:10px!important;font-weight:800!important;color:#ffcf9a!important;min-width:100px!important}
+.geRefFilters .gefilters{display:flex!important;gap:4px!important;flex-wrap:wrap!important;margin:6px 0 0!important;padding:0!important;border:0!important;background:transparent!important}
+.geRefFilters .gefilters button{padding:6px 8px!important;border:1px solid #80502d!important;border-radius:5px!important;background:#3a2415!important;color:#fff0df!important;font-size:9px!important}
+.geRefFilters .gefilters button.active{background:#b95414!important;border-color:#ffad58!important}
+.geRefFilters select{width:100%!important;margin-top:6px!important;padding:7px!important;border:1px solid #80502d!important;border-radius:5px!important;background:#3a2415!important;color:#fff!important;font-size:10px!important}
+.geRefMark{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:10px!important;border-radius:11px!important;background:#100e0d!important;border:1px solid #4d321f!important}
+.geRefMark span{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border-radius:50%!important;background:#ed7b25!important;color:#fff!important;font-weight:900!important;font-size:18px!important}
+.geRefMark b{font-size:10px!important;line-height:1.35!important;color:#ffe2c3!important;letter-spacing:.04em!important}
+.geRefKpis{display:grid!important;grid-template-columns:1.1fr 1fr 1fr .72fr .72fr!important;gap:10px!important;margin-bottom:12px!important}
+.geRefKpi,.geRefTop{min-width:0!important;min-height:112px!important;padding:12px!important;border:1px solid #784723!important;border-radius:11px!important;background:linear-gradient(145deg,#382111,#25160d)!important;display:flex!important;flex-direction:column!important;gap:7px!important;overflow:hidden!important}
+.geRefKpi>small,.geRefTop>small{font-size:10px!important;font-weight:900!important;color:#ffc44f!important;line-height:1.3!important}
+.geRefKpi>span{font-size:8px!important;color:#d8b89b!important;margin-top:auto!important}
+.geRefKpi>strong{font-size:clamp(18px,2vw,27px)!important;color:#fff!important;margin:auto 0 0!important}
+.geRefKpi .gehero{width:100%!important;display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
+.geRefKpi .gehero small{font-size:8px!important;color:#e9c8aa!important;margin:0!important}
+.geRefKpi .gehero b{font-size:clamp(22px,2.2vw,32px)!important;color:#fff!important;margin:0!important;white-space:nowrap!important}
+.geRefKpi .gemetric,.geRefTop .gemetric{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;gap:4px!important}
+.geRefKpi .gemetric svg,.geRefTop .gemetric svg{width:18px!important;height:18px!important;stroke:#ffb65f!important;margin:0!important}
+.geRefKpi .gemetric small,.geRefTop .gemetric small{font-size:8px!important;color:#e8c7a7!important;margin:0!important}
+.geRefKpi .gemetric b,.geRefTop .gemetric b{font-size:clamp(18px,1.7vw,24px)!important;color:#fff!important;margin:auto 0 0!important}
+.geRefTop{align-items:center!important;text-align:center!important;justify-content:center!important;background:linear-gradient(145deg,#4a2a12,#2a190e)!important}
+.geRefTop>small{align-self:flex-start!important}
+.geRefTop>b{font-size:9px!important;color:#ffcf9a!important;margin-top:auto!important}
+.geRefContent{display:grid!important;grid-template-columns:1.55fr .85fr .85fr .85fr!important;grid-template-rows:minmax(190px,auto) minmax(175px,auto)!important;gap:10px!important}
+.geRefPanel{min-width:0!important;min-height:175px!important;padding:12px!important;border:1px solid #744522!important;border-radius:13px!important;background:linear-gradient(145deg,#2c1b10,#1e130c)!important;overflow:hidden!important}
+.geRefPanel h3{font-size:12px!important;font-weight:900!important;color:#fff1df!important;margin:0 0 10px!important;padding-bottom:8px!important;border-bottom:1px solid #80512e!important;line-height:1.25!important}
+.geRefEvolution{grid-column:1!important;grid-row:1!important}
+.geRefProduct{grid-column:2!important;grid-row:1!important}
+.geRefSale{grid-column:3!important;grid-row:1!important}
+.geRefCategory{grid-column:4!important;grid-row:1/3!important}
+.geRefDaily{grid-column:1/4!important;grid-row:2!important}
+.geRefPayment{display:none!important}
+.geRefEvolution .geRefChartSlot #geWeeklyOverview{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+.geRefEvolution #geWeeklyOverview h3{display:none!important}
+.geRefEvolution #gechart{height:155px!important;min-height:155px!important;padding:8px!important;border:1px solid #714522!important;border-radius:8px!important;background:#1a120d!important}
+.geRefEvolution #gechart .gebars{height:105px!important}
+.geRefEvolution #gechart .geday{font-size:8px!important;color:#e7c6a8!important}
+.geRefEvolution #gechartnote,.geRefEvolution .gelegend{font-size:8px!important;color:#d8b99d!important}
+.geRefPlaceholder{height:calc(100% - 30px)!important;min-height:120px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;text-align:center!important;padding:9px!important}
+.geRefPlaceholder b{font-size:10px!important;color:#fff0df!important}
+.geRefPlaceholder span{font-size:8px!important;line-height:1.45!important;color:#d0b195!important}
+.geRefDailyBody{height:calc(100% - 30px)!important;min-height:115px!important;display:grid!important;grid-template-columns:1fr 1fr 1.4fr!important;align-items:center!important;gap:12px!important}
+.geRefDailyStat{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important;border-radius:9px!important;background:#392312!important;border:1px solid #704323!important}
+.geRefDailyStat strong{font-size:clamp(20px,2vw,29px)!important;color:#ffc45a!important}
+.geRefDailyStat span,.geRefDailyBody p{font-size:9px!important;line-height:1.5!important;color:#d7b99d!important}
+.geRefDailyBody p{margin:0!important}
+.geRefLower{display:grid!important;grid-template-columns:1.1fr 1fr 1fr!important;gap:10px!important;margin-top:11px!important}
+.geRefLower>section{min-width:0!important;padding:11px!important;border:1px solid #704323!important;border-radius:10px!important;background:#25170f!important;overflow:hidden!important}
+.geRefLower h3{font-size:10px!important;color:#ffcf9a!important;margin:0 0 8px!important}
+.geRefLower #gefrontgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0!important}
+.geRefLower #gefrontgrid .gemetric,.geRefLower #gemetaSummary .gemetric{min-height:65px!important;padding:8px!important;border:1px solid #684326!important;border-radius:7px!important;background:#382313!important}
+.geRefLower #gefrontgrid .gemetric small,.geRefLower #gemetaSummary small{font-size:8px!important;color:#e3c2a3!important}
+.geRefLower #gefrontgrid .gemetric b,.geRefLower #gemetaSummary b{font-size:14px!important;color:#fff!important}
+.geRefLower #gemetaSummary .gegrid{grid-template-columns:1fr!important;gap:7px!important}
+.geRefLower #geScale{margin:0!important;padding:8px!important;background:#382313!important;border:1px solid #684326!important;color:#fff!important}
+.geRefFooter{font-size:8px!important;color:#c19d80!important;margin-top:10px!important;padding-top:8px!important;border-top:1px solid #684326!important}
+@media(max-width:1120px){.geRefHeader{grid-template-columns:1fr 1fr!important}.geRefMark{display:none!important}.geRefKpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.geRefContent{grid-template-columns:1.4fr 1fr!important;grid-template-rows:auto!important}.geRefEvolution,.geRefProduct,.geRefSale,.geRefCategory,.geRefDaily{grid-column:auto!important;grid-row:auto!important}.geRefDaily{grid-column:1/3!important}.geRefLower{grid-template-columns:1fr 1fr!important}}
+@media(max-width:760px){main{padding:10px!important}#gefrontnav{position:relative!important;inset:auto!important;width:auto!important;flex-direction:row!important;flex-wrap:wrap!important;padding:9px!important;margin-bottom:10px!important}#gefrontnav:before{width:100%!important;margin:0 0 5px!important}#gefrontnav a{flex:1 1 42%!important;width:auto!important}.geRefHeader,.geRefKpis,.geRefContent,.geRefLower{grid-template-columns:1fr!important}.geRefDaily{grid-column:1!important}.geRefFilters{align-items:stretch!important;flex-direction:column!important}.geRefFilters label{width:100%!important}.geRefDailyBody{grid-template-columns:1fr!important}}
 </style></html>
