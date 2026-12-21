@@ -27,13 +27,14 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
+<div class="field full"><label for="quickImport">Importar produto pelo link ou texto compartilhado</label><textarea id="quickImport" maxlength="2000" placeholder="Cole aqui o texto copiado da Shopee ou Mercado Livre, incluindo o link..."></textarea><div class="actions" style="margin-top:0"><button class="btn2" id="importLink" type="button">✨ Preencher dados automaticamente</button></div><span class="hint">Quando o texto compartilhado incluir nome, preço e link, o sistema preenche esses campos. Se você colar somente um link curto, a plataforma pode não liberar os dados automaticamente; nesse caso, complete os campos manualmente.</span></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="">Selecione</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="other">Outra</option></select></div>
 <div class="field"><label for="price">Preço atual (R$)</label><input id="price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
 <div class="field"><label for="oldPrice">Preço anterior (R$)</label><input id="oldPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
 <div class="field"><label for="commission">Comissão estimada (R$)</label><input id="commission" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></div>
-<div class="field full"><label for="source">Link original do produto (Shopee / Mercado Livre)</label><input id="source" type="url" placeholder="https://..."><span class="hint">Cole o link da página original. O robô não extrai dados automaticamente; confira nome, preço e categoria antes de salvar.</span></div>
+<div class="field full"><label for="source">Link original do produto (Shopee / Mercado Livre)</label><input id="source" type="url" placeholder="https://..."><span class="hint">Link da página do produto. A importação preenche os dados que estiverem presentes no texto compartilhado; links curtos podem exigir conferência manual.</span></div>
 <div class="field full"><label for="image">Link da imagem (HTTPS)</label><input id="image" type="url" placeholder="https://..."></div>
 <div class="field full"><label for="affiliate">Link de afiliado (HTTPS)</label><input id="affiliate" type="url" placeholder="https://..."></div>
 <div class="field full"><label for="description">Descrição (opcional)</label><textarea id="description" maxlength="1000" placeholder="Detalhes importantes da oferta..."></textarea></div>
@@ -140,6 +141,24 @@ $('productForm').addEventListener('submit',async e=>{
  }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
  finally{$('save').disabled=false}
 });
+function importSharedProduct(){
+ const raw=$('quickImport').value.trim();
+ if(!raw){$('formMsg').textContent='Cole o link ou o texto compartilhado primeiro.';return}
+ const urls=raw.match(/https?:\/\/[^\s<>"']+/gi)||[];
+ const url=urls.map(v=>v.replace(/[),.;]+$/,'')).find(v=>/shopee\.|s\.shopee\.|mercadolivre\.|meli\.la/i.test(v))||urls[0];
+ if(url){
+  $('source').value=url;
+  if(/shopee\.|s\.shopee\./i.test(url)||/shopee/i.test(raw))$('platform').value='shopee';
+  else if(/mercadolivre\.|meli\.la/i.test(url)||/mercado livre/i.test(raw))$('platform').value='mercado_livre';
+ }
+ const priceMatch=raw.match(/(?:somente|por|pre[cç]o(?:\s+atual)?\s*[:：]?|R\$)\s*R?\$?\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?|[0-9]+(?:[.,][0-9]{2})?)/i);
+ if(priceMatch){const normalized=priceMatch[1].replace(/\./g,'').replace(',','.');if(Number.isFinite(Number(normalized)))$('price').value=Number(normalized).toFixed(2)}
+ let title=raw.split(/https?:\/\//i)[0].replace(/(?:Confira|Encontre na Shopee|Encontre no Mercado Livre).*$/i,'').replace(/!+\s*$/,'').trim();
+ title=title.replace(/\s+com\s+[0-9]{1,3}%\s+de desconto.*$/i,'').trim();
+ if(title&&title.length>=4&&title.length<=180)$('title').value=title;
+ $('formMsg').textContent=(title?'Nome identificado. ':'')+(priceMatch?'Preço identificado. ':'')+(url?'Link e plataforma identificados. ':'')+'Confira os dados, selecione a categoria e informe separadamente seu link de afiliado antes de salvar.';
+}
+$('importLink').addEventListener('click',importSharedProduct);
 function generatePromoText(){
  const title=$('title').value.trim(),price=$('price').value.trim(),old=$('oldPrice').value.trim(),affiliate=$('affiliate').value.trim(),desc=$('description').value.trim();
  if(!title){$('copyMsg').textContent='Informe o nome do produto primeiro.';return}
