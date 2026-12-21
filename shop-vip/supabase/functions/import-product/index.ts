@@ -1,4 +1,4 @@
-// Busca metadados públicos de uma página de produto. Não usa credenciais privadas.
+// Busca metadados públicos de páginas de produto. Não usa credenciais privadas.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -13,22 +13,20 @@ const allowedHosts = [
 function allowed(host: string) {
   return allowedHosts.some((h) => host === h || host.endsWith("." + h));
 }
-function meta(html: string, key: string) {
-  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const patterns = [
-    new RegExp('<meta[^>]+(?:property|name)=["\\']' + escaped + '["\\'][^>]+content=["\\']([^"\\']*)["\\']', "i"),
-    new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:property|name)=["\\']' + escaped + '["\\']', "i"),
-  ];
-  for (const re of patterns) {
-    const m = html.match(re);
-    if (m?.[1]) return decode(m[1]);
-  }
-  return null;
-}
 function decode(s: string) {
   return s.replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">").trim();
+}
+function meta(html: string, key: string) {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const attrs: Record<string, string> = {};
+    for (const m of tag.matchAll(/([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      attrs[m[1].toLowerCase()] = decode(m[2] ?? m[3] ?? "");
+    }
+    if ((attrs.property || attrs.name || "").toLowerCase() === key.toLowerCase() && attrs.content) return attrs.content;
+  }
+  return null;
 }
 function jsonLd(html: string) {
   const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
@@ -74,8 +72,7 @@ Deno.serve(async (req) => {
       break;
     }
     if (!response || !response.ok) throw new Error("A loja não liberou a página do produto (HTTP " + (response?.status || "sem resposta") + ").");
-    const type = response.headers.get("content-type") || "";
-    if (!type.includes("text/html")) throw new Error("A página não retornou metadados HTML.");
+    if (!(response.headers.get("content-type") || "").includes("text/html")) throw new Error("A página não retornou metadados HTML.");
     const html = (await response.text()).slice(0, 2_000_000);
     const product = jsonLd(html);
     const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
@@ -85,9 +82,9 @@ Deno.serve(async (req) => {
     const priceRaw = meta(html, "product:price:amount") || meta(html, "og:price:amount") || offers?.price || offers?.lowPrice || null;
     const price = priceRaw != null && Number.isFinite(Number(String(priceRaw).replace(",", "."))) ? Number(String(priceRaw).replace(",", ".")) : null;
     return new Response(JSON.stringify({
-      title: title ? String(title).replace(/\\s+/g, " ").slice(0, 180) : null,
+      title: title ? String(title).replace(/\s+/g, " ").slice(0, 180) : null,
       image_url: image && /^https:\/\//i.test(String(image)) ? String(image) : null,
-      description: description ? String(description).replace(/\\s+/g, " ").slice(0, 1000) : null,
+      description: description ? String(description).replace(/\s+/g, " ").slice(0, 1000) : null,
       price,
       canonical_url: current.href,
       message: "A loja não disponibilizou todos os dados publicamente. Complete os campos ausentes.",
