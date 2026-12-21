@@ -1,8 +1,8 @@
 {
   "id": "/shop-vip/",
-  "name": "ROBO DE OFERTAS",
-  "short_name": "ROBO",
-  "description": "Central inteligente de ofertas, afiliados e campanhas.",
+  "name": "ROBO GE OFERTAS",
+  "short_name": "ROBO GE",
+  "description": "Painel privado de automação e distribuição de ofertas.",
   "lang": "pt-BR",
   "start_url": "/shop-vip/",
   "scope": "/shop-vip/",
@@ -10,5 +10,12 @@
   "orientation": "any",
   "background_color": "#080d1b",
   "theme_color": "#0b1020",
-  "icons": [{"src": "/shop-vip/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+  "icons": [
+    {
+      "src": "/shop-vip/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
