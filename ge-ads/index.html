@@ -123,4 +123,47 @@ main>header h1{font-size:24px;letter-spacing:.025em}
 #geads #gemetaSummary .gemetric{padding:20px}
 }
 @media(min-width:1450px){#geads #gefrontgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<style id="geNeuralPurpleTheme">
+:root{color-scheme:dark;--ge-violet:#a855f7;--ge-purple:#7c3aed;--ge-pink:#e879f9;--ge-cyan:#67e8f9;--ge-bg:#080914;--ge-panel:#111426;--ge-border:#322653}
+body{background:radial-gradient(ellipse at 70% 0%,rgba(91,33,182,.18),transparent 36%),radial-gradient(ellipse at 5% 65%,rgba(126,34,206,.11),transparent 34%),#080914!important;color:#f5f3ff}
+main{background:transparent}
+main>header{border-color:#30234b!important}
+main>header h1{color:#f3e8ff!important;text-shadow:0 0 22px rgba(168,85,247,.28);letter-spacing:.045em}
+#gefrontnav{background:linear-gradient(180deg,#100d20 0%,#0b0d19 100%)!important;border-right:1px solid #342454!important;box-shadow:8px 0 35px rgba(0,0,0,.22)}
+#gefrontnav:before{content:'GE ADS • NEURAL PRO'!important;color:#d8b4fe!important;text-shadow:0 0 15px rgba(192,132,252,.55);letter-spacing:.04em}
+#gefrontnav a{background:linear-gradient(135deg,#17152b,#111426)!important;border:1px solid #2b2445;color:#e9ddff!important;transition:all .2s ease}
+#gefrontnav a:hover,#gefrontnav a:focus-visible{background:linear-gradient(135deg,#39205d,#211438)!important;border-color:#a855f7!important;box-shadow:0 0 18px rgba(168,85,247,.2)}
+#gefrontnav svg{stroke:#c084fc!important}
+#geads .gehero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 20%,rgba(232,121,249,.34),transparent 32%),linear-gradient(115deg,#21113f 0%,#40166a 52%,#701a75 100%)!important;border:1px solid #8b5cf6!important;border-radius:20px!important;box-shadow:0 12px 36px rgba(88,28,135,.2),inset 0 1px rgba(255,255,255,.08)}
+#geads .gehero:after{content:"";position:absolute;right:-42px;top:-95px;width:260px;height:260px;border:1px solid rgba(216,180,254,.2);border-radius:50%;box-shadow:0 0 0 24px rgba(216,180,254,.035),0 0 0 50px rgba(216,180,254,.025);pointer-events:none}
+#geads .gehero small{color:#e9d5ff!important}
+#geads .gehero b{color:#fff!important;text-shadow:0 0 22px rgba(232,121,249,.35)}
+#geads #gefrontgrid .gemetric,#geads #gemetaSummary .gemetric{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(27,24,51,.96),rgba(13,17,34,.98))!important;border:1px solid #38275b!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#geads #gefrontgrid .gemetric:after,#geads #gemetaSummary .gemetric:after{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(180deg,#e879f9,#7c3aed,#67e8f9);opacity:.8}
+#geads #gefrontgrid .gemetric:hover,#geads #gemetaSummary .gemetric:hover{transform:translateY(-2px);border-color:#a855f7!important;box-shadow:0 12px 30px rgba(124,58,237,.15)}
+#geads #gefrontgrid .gemetric svg{stroke:#c084fc!important}
+#geads #gefrontgrid .gemetric small,#geads #gemetaSummary small{color:#b9a7dc!important}
+#geads #gefrontgrid .gemetric b,#geads #gemetaSummary b{color:#f5eaff!important;text-shadow:0 0 16px rgba(192,132,252,.14)}
+#geads #gefilters button{background:#17142a!important;border:1px solid #392b59!important;color:#e9ddff!important;border-radius:10px!important}
+#geads #gefilters button.active,#geads #gefilters button[aria-pressed=true]{background:linear-gradient(135deg,#6d28d9,#a21caf)!important;border-color:#c084fc!important;box-shadow:0 0 16px rgba(168,85,247,.24)}
+#geWeeklyOverview{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(126,34,206,.15),transparent 52%),linear-gradient(145deg,#13152a,#0d1020)!important;border:1px solid #3b2a5d!important;border-radius:20px!important;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+#geWeeklyOverview:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(168,85,247,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 88%);pointer-events:none}
+#geWeeklyOverview>*{position:relative}
+#geWeeklyOverview h3{color:#f3e8ff!important}
+#gechart{border-color:#34264f!important;background:rgba(8,9,20,.35)!important;border-radius:14px}
+#gechart .gebars{filter:drop-shadow(0 0 7px rgba(192,132,252,.2))}
+#gechart .gebars>*{border-color:#a855f7!important}
+#gechartnote,#geWeeklyOverview .gelegend{color:#b9a7dc!important}
+#geScale, #gemetaSummary{border-color:#392b59!important}
+#geScale{background:linear-gradient(145deg,#17152c,#101426)!important;border:1px solid #392b59!important;border-radius:16px!important}
+#geScale h3,#geScale strong{color:#e9d5ff!important}
+#geads a{color:#d8b4fe!important}
+#geads button{border-color:#49316c}
+#geads button:focus-visible,#geads a:focus-visible{outline:2px solid #e879f9;outline-offset:3px}
+@media(max-width:1049px){
+ body{background:radial-gradient(ellipse at 80% 0%,rgba(91,33,182,.2),transparent 40%),#080914!important}
+ #geads .gehero{border-radius:16px!important}
+ #geads #gefrontgrid .gemetric{border-radius:13px!important}
+}
 </style></html>
