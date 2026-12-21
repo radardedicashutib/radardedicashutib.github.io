@@ -253,7 +253,7 @@ insert into public.offer_categories (slug, name, publication_mode) values
  ('infantil','Infantil','manual'),
  ('aparelhos-celulares','Aparelhos Celulares','manual'),
  ('caixas-de-som','Caixas de Som','manual'),
- ('sandalhas-e-tenis','Sandálias e Tênis','manual'),
+ ('sandalias-e-tenis','Sandálias e Tênis','manual'),
  ('relogios','Relógios','manual'),
  ('pet','Pet','manual'),
  ('tudo-para-seu-carro','Tudo para seu Carro','manual')
