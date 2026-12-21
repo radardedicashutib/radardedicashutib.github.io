@@ -63,8 +63,11 @@ async function start(){
  if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return}
  if(!window.supabase){$('listMsg').textContent='Não foi possível carregar o cliente do banco.';return}
  db=window.supabase.createClient(cfg.url,cfg.anonKey);
- const {data,error}=await db.auth.getSession();if(error||!data.session){location.replace('login.html');return}
- const {data:admin,error:adminError}=await db.from('robo_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+ let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
+ if(!saved.access_token||!saved.refresh_token){location.replace('login.html');return}
+ const {data:sessionData,error:sessionError}=await db.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});
+ if(sessionError||!sessionData.session){location.replace('login.html');return}
+ const {data:admin,error:adminError}=await db.from('robo_admins').select('user_id').eq('user_id',sessionData.session.user.id).maybeSingle();
  if(adminError||!admin){await db.auth.signOut();location.replace('login.html');return}
  await loadCategories();await loadProducts();
 }
@@ -75,7 +78,7 @@ async function loadCategories(){
  categories.forEach(c=>{const o=cell('option','',c.name);o.value=c.id;$('category').append(o)});
 }
 async function loadProducts(){
- $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,current_price,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
+ $('listMsg').textContent='';const {data,error}=await db.from('products').select('id,title,category_id,current_price,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200);
  if(error){$('rows').replaceChildren();const tr=document.createElement('tr'),td=cell('td','empty','Falha ao carregar produtos: '+error.message);td.colSpan=5;tr.append(td);$('rows').append(tr);return}
  allProducts=data||[];$('countAll').textContent=allProducts.length;$('countDraft').textContent=allProducts.filter(p=>p.status==='draft').length;$('countPublished').textContent=allProducts.filter(p=>p.status==='published').length;renderRows();
 }
