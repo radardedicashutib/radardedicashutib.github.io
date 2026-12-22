@@ -6,7 +6,7 @@ const cors = {
   "Content-Type": "application/json; charset=utf-8",
 };
 const allowedHosts = [
-  "shopee.com.br", "www.shopee.com.br", "s.shopee.com.br",
+  "shopee.com.br", "www.shopee.com.br", "s.shopee.com.br", "br.shp.ee",
   "mercadolivre.com.br", "www.mercadolivre.com.br", "meli.la",
   "amazon.com.br", "www.amazon.com.br",
 ];
