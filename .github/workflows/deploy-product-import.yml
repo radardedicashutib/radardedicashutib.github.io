@@ -25,4 +25,4 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          npx --yes supabase@latest functions deploy import-product --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip
+          npx --yes supabase@latest functions deploy import-product --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip --yes
