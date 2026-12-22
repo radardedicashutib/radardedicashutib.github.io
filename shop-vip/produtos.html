@@ -71,7 +71,19 @@ function cell(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 async function start(){
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
  if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return}
- if(!window.supabase){$('listMsg').textContent='Não foi possível carregar o cliente do banco.';return}
+ if(!window.supabase){
+  $('listMsg').textContent='Carregando biblioteca segura do Supabase...';
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://unpkg.com/@supabase/supabase-js@2';
+   script.onload=resolve;
+   script.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca do Supabase pelos servidores disponíveis.'));
+   document.head.appendChild(script);
+   setTimeout(()=>reject(new Error('Tempo limite ao carregar a biblioteca do Supabase.')),12000);
+  }).catch(error=>{ $('category').replaceChildren(cell('option','','Falha ao iniciar o banco')); $('listMsg').textContent=error.message; throw error; });
+ }
+ if(!window.supabase){$('listMsg').textContent='Biblioteca Supabase indisponível.';return}
+ $('listMsg').textContent='Validando sessão e conectando ao banco...';
  db=window.supabase.createClient(cfg.url,cfg.anonKey);
  let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
  if(!saved.access_token||!saved.refresh_token){location.replace('login.html');return}
@@ -228,12 +240,15 @@ $('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textCon
   db=null;
   await start();
   if(!db)throw new Error('Não foi possível inicializar a sessão do Supabase. Entre novamente na Central.');
-  await loadCategories();
-  await loadProducts();
+  // start() já carrega categorias e catálogo após validar a sessão.
  }catch(error){
   $('listMsg').textContent='Não foi possível atualizar: '+(error?.message||'falha de conexão');
  }finally{button.disabled=false;button.textContent='↻ Atualizar lista'}
 });
-start().catch(err=>{$('listMsg').textContent=err.message||'Falha ao iniciar a Central de Produtos.'});
+start().catch(err=>{
+ $('category').replaceChildren(cell('option','','Falha ao iniciar'));
+ $('listMsg').textContent='Falha ao iniciar a Central: '+(err?.message||'erro inesperado');
+ $('formMsg').textContent='A Central não conseguiu concluir a inicialização. Detalhe: '+(err?.message||'erro inesperado');
+});
 </script>
 </body></html>
