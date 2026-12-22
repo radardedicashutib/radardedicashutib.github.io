@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior comissão retornada</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="">Selecione</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="other">Outra</option></select></div>
@@ -200,6 +200,7 @@ function renderShopeeOffers(){
   return sort==='price'?value(a)-value(b):value(b)-value(a);
  });
  $('offerResults').replaceChildren();
+ $('offerCount').textContent=products.length+' oferta(s) retornada(s) pela Shopee. Os valores exibidos dependem dos dados fornecidos pela API.';
  if(!products.length){$('offerResults').textContent='Nenhuma oferta retornada para essa busca. Tente outra palavra-chave.';return}
  products.forEach(p=>{
   const card=document.createElement('div');card.className='card';card.style.cssText='display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;background:#101a35';
@@ -237,7 +238,7 @@ async function searchShopeeOffers(){
   if(error)throw error;if(data?.error)throw new Error(data.error);
   lastShopeeOffers=Array.isArray(data?.products)?data.products:[];
   renderShopeeOffers();
- }catch(err){lastShopeeOffers=[];$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
+ }catch(err){lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
 }
 $('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);
