@@ -209,10 +209,12 @@ async function searchShopeeOffers(){
    const info=document.createElement('div');info.style.flex='1';
    const name=document.createElement('strong');name.textContent=p.title||'Produto sem nome';name.style.display='block';
    const price=document.createElement('div');price.style.cssText='color:var(--gold);margin:5px 0';price.textContent=p.price?'Preço: '+money(p.price):'Preço não informado';
-   const commission=document.createElement('small');commission.textContent=p.commission_rate?'Comissão: '+p.commission_rate+'%':'';
+   const commission=document.createElement('small');const meta=[];if(p.commission_rate)meta.push('Comissão: '+p.commission_rate+'%');if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
    const choose=document.createElement('button');choose.type='button';choose.textContent='Usar esta oferta';choose.style.marginTop='7px';
    choose.addEventListener('click',()=>{
     $('title').value=p.title||'';$('price').value=p.price?Number(p.price).toFixed(2):'';
+    $('oldPrice').value=(p.price&&p.discount_rate>0&&p.discount_rate<100)?(Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2):'';
+    $('commission').value=p.commission_value?Number(p.commission_value).toFixed(2):'';
     $('image').value=p.image_url||'';$('source').value=p.product_url||'';
     $('affiliate').value=p.affiliate_url||'';$('platform').value='shopee';
     $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
