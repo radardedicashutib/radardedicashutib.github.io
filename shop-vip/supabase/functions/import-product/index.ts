@@ -48,7 +48,8 @@ function jsonLd(html: string) {
 }
 function shopeeIds(url: URL) {
   const path = url.pathname;
-  const match = path.match(/(?:-i\.)?(\d{6,})[./](\d{6,})(?:$|\/)/) ||
+  const match = path.match(/\/opaanlp\/(\d{6,})\/(\d+)(?:$|[/?#])/i) ||
+    path.match(/(?:-i\.)?(\d{6,})[./](\d{6,})(?:$|\/)/) ||
     path.match(/\/(\d{6,})\/(\d{6,})(?:$|\/)/);
   if (!match) return null;
   return { shopid: match[1], itemid: match[2] };
@@ -68,6 +69,7 @@ async function shopeeAffiliateLookup(url: URL) {
     const patterns = [
       /\/product\/(\d+)\/(\d+)/i,
       /-i\.(\d+)\.(\d+)/i,
+      /\/opaanlp\/(\d+)\/(\d+)(?:$|[/?#])/i,
       /\/(\d{6,})\/(\d{6,})(?:$|\/)/,
     ];
     for (const pattern of patterns) {
