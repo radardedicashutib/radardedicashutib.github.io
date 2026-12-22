@@ -219,6 +219,15 @@ function generatePromoText(){
 }
 $('makeCopy').addEventListener('click',generatePromoText);
 $('copyText').addEventListener('click',async()=>{const value=$('promoText').value;if(!value){$('copyMsg').textContent='Gere ou escreva um texto primeiro.';return}try{await navigator.clipboard.writeText(value);$('copyMsg').textContent='Texto copiado.'}catch(_){$('promoText').focus();$('promoText').select();$('copyMsg').textContent='Selecione o texto e use Copiar no celular.'}});
-$('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textContent='Edição cancelada.'});$('productForm').addEventListener('reset',()=>{if(editingId)setTimeout(resetEditor,0)});$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',loadProducts);
+$('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textContent='Edição cancelada.'});$('productForm').addEventListener('reset',()=>{if(editingId)setTimeout(resetEditor,0)});$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',async()=>{
+ const button=$('reload');button.disabled=true;button.textContent='↻ Verificando conexão...';
+ $('listMsg').textContent='Verificando a conexão com o Supabase...';
+ try{
+  if(!db){await start();if(!db)throw new Error('A Central ainda não conseguiu iniciar a conexão. Confira as mensagens de status.');}
+  await loadCategories();await loadProducts();
+ }catch(error){
+  $('listMsg').textContent='Não foi possível atualizar: '+(error?.message||'falha de conexão');
+ }finally{button.disabled=false;button.textContent='↻ Atualizar lista'}
+});
 start().catch(err=>{$('listMsg').textContent=err.message||'Falha ao iniciar a Central de Produtos.'});
 </script></body></html>
