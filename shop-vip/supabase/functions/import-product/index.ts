@@ -128,6 +128,16 @@ Deno.serve(async (req) => {
         price ??= fallback.price;
       }
     }
+    // Evita preencher o cadastro com metadados da página inicial da loja.
+    const genericTitle = /^(shopee brasil|shopee|ofertas incríveis|melhores preços do mercado|mercado livre)$/i
+      .test(String(title || "").replace(/\s+/g, " ").trim());
+    const homepage = current.pathname === "/" || /homepage|home-page/i.test(current.pathname);
+    if (genericTitle || homepage) {
+      title = null;
+      image = null;
+      description = null;
+      price = null;
+    }
     return new Response(JSON.stringify({
       title: title ? String(title).replace(/\s+/g, " ").slice(0, 180) : null,
       image_url: image && /^https:\/\//i.test(String(image)) ? String(image) : null,
@@ -136,7 +146,7 @@ Deno.serve(async (req) => {
       canonical_url: current.href,
       message: title || image || price != null
         ? "Dados públicos encontrados. Confira as informações antes de salvar."
-        : "A loja não disponibilizou os dados do produto para consulta automática. Complete os campos ausentes.",
+        : "O link abriu uma página inicial ou não trouxe dados específicos do produto. Use o link direto da página do produto ou complete os campos manualmente.",
     }), { status: 200, headers: cors });
   } catch (error) {
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Falha ao importar produto." }), { status: 400, headers: cors });
