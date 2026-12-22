@@ -42,6 +42,8 @@ Deno.serve(async (req) => {
       product_url:p.productLink||"",
       affiliate_url:p.offerLink||"",
       commission_rate:Number(p.commissionRate??p.shopeeCommissionRate)||null,
+      commission_value:Number(p.commission)||null,
+      discount_rate:Number(p.priceDiscountRate)||null,
       sales:Number(p.sales)||null,
       rating:Number(p.ratingStar)||null
     }));
