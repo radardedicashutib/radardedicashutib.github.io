@@ -154,25 +154,33 @@ Deno.serve(async (req) => {
     const sharedTitle = sharedText
       .split(/https?:\/\//i)[0]
       .replace(/^\s*(?:confira|olha(?:\s+s[oó])?|veja)\s+/i, "")
+      .replace(/\s+por\s+R\$\s*[0-9.]+(?:,[0-9]{2})?.*$/i, "")
+      .replace(/\s+encontre\s+(?:na\s+shopee|no\s+mercado\s+livre).*$/i, "")
       .replace(/!+\s*$/, "").trim();
     const priceMatch = sharedText.match(/R\$\s*([0-9.]+(?:,[0-9]{2})?)/i);
     const sharedPrice = priceMatch ? Number(priceMatch[1].replace(/\./g, "").replace(",", ".")) : null;
     let current = new URL(raw);
     if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("Apenas links HTTPS da Shopee, Mercado Livre ou Amazon são aceitos.");
-    const response = await fetch(current.href, {
-      redirect: "follow",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml",
-      },
-      signal: AbortSignal.timeout(18000),
-    });
-    if (response.url) {
-      const resolved = new URL(response.url);
-      if (resolved.protocol !== "https:" || !allowed(resolved.hostname)) {
-        throw new Error("O link curto redirecionou para um domínio não permitido.");
+    let response: Response | null = null;
+    let redirectIssue: string | null = null;
+    try {
+      response = await fetch(current.href, {
+        redirect: "follow",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml",
+        },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.url) {
+        const resolved = new URL(response.url);
+        if (resolved.protocol !== "https:" || !allowed(resolved.hostname)) {
+          throw new Error("O link curto redirecionou para um domínio não permitido.");
+        }
+        current = resolved;
       }
-      current = resolved;
+    } catch (error) {
+      redirectIssue = error instanceof Error ? error.message : "Não foi possível resolver o link curto.";
     }
     const titleFromShare = sharedTitle.length >= 4 && sharedTitle.length <= 180 ? sharedTitle : null;
     const priceFromShare = sharedPrice != null && Number.isFinite(sharedPrice) && sharedPrice > 0 ? sharedPrice : null;
@@ -182,17 +190,25 @@ Deno.serve(async (req) => {
     let affiliateUrl: string | null = null;
     let productUrl: string | null = null;
     let source = "public_metadata";
-    if (/(^|\.)shopee\.com\.br$/i.test(current.hostname)) {
-      const official = await shopeeAffiliateLookup(current);
-      if (official) {
-        title = official.title;
-        image = official.image_url;
-        description = official.description;
-        price = official.price;
-        affiliateUrl = official.affiliate_url;
-        productUrl = official.product_url;
-        source = official.source;
+    let apiIssue: string | null = null;
+    if (/(^|\.)shopee\.com\.br$/i.test(current.hostname) &&
+        Deno.env.get("SHOPEE_APP_ID") && Deno.env.get("SHOPEE_APP_SECRET")) {
+      try {
+        const official = await shopeeAffiliateLookup(current);
+        if (official) {
+          title = titleFromShare || official.title;
+          image = official.image_url;
+          description = official.description;
+          price = priceFromShare ?? official.price;
+          affiliateUrl = official.affiliate_url;
+          productUrl = official.product_url;
+          source = official.source;
+        }
+      } catch (error) {
+        apiIssue = error instanceof Error ? error.message : "Falha na API oficial da Shopee.";
       }
+    } else if (/(^|\.)shopee\.com\.br$/i.test(current.hostname)) {
+      apiIssue = "Credenciais da API oficial não configuradas nesta função Supabase.";
     }
     if (!image && response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
       const html = (await response.text()).slice(0, 2_000_000);
@@ -238,6 +254,13 @@ Deno.serve(async (req) => {
       message: title || image || price != null
         ? "Dados públicos encontrados. Confira as informações antes de salvar."
         : "O link abriu uma página inicial ou não trouxe dados específicos do produto. Use o link direto da página do produto ou complete os campos manualmente.",
+      ,diagnostic: {
+        source,
+        redirect_issue: redirectIssue,
+        api_issue: apiIssue,
+        resolved_host: current.hostname,
+        product_ids_found: Boolean(shopeeIds(current)),
+      }
     }), { status: 200, headers: cors });
   } catch (error) {
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Falha ao importar produto." }), { status: 400, headers: cors });
