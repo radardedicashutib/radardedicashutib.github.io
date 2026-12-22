@@ -53,6 +53,66 @@ function shopeeIds(url: URL) {
   if (!match) return null;
   return { shopid: match[1], itemid: match[2] };
 }
+async function shopeeAffiliateLookup(url: URL) {
+  if (!/(^|\\.)shopee\\.com\\.br$/i.test(url.hostname)) return null;
+  const appId = Deno.env.get("SHOPEE_APP_ID");
+  const secret = Deno.env.get("SHOPEE_APP_SECRET");
+  if (!appId || !secret) {
+    throw new Error("A API oficial da Shopee não está configurada neste projeto Supabase (SHOPEE_APP_ID / SHOPEE_APP_SECRET).");
+  }
+  let ids: { shopid: string; itemid: string } | null = null;
+  const shopQuery = url.searchParams.get("shopid") ?? url.searchParams.get("shopId");
+  const itemQuery = url.searchParams.get("itemid") ?? url.searchParams.get("itemId");
+  if (shopQuery && itemQuery) ids = { shopid: shopQuery, itemid: itemQuery };
+  if (!ids) {
+    const patterns = [
+      /\\/product\\/(\\d+)\\/(\\d+)/i,
+      /-i\\.(\\d+)\\.(\\d+)/i,
+      /\\/(\\d{6,})\\/(\\d{6,})(?:$|\\/)/,
+    ];
+    for (const pattern of patterns) {
+      const match = url.href.match(pattern);
+      if (match) { ids = { shopid: match[1], itemid: match[2] }; break; }
+    }
+  }
+  if (!ids) return null;
+  const query = `query ProductOffer($shopId: Int64, $itemId: Int64) {
+    productOfferV2(shopId: $shopId, itemId: $itemId, page: 1, limit: 1) {
+      nodes { itemId productName productLink offerLink imageUrl priceMin priceMax commission commissionRate }
+    }
+  }`;
+  const payload = JSON.stringify({ query, variables: { shopId: ids.shopid, itemId: ids.itemid } });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(appId + timestamp + payload + secret));
+  const signature = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+  const response = await fetch("https://open-api.affiliate.shopee.com.br/graphql", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`,
+    },
+    body: payload,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error("A API oficial da Shopee respondeu com HTTP " + response.status + ".");
+  const result = await response.json();
+  if (result.errors?.length) throw new Error("A API oficial da Shopee rejeitou a consulta: " + String(result.errors[0]?.message || "erro GraphQL").slice(0, 240));
+  const nodes = result.data?.productOfferV2?.nodes;
+  if (!Array.isArray(nodes) || !nodes.length) return null;
+  const item = nodes[0];
+  const priceRaw = item.priceMin ?? item.priceMax ?? null;
+  const price = priceRaw != null ? Number(priceRaw) : null;
+  return {
+    title: item.productName ? String(item.productName).slice(0, 180) : null,
+    image_url: item.imageUrl && /^https:\\/\\//i.test(String(item.imageUrl)) ? String(item.imageUrl) : null,
+    description: null,
+    price: price != null && Number.isFinite(price) && price > 0 ? price : null,
+    affiliate_url: item.offerLink && /^https:\\/\\//i.test(String(item.offerLink)) ? String(item.offerLink) : null,
+    product_url: item.productLink && /^https:\\/\\//i.test(String(item.productLink)) ? String(item.productLink) : null,
+    source: "Shopee Affiliate API",
+  };
+}
 async function shopeeFallback(url: URL) {
   if (!/(^|\.)shopee\.com\.br$/i.test(url.hostname)) return null;
   const ids = shopeeIds(url);
@@ -109,7 +169,22 @@ Deno.serve(async (req) => {
       break;
     }
     let title: string | null = null, image: string | null = null, description: string | null = null, price: number | null = null;
-    if (response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
+    let affiliateUrl: string | null = null;
+    let productUrl: string | null = null;
+    let source = "public_metadata";
+    if (/(^|\\.)shopee\\.com\\.br$/i.test(current.hostname)) {
+      const official = await shopeeAffiliateLookup(current);
+      if (official) {
+        title = official.title;
+        image = official.image_url;
+        description = official.description;
+        price = official.price;
+        affiliateUrl = official.affiliate_url;
+        productUrl = official.product_url;
+        source = official.source;
+      }
+    }
+    if (!title && !image && price == null && response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
       const html = (await response.text()).slice(0, 2_000_000);
       const product = jsonLd(html);
       const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
@@ -147,7 +222,9 @@ Deno.serve(async (req) => {
       image_url: image && /^https:\/\//i.test(String(image)) ? String(image) : null,
       description: description ? String(description).replace(/\s+/g, " ").slice(0, 1000) : null,
       price,
-      canonical_url: current.href,
+      canonical_url: productUrl || current.href,
+      affiliate_url: affiliateUrl,
+      source,
       message: title || image || price != null
         ? "Dados públicos encontrados. Confira as informações antes de salvar."
         : "O link abriu uma página inicial ou não trouxe dados específicos do produto. Use o link direto da página do produto ou complete os campos manualmente.",
