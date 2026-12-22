@@ -38,7 +38,29 @@ restBtn.addEventListener('click',async()=>{
  }
  token=saved.access_token||sessionStorage.getItem('vip-admin-token')||'';
  if(!cfg.anonKey||!base){restBox.textContent='Configuração do Supabase ausente.';restBtn.disabled=false;return}
- if(!token){restBox.textContent='Não encontrei uma sessão salva neste navegador. Abra a Central de Produtos, entre na conta administrativa e volte a este diagnóstico na mesma aba/navegador.';restBtn.disabled=false;return}
+ if(!token && !saved.refresh_token){restBox.textContent='Não encontrei uma sessão salva neste navegador. Abra a Central de Produtos, entre na conta administrativa e volte a este diagnóstico na mesma aba/navegador.';restBtn.disabled=false;return}
+ // Renova o JWT expirado usando o refresh token salvo, sem solicitar a senha.
+ if(saved.refresh_token){
+  try{
+   const rr=await fetch(base+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:saved.refresh_token})
+   });
+   const rd=await rr.json().catch(()=>({}));
+   if(rr.ok && rd.access_token){
+    saved={...saved,...rd,expires_at:Date.now()+Number(rd.expires_in||3600)*1000};
+    localStorage.setItem('vip-admin-session',JSON.stringify(saved));
+    localStorage.setItem('robo-admin-session',JSON.stringify(saved));
+    sessionStorage.setItem('vip-admin-token',rd.access_token);
+    token=rd.access_token;
+   }else if(!token){
+    restBox.textContent='Não foi possível renovar a sessão: '+(rd.msg||rd.message||rd.error_description||('HTTP '+rr.status));
+    restBtn.disabled=false;return;
+   }
+  }catch(e){
+   if(!token){restBox.textContent='Falha ao renovar sessão: '+(e.message||String(e));restBtn.disabled=false;return}
+  }
+ }
  const headers={apikey:cfg.anonKey,Authorization:'Bearer '+token};
  const tests=[
   {name:'Categorias (mesma consulta da Central)',url:base+'/rest/v1/offer_categories?select=id,name,slug&active=eq.true&order=name'},
