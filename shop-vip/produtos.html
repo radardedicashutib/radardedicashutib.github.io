@@ -70,7 +70,7 @@ function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)
 function cell(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text;return e}
 async function start(){
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
- const base=String(cfg.url||'').replace(/\\/+$/,'');
+ const base=String(cfg.url||'').replace(/\/+$/,'');
  if(!base||!cfg.anonKey){$('listMsg').textContent='Configuração pública do Supabase ausente.';return}
  $('listMsg').textContent='Carregando biblioteca do Supabase...';
  if(!window.supabase){
