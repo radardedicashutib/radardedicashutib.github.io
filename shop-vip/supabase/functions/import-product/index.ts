@@ -254,7 +254,7 @@ Deno.serve(async (req) => {
       message: title || image || price != null
         ? "Dados públicos encontrados. Confira as informações antes de salvar."
         : "O link abriu uma página inicial ou não trouxe dados específicos do produto. Use o link direto da página do produto ou complete os campos manualmente.",
-      ,diagnostic: {
+      diagnostic: {
         source,
         redirect_issue: redirectIssue,
         api_issue: apiIssue,
