@@ -66,9 +66,9 @@ async function shopeeAffiliateLookup(url: URL) {
   if (shopQuery && itemQuery) ids = { shopid: shopQuery, itemid: itemQuery };
   if (!ids) {
     const patterns = [
-      /\\/product\\/(\\d+)\\/(\\d+)/i,
-      /-i\\.(\\d+)\\.(\\d+)/i,
-      /\\/(\\d{6,})\\/(\\d{6,})(?:$|\\/)/,
+      /\/product\/(\d+)\/(\d+)/i,
+      /-i\.(\d+)\.(\d+)/i,
+      /\/(\d{6,})\/(\d{6,})(?:$|\/)/,
     ];
     for (const pattern of patterns) {
       const match = url.href.match(pattern);
