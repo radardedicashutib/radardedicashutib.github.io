@@ -1,4 +1,4 @@
-// Busca metadados públicos de páginas de produto. Não usa credenciais privadas.
+// Busca metadados públicos de páginas de produto e usa fallback do endpoint público de detalhes da Shopee.
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -46,6 +46,43 @@ function jsonLd(html: string) {
   }
   return null;
 }
+function shopeeIds(url: URL) {
+  const path = url.pathname;
+  const match = path.match(/(?:-i\.)?(\d{6,})[./](\d{6,})(?:$|\/)/) ||
+    path.match(/\/(\d{6,})\/(\d{6,})(?:$|\/)/);
+  if (!match) return null;
+  return { shopid: match[1], itemid: match[2] };
+}
+async function shopeeFallback(url: URL) {
+  if (!/(^|\.)shopee\.com\.br$/i.test(url.hostname)) return null;
+  const ids = shopeeIds(url);
+  if (!ids) return null;
+  const api = new URL("https://shopee.com.br/api/v4/item/get");
+  api.searchParams.set("itemid", ids.itemid);
+  api.searchParams.set("shopid", ids.shopid);
+  const res = await fetch(api, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+      "Accept": "application/json",
+      "Referer": "https://shopee.com.br/",
+      "x-api-source": "pc",
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) return null;
+  const json = await res.json();
+  const item = json?.data?.item || json?.data;
+  if (!item || typeof item !== "object") return null;
+  const rawPrice = item.price_min ?? item.price ?? null;
+  const price = rawPrice != null ? Number(rawPrice) / 100000 : null;
+  const imageId = typeof item.image === "string" ? item.image : null;
+  return {
+    title: item.name ? String(item.name).slice(0, 180) : null,
+    image_url: imageId ? "https://down-br.img.susercontent.com/file/" + imageId : null,
+    description: item.description ? String(item.description).slice(0, 1000) : null,
+    price: price != null && Number.isFinite(price) && price > 0 ? price : null,
+  };
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response(JSON.stringify({ error: "Método não permitido." }), { status: 405, headers: cors });
@@ -59,7 +96,7 @@ Deno.serve(async (req) => {
     for (let hop = 0; hop < 6; hop++) {
       response = await fetch(current.href, {
         redirect: "manual",
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; ProductMetadataBot/1.0)", "Accept": "text/html,application/xhtml+xml" },
+        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36", "Accept": "text/html,application/xhtml+xml" },
         signal: AbortSignal.timeout(12000),
       });
       if ([301, 302, 303, 307, 308].includes(response.status)) {
@@ -71,23 +108,35 @@ Deno.serve(async (req) => {
       }
       break;
     }
-    if (!response || !response.ok) throw new Error("A loja não liberou a página do produto (HTTP " + (response?.status || "sem resposta") + ").");
-    if (!(response.headers.get("content-type") || "").includes("text/html")) throw new Error("A página não retornou metadados HTML.");
-    const html = (await response.text()).slice(0, 2_000_000);
-    const product = jsonLd(html);
-    const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
-    const title = meta(html, "og:title") || product?.name || null;
-    const image = meta(html, "og:image") || (typeof product?.image === "string" ? product.image : Array.isArray(product?.image) ? product.image[0] : product?.image?.url) || null;
-    const description = meta(html, "og:description") || product?.description || null;
-    const priceRaw = meta(html, "product:price:amount") || meta(html, "og:price:amount") || offers?.price || offers?.lowPrice || null;
-    const price = priceRaw != null && Number.isFinite(Number(String(priceRaw).replace(",", "."))) ? Number(String(priceRaw).replace(",", ".")) : null;
+    let title: string | null = null, image: string | null = null, description: string | null = null, price: number | null = null;
+    if (response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
+      const html = (await response.text()).slice(0, 2_000_000);
+      const product = jsonLd(html);
+      const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
+      title = meta(html, "og:title") || product?.name || null;
+      image = meta(html, "og:image") || (typeof product?.image === "string" ? product.image : Array.isArray(product?.image) ? product.image[0] : product?.image?.url) || null;
+      description = meta(html, "og:description") || product?.description || null;
+      const priceRaw = meta(html, "product:price:amount") || meta(html, "og:price:amount") || offers?.price || offers?.lowPrice || null;
+      price = priceRaw != null && Number.isFinite(Number(String(priceRaw).replace(",", "."))) ? Number(String(priceRaw).replace(",", ".")) : null;
+    }
+    if (!title || !image || price == null) {
+      const fallback = await shopeeFallback(current).catch(() => null);
+      if (fallback) {
+        title ||= fallback.title;
+        image ||= fallback.image_url;
+        description ||= fallback.description;
+        price ??= fallback.price;
+      }
+    }
     return new Response(JSON.stringify({
       title: title ? String(title).replace(/\s+/g, " ").slice(0, 180) : null,
       image_url: image && /^https:\/\//i.test(String(image)) ? String(image) : null,
       description: description ? String(description).replace(/\s+/g, " ").slice(0, 1000) : null,
       price,
       canonical_url: current.href,
-      message: "A loja não disponibilizou todos os dados publicamente. Complete os campos ausentes.",
+      message: title || image || price != null
+        ? "Dados públicos encontrados. Confira as informações antes de salvar."
+        : "A loja não disponibilizou os dados do produto para consulta automática. Complete os campos ausentes.",
     }), { status: 200, headers: cors });
   } catch (error) {
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Falha ao importar produto." }), { status: 400, headers: cors });
