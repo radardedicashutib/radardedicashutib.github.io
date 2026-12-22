@@ -129,10 +129,14 @@ Deno.serve(async (req) => {
       }
     }
     // Evita preencher o cadastro com metadados da página inicial da loja.
-    const genericTitle = /^(shopee brasil|shopee|ofertas incríveis|melhores preços do mercado|mercado livre)$/i
-      .test(String(title || "").replace(/\s+/g, " ").trim());
+    const normalizedTitle = String(title || "").replace(/\s+/g, " ").trim();
+    const genericTitle = /shopee brasil|^shopee$|ofertas incríveis|melhores preços do mercado|compre em menos de 30 segundos|garantia shopee|^mercado livre$/i
+      .test(normalizedTitle);
     const homepage = current.pathname === "/" || /homepage|home-page/i.test(current.pathname);
-    if (genericTitle || homepage) {
+    const genericImage = /homepage|home-page|mobilemall-live/i.test(String(image || ""));
+    const genericDescription = /plataforma de compras on-line shopee|compre em menos de 30 segundos|garantia shopee/i
+      .test(String(description || ""));
+    if (genericTitle || homepage || genericImage || genericDescription) {
       title = null;
       image = null;
       description = null;
