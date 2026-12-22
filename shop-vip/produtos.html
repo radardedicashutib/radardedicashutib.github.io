@@ -230,4 +230,33 @@ $('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textCon
  }finally{button.disabled=false;button.textContent='↻ Atualizar lista'}
 });
 start().catch(err=>{$('listMsg').textContent=err.message||'Falha ao iniciar a Central de Produtos.'});
+</script>
+<script>
+(function(){
+ const b=document.getElementById('reload');
+ if(!b)return;
+ b.addEventListener('click',async function(){
+  const msg=document.getElementById('listMsg'),cat=document.getElementById('category');
+  b.disabled=true;b.textContent='↻ Testando Supabase...';
+  msg.textContent='Testando a conexão diretamente...';
+  try{
+   const cfg=window.ROBO_SUPABASE_CONFIG||{};
+   if(!cfg.url||!cfg.anonKey)throw new Error('Configuração pública do Supabase ausente.');
+   let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
+   const headers={apikey:cfg.anonKey,Accept:'application/json'};
+   if(saved.access_token)headers.Authorization='Bearer '+saved.access_token;
+   const base=cfg.url.replace(/\\/+$/,'');
+   const response=await fetch(base+'/rest/v1/offer_categories?select=id,name,slug&active=eq.true&order=name',{headers,signal:AbortSignal.timeout(10000)});
+   const body=await response.text();
+   if(!response.ok)throw new Error('Supabase HTTP '+response.status+': '+body.slice(0,240));
+   const data=JSON.parse(body);
+   cat.replaceChildren(new Option(data.length?'Selecione a categoria':'Nenhuma categoria ativa',''));
+   data.forEach(x=>cat.add(new Option(x.name,x.id)));
+   msg.textContent='Conexão com Supabase OK. '+data.length+' categorias carregadas. Atualize a página para recarregar o catálogo.';
+  }catch(e){
+   cat.replaceChildren(new Option('Falha na conexão',''));
+   msg.textContent='Diagnóstico: '+(e.message||String(e));
+  }finally{b.disabled=false;b.textContent='↻ Atualizar lista'}
+ },{capture:true});
+})();
 </script></body></html>
