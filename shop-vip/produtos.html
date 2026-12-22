@@ -160,8 +160,10 @@ async function importSharedProduct(){
  try{
   const {data,error}=await db.functions.invoke('import-product',{body:{url}});
   if(error)throw error;
+  if(data?.error)throw new Error(String(data.error));
   if(data?.title)$('title').value=String(data.title).slice(0,180);
   if(data?.image_url)$('image').value=data.image_url;
+  if(data?.affiliate_url&&!$('affiliate').value)$('affiliate').value=data.affiliate_url;
   if(data?.description&&!$('description').value)$('description').value=String(data.description).slice(0,1000);
   if(data?.price!=null&&Number.isFinite(Number(data.price))&&Number(data.price)>0)$('price').value=Number(data.price).toFixed(2);
   if(data?.canonical_url)$('source').value=data.canonical_url;
