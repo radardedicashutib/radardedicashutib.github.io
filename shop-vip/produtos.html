@@ -74,13 +74,20 @@ async function start(){
  if(!window.supabase){
   $('listMsg').textContent='Carregando biblioteca segura do Supabase...';
   await new Promise((resolve,reject)=>{
-   const script=document.createElement('script');
-   script.src='https://unpkg.com/@supabase/supabase-js@2';
-   script.onload=resolve;
-   script.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca do Supabase pelos servidores disponíveis.'));
-   document.head.appendChild(script);
-   setTimeout(()=>reject(new Error('Tempo limite ao carregar a biblioteca do Supabase.')),12000);
-  }).catch(error=>{ $('category').replaceChildren(cell('option','','Falha ao iniciar o banco')); $('listMsg').textContent=error.message; throw error; });
+   const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+   let index=0,finished=false;
+   const loadNext=()=>{
+    if(finished)return;
+    if(index>=urls.length){finished=true;reject(new Error('Não foi possível carregar a biblioteca do Supabase pelos dois servidores CDN.'));return}
+    const script=document.createElement('script');
+    script.src=urls[index++];
+    script.onload=()=>{if(window.supabase){finished=true;resolve()}else{script.remove();loadNext()}};
+    script.onerror=()=>{script.remove();loadNext()};
+    document.head.appendChild(script);
+   };
+   loadNext();
+   setTimeout(()=>{if(!finished){finished=true;reject(new Error('Tempo limite ao carregar a biblioteca do Supabase.'))}},15000);
+  }).catch(error=>{ $('category').replaceChildren(cell('option','','Falha ao iniciar o banco')); $('listMsg').textContent=error.message; $('formMsg').textContent=error.message; throw error; });
  }
  if(!window.supabase){$('listMsg').textContent='Biblioteca Supabase indisponível.';return}
  $('listMsg').textContent='Validando sessão e conectando ao banco...';
