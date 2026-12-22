@@ -70,47 +70,52 @@ function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)
 function cell(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text;return e}
 async function start(){
  const cfg=window.ROBO_SUPABASE_CONFIG||{};
- if(!cfg.url||!cfg.anonKey||cfg.url.startsWith('COLE_AQUI')||cfg.anonKey.startsWith('COLE_AQUI')){location.replace('login.html');return}
+ const base=String(cfg.url||'').replace(/\\/+$/,'');
+ if(!base||!cfg.anonKey){$('listMsg').textContent='Configuração pública do Supabase ausente.';return}
+ $('listMsg').textContent='Carregando biblioteca do Supabase...';
  if(!window.supabase){
-  $('listMsg').textContent='Carregando biblioteca segura do Supabase...';
   await new Promise((resolve,reject)=>{
    const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
-   let index=0,finished=false;
-   const loadNext=()=>{
-    if(finished)return;
-    if(index>=urls.length){finished=true;reject(new Error('Não foi possível carregar a biblioteca do Supabase pelos dois servidores CDN.'));return}
-    const script=document.createElement('script');
-    script.async=true;
-    script.src=urls[index++];
-    script.onload=()=>{if(window.supabase){finished=true;resolve()}else{script.remove();loadNext()}};
-    script.onerror=()=>{script.remove();loadNext()};
-    document.head.appendChild(script);
+   let index=0,done=false;
+   const next=()=>{
+    if(done)return;
+    if(index>=urls.length){done=true;reject(new Error('Os dois servidores da biblioteca Supabase falharam.'));return}
+    const script=document.createElement('script');script.async=true;script.src=urls[index++];
+    script.onload=()=>{if(window.supabase){done=true;resolve()}else{script.remove();next()}};
+    script.onerror=()=>{script.remove();next()};document.head.appendChild(script);
    };
-   loadNext();
-   setTimeout(()=>{if(!finished){finished=true;reject(new Error('Tempo limite ao carregar a biblioteca do Supabase.'))}},15000);
-  }).catch(error=>{ $('category').replaceChildren(cell('option','','Falha ao iniciar o banco')); $('listMsg').textContent=error.message; $('formMsg').textContent=error.message; throw error; });
+   next();setTimeout(()=>{if(!done){done=true;reject(new Error('Tempo limite ao carregar a biblioteca Supabase.'))}},15000);
+  });
  }
- if(!window.supabase){$('listMsg').textContent='Biblioteca Supabase indisponível.';return}
- $('listMsg').textContent='Validando sessão e conectando ao banco...';
- db=window.supabase.createClient(cfg.url,cfg.anonKey);
- let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
- if(!saved.access_token||!saved.refresh_token){location.replace('login.html');return}
- let sessionResult;
- try{
-  sessionResult=await Promise.race([
-   db.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token}),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao validar a sessão com o Supabase.')),12000))
-  ]);
- }catch(error){
-  $('category').replaceChildren(cell('option','','Falha na conexão'));
-  $('listMsg').textContent=error?.message||'Não foi possível validar a sessão.';
-  $('formMsg').textContent='A Central não conseguiu validar sua sessão no Supabase. Atualize a página ou entre novamente.';
-  return;
+ if(!window.supabase)throw new Error('Biblioteca Supabase indisponível.');
+ let saved={};for(const key of ['vip-admin-session','robo-admin-session']){try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v.access_token||v.refresh_token){saved=v;break}}catch(_){}}
+ let token=saved.access_token||sessionStorage.getItem('vip-admin-token')||'';
+ const request=async(url,options={})=>fetch(url,{...options,signal:AbortSignal.timeout(10000)});
+ $('listMsg').textContent='Validando acesso administrativo...';
+ let user=null;
+ if(token){
+  try{
+   const response=await request(base+'/auth/v1/user',{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
+   const candidate=await response.json().catch(()=>({}));
+   if(response.ok&&candidate.id)user=candidate;
+  }catch(error){$('listMsg').textContent='Validação do token: '+(error.message||'falha de rede')+'. Tentando renovar sessão...'}
  }
- const {data:sessionData,error:sessionError}=sessionResult;
- if(sessionError||!sessionData.session){location.replace('login.html');return}
- if((sessionData.session.user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com'){await db.auth.signOut();location.replace('login.html');return}
- await loadCategories();await loadProducts();
+ if(!user&&saved.refresh_token){
+  const response=await request(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.anonKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh_token})});
+  const refreshed=await response.json().catch(()=>({}));
+  if(response.ok&&refreshed.access_token&&refreshed.refresh_token){
+   token=refreshed.access_token;user=refreshed.user;
+   const session={access_token:token,refresh_token:refreshed.refresh_token,expires_at:Date.now()+Number(refreshed.expires_in||3600)*1000,user};
+   localStorage.setItem('vip-admin-session',JSON.stringify(session));localStorage.setItem('robo-admin-session',JSON.stringify(session));sessionStorage.setItem('vip-admin-token',token);
+  }else throw new Error('A sessão expirou e o Supabase não conseguiu renová-la (HTTP '+response.status+'). Entre novamente.');
+ }
+ if(!user||!token){location.replace('login.html');return}
+ if((user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com'){throw new Error('Usuário autenticado, mas sem autorização para esta Central.')}
+ // Usa o mesmo token validado pelo endpoint REST que protege o painel principal.
+ // Desativa a segunda camada de refresh do SDK, que estava prendendo a inicialização.
+ db=window.supabase.createClient(base,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{Authorization:'Bearer '+token}}});
+ $('listMsg').textContent='Sessão validada. Carregando categorias e catálogo...';
+ await Promise.all([loadCategories(),loadProducts()]);
 }
 async function loadCategories(){
  $('category').replaceChildren(cell('option','','Carregando categorias...'));
