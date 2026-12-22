@@ -26,7 +26,8 @@ small{color:#9eabc2}
 <button id="restTest" type="button">Testar leitura real da Central de Produtos</button>
 <div id="restResult" class="item"><strong>Teste das tabelas</strong><pre>Ainda não executado.</pre></div>
 </main>
-<script src="supabase-config.js">
+<script src="supabase-config.js"></script>
+<script>
 const restBtn=document.querySelector('#restTest'),restBox=document.querySelector('#restResult pre');
 restBtn.addEventListener('click',async()=>{
  restBtn.disabled=true;restBox.textContent='Localizando a sessão administrativa e testando as consultas reais…';
