@@ -220,7 +220,19 @@ async function searchShopeeOffers(){
     $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
     $('title').scrollIntoView({behavior:'smooth',block:'center'});
    });
-   info.append(name,price,commission,document.createElement('br'),choose);card.append(info);$('offerResults').append(card);
+   const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';offerActions.append(choose);
+   if(p.affiliate_url){
+    const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
+    copyLink.addEventListener('click',async()=>{
+     try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado. Você já pode colar na divulgação.'}
+     catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta e copie o link no campo Link de afiliado.'}
+    });offerActions.append(copyLink);
+   }
+   if(p.product_url){
+    const openProduct=document.createElement('button');openProduct.type='button';openProduct.className='btn2';openProduct.textContent='Ver produto';
+    openProduct.addEventListener('click',()=>window.open(p.product_url,'_blank','noopener,noreferrer'));offerActions.append(openProduct);
+   }
+   info.append(name,price,commission,offerActions);card.append(info);$('offerResults').append(card);
   });
  }catch(err){$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
