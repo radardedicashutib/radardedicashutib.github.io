@@ -51,6 +51,12 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <div class="hint">Não inventa desconto, estoque, frete ou urgência. Só usa preço e informações que você preencheu.</div>
 <div class="msg" id="copyMsg" role="status" aria-live="polite"></div>
 </div>
+<div class="card" style="margin-top:15px;background:#0b132b">
+<h2>📋 Fila de divulgação</h2>
+<p>Guarde ofertas encontradas para preparar e compartilhar uma por vez.</p>
+<div class="hint" id="queueCount">Nenhuma oferta na fila.</div>
+<div id="offerQueue" class="field" style="margin-top:10px"></div>
+</div>
 </section>
 <section class="card">
 <h2>Banco de ofertas</h2>
@@ -63,7 +69,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </main>
 <!-- Supabase SDK is loaded asynchronously by start(), with CDN fallback and timeout. --><script src="supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null,lastShopeeOffers=[],showFavoritesOnly=false;const favoriteKey="robo-shopee-favorites-v1";function getFavoriteUrls(){try{return new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"))}catch(_){return new Set()}}function saveFavoriteUrls(set){localStorage.setItem(favoriteKey,JSON.stringify([...set]))}
+const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null,lastShopeeOffers=[],showFavoritesOnly=false;const favoriteKey="robo-shopee-favorites-v1",queueKey="robo-offer-share-queue-v1";function getFavoriteUrls(){try{return new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"))}catch(_){return new Set()}}function saveFavoriteUrls(set){localStorage.setItem(favoriteKey,JSON.stringify([...set]))}function getOfferQueue(){try{const v=JSON.parse(localStorage.getItem(queueKey)||"[]");return Array.isArray(v)?v:[]}catch(_){return []}}function saveOfferQueue(items){localStorage.setItem(queueKey,JSON.stringify(items));renderOfferQueue()}function offerMessage(p){const lines=['✨ OLHA ESSA OFERTA!','',p.title||''];if(Number(p.price)>0)lines.push('💰 Preço informado: '+money(p.price));if(p.affiliate_url)lines.push('','🛒 Confira pelo link: '+p.affiliate_url);lines.push('','Confira preço, disponibilidade e condições na página do produto.');return lines.join('\\n')}function addOfferToQueue(p){if(!p.product_url&&!p.affiliate_url){$('formMsg').textContent='Esta oferta não tem link para identificar ou divulgar.';return}const items=getOfferQueue();const key=p.product_url||p.affiliate_url;if(items.some(x=>(x.product_url||x.affiliate_url)===key)){$('formMsg').textContent='Esta oferta já está na fila.';return}items.push({title:p.title||'Oferta',price:p.price||null,product_url:p.product_url||'',affiliate_url:p.affiliate_url||'',image_url:p.image_url||'',added_at:Date.now()});saveOfferQueue(items);$('formMsg').textContent='Oferta adicionada à fila de divulgação.'}function renderOfferQueue(){const items=getOfferQueue();$('queueCount').textContent=items.length+' oferta(s) aguardando divulgação.';$('offerQueue').replaceChildren();if(!items.length){$('offerQueue').textContent='Sua fila está vazia. Use “Adicionar à fila” nos resultados do garimpo.';return}items.forEach((p,index)=>{const card=document.createElement('div');card.className='card';card.style.cssText='padding:11px;background:#101a35';const title=document.createElement('strong');title.textContent=p.title;const price=document.createElement('div');price.className='hint';price.textContent=p.price?'Preço informado: '+money(p.price):'Preço não informado';const actions=document.createElement('div');actions.className='actions';const share=document.createElement('button');share.type='button';share.textContent='Preparar WhatsApp';share.addEventListener('click',()=>{if(!p.affiliate_url){$('copyMsg').textContent='Esta oferta não tem link de afiliado. Edite a oferta e adicione o link antes de divulgar.';return}window.open('https://wa.me/?text='+encodeURIComponent(offerMessage(p)),'_blank','noopener,noreferrer');$('copyMsg').textContent='WhatsApp aberto com esta oferta. Escolha o grupo e confirme o envio.'});const copy=document.createElement('button');copy.type='button';copy.className='btn2';copy.textContent='Copiar texto';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(offerMessage(p));$('copyMsg').textContent='Texto da oferta copiado.'}catch(_){$('promoText').value=offerMessage(p);$('promoText').focus();$('copyMsg').textContent='Texto colocado no gerador para copiar manualmente.'}});const remove=document.createElement('button');remove.type='button';remove.className='btn2';remove.textContent='Remover';remove.addEventListener('click',()=>saveOfferQueue(getOfferQueue().filter((_,i)=>i!==index)));actions.append(share,copy,remove);card.append(title,price,actions);$('offerQueue').append(card)})}
 const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
 const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)}catch{throw new Error(label+' inválido. Use um endereço HTTPS.')}if(u.protocol!=='https:')throw new Error(label+' precisa começar com https://');return u.href}
@@ -223,7 +229,8 @@ function renderShopeeOffers(){
   const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';
   const favorite=document.createElement('button');favorite.type='button';favorite.className='btn2';favorite.textContent=favorites.has(p.product_url)?'★ Favorito':'☆ Favoritar';favorite.disabled=!p.product_url;
   favorite.addEventListener('click',()=>{const current=getFavoriteUrls();if(current.has(p.product_url)){current.delete(p.product_url)}else{current.add(p.product_url)}saveFavoriteUrls(current);renderShopeeOffers()});
-  offerActions.append(favorite,choose);
+  const queueBtn=document.createElement('button');queueBtn.type='button';queueBtn.className='btn2';queueBtn.textContent='＋ Adicionar à fila';queueBtn.addEventListener('click',()=>addOfferToQueue(p));
+  offerActions.append(favorite,choose,queueBtn);
   if(p.affiliate_url){
    const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
    copyLink.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado.'}catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta para copiar o link no cadastro.'}});
@@ -245,7 +252,7 @@ async function searchShopeeOffers(){
  }catch(err){lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
 }
-$('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);$('toggleFavorites').addEventListener('click',()=>{showFavoritesOnly=!showFavoritesOnly;$('toggleFavorites').textContent=showFavoritesOnly?'★ Ver todas as ofertas':'☆ Mostrar favoritas';renderShopeeOffers()});
+$('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);renderOfferQueue();$('toggleFavorites').addEventListener('click',()=>{showFavoritesOnly=!showFavoritesOnly;$('toggleFavorites').textContent=showFavoritesOnly?'★ Ver todas as ofertas':'☆ Mostrar favoritas';renderShopeeOffers()});
 $('offerSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchShopeeOffers()}});
 // Importação antiga por link removida; use a busca de ofertas da Shopee.
 
