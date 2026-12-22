@@ -78,12 +78,21 @@ async function shopeeAffiliateLookup(url: URL) {
     }
   }
   if (!ids) return null;
-  const query = `query ProductOffer($shopId: Int64, $itemId: Int64) {
-    productOfferV2(shopId: $shopId, itemId: $itemId, page: 1, limit: 1) {
-      nodes { itemId productName productLink offerLink imageUrl priceMin priceMax commission commissionRate }
-    }
-  }`;
-  const payload = JSON.stringify({ query, variables: { shopId: ids.shopid, itemId: ids.itemid } });
+  const query = `
+    query ProductOffer($shopId: Int64, $itemId: Int64, $listType: Int, $sortType: Int, $page: Int, $limit: Int) {
+      productOfferV2(shopId: $shopId, itemId: $itemId, listType: $listType, sortType: $sortType, page: $page, limit: $limit) {
+        nodes {
+          itemId productName productLink offerLink imageUrl priceMin priceMax
+          priceDiscountRate sales ratingStar commissionRate sellerCommissionRate
+          shopeeCommissionRate commission shopId shopName shopType
+        }
+        pageInfo { page limit hasNextPage }
+      }
+    }`;
+  const payload = JSON.stringify({
+    query,
+    variables: { shopId: ids.shopid, itemId: ids.itemid, listType: 1, sortType: 2, page: 1, limit: 1 },
+  });
   const timestamp = Math.floor(Date.now() / 1000);
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(appId + timestamp + payload + secret));
   const signature = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
