@@ -22,8 +22,40 @@ small{color:#9eabc2}
 <button id="legacyPostTest" type="button">Testar POST da autenticação antiga</button>
 <div id="legacyPostResult" class="item"><strong>Teste POST legado</strong><pre>Ainda não executado.</pre></div>
 <p><small>Se ambos falharem com erro de rede, a causa pode ser CORS, DNS ou configuração do gateway. Se um responder HTTP, esse é o caminho que devemos usar.</small></p>
+
+<button id="restTest" type="button">Testar leitura real da Central de Produtos</button>
+<div id="restResult" class="item"><strong>Teste das tabelas</strong><pre>Ainda não executado.</pre></div>
 </main>
-<script src="supabase-config.js"></script>
+<script src="supabase-config.js">
+const restBtn=document.querySelector('#restTest'),restBox=document.querySelector('#restResult pre');
+restBtn.addEventListener('click',async()=>{
+ restBtn.disabled=true;restBox.textContent='Localizando a sessão administrativa e testando as consultas reais…';
+ const cfg=window.ROBO_SUPABASE_CONFIG||{},base=(cfg.url||'').replace(/\\/+$/,'');
+ let saved={},token='';
+ for(const key of ['vip-admin-session','robo-admin-session']){
+  try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v.access_token||v.refresh_token){saved=v;break}}catch(_){}
+ }
+ token=saved.access_token||sessionStorage.getItem('vip-admin-token')||'';
+ if(!cfg.anonKey||!base){restBox.textContent='Configuração do Supabase ausente.';restBtn.disabled=false;return}
+ if(!token){restBox.textContent='Não encontrei uma sessão salva neste navegador. Abra a Central de Produtos, entre na conta administrativa e volte a este diagnóstico na mesma aba/navegador.';restBtn.disabled=false;return}
+ const headers={apikey:cfg.anonKey,Authorization:'Bearer '+token};
+ const tests=[
+  {name:'Categorias (mesma consulta da Central)',url:base+'/rest/v1/offer_categories?select=id,name,slug&active=eq.true&order=name'},
+  {name:'Produtos com relacionamento (mesma consulta da Central)',url:base+'/rest/v1/products?select=id,title,category_id,source_url,affiliate_url,image_url,source_platform,current_price,previous_price,commission_estimated,status,created_at,offer_categories(name)&order=created_at.desc&limit=200'}
+ ];
+ const lines=[];
+ for(const t of tests){
+  try{
+   const r=await fetch(t.url,{headers});
+   const body=await r.text();
+   let parsed;try{parsed=JSON.parse(body)}catch(_){parsed=body}
+   lines.push(t.name+'\\nHTTP '+r.status+' '+r.statusText+'\\n'+(Array.isArray(parsed)?'Registros retornados: '+parsed.length+'\\n'+JSON.stringify(parsed.slice(0,2)):JSON.stringify(parsed).slice(0,1600)));
+  }catch(e){lines.push(t.name+'\\nFALHA DE REDE: '+(e.message||String(e)))}
+ }
+ restBox.textContent=lines.join('\\n\\n--------------------\\n\\n');
+ restBtn.disabled=false;
+});
+</script>
 <script>
 const btn=document.querySelector('#run'),out=document.querySelector('#results');
 const postBtn=document.querySelector('#postTest'),postBox=document.querySelector('#postResult pre');
