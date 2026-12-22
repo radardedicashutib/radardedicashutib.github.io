@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="">Selecione</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="other">Outra</option></select></div>
@@ -63,7 +63,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </main>
 <!-- Supabase SDK is loaded asynchronously by start(), with CDN fallback and timeout. --><script src="supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null,lastShopeeOffers=[];
+const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null,lastShopeeOffers=[],showFavoritesOnly=false;const favoriteKey="robo-shopee-favorites-v1";function getFavoriteUrls(){try{return new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]"))}catch(_){return new Set()}}function saveFavoriteUrls(set){localStorage.setItem(favoriteKey,JSON.stringify([...set]))}
 const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
 const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)}catch{throw new Error(label+' inválido. Use um endereço HTTPS.')}if(u.protocol!=='https:')throw new Error(label+' precisa começar com https://');return u.href}
@@ -193,15 +193,16 @@ $('productForm').addEventListener('submit',async e=>{
  finally{$('save').disabled=false}
 });
 function renderShopeeOffers(){
- const products=[...lastShopeeOffers];
+ const favorites=getFavoriteUrls();
+ const products=lastShopeeOffers.filter(p=>!showFavoritesOnly||favorites.has(p.product_url));
  const sort=$('offerSort')?.value||'commission';
  products.sort((a,b)=>{
   const value=p=>sort==='sales'?Number(p.sales)||0:sort==='rating'?Number(p.rating)||0:sort==='price'?(Number(p.price)||Infinity):(Number(p.commission_rate)||0);
   return sort==='price'?value(a)-value(b):value(b)-value(a);
  });
  $('offerResults').replaceChildren();
- $('offerCount').textContent=products.length+' oferta(s) retornada(s) pela Shopee. Os valores exibidos dependem dos dados fornecidos pela API.';
- if(!products.length){$('offerResults').textContent='Nenhuma oferta retornada para essa busca. Tente outra palavra-chave.';return}
+ $('offerCount').textContent=products.length+' oferta(s) '+(showFavoritesOnly?'favorita(s) nesta busca':'retornada(s) pela Shopee')+'. Favoritas ficam salvas neste navegador.';
+ if(!products.length){$('offerResults').textContent=showFavoritesOnly?'Nenhuma favorita desta busca. Desative o filtro ou favorite uma oferta.':'Nenhuma oferta retornada para essa busca. Tente outra palavra-chave.';return}
  products.forEach(p=>{
   const card=document.createElement('div');card.className='card';card.style.cssText='display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;background:#101a35';
   if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt='';img.loading='lazy';img.style.cssText='width:68px;height:68px;object-fit:contain;border-radius:8px;background:#fff';card.append(img)}
@@ -219,7 +220,10 @@ function renderShopeeOffers(){
    $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
    $('title').scrollIntoView({behavior:'smooth',block:'center'});
   });
-  const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';offerActions.append(choose);
+  const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';
+  const favorite=document.createElement('button');favorite.type='button';favorite.className='btn2';favorite.textContent=favorites.has(p.product_url)?'★ Favorito':'☆ Favoritar';favorite.disabled=!p.product_url;
+  favorite.addEventListener('click',()=>{const current=getFavoriteUrls();if(current.has(p.product_url)){current.delete(p.product_url)}else{current.add(p.product_url)}saveFavoriteUrls(current);renderShopeeOffers()});
+  offerActions.append(favorite,choose);
   if(p.affiliate_url){
    const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
    copyLink.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado.'}catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta para copiar o link no cadastro.'}});
@@ -241,7 +245,7 @@ async function searchShopeeOffers(){
  }catch(err){lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
 }
-$('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);
+$('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);$('toggleFavorites').addEventListener('click',()=>{showFavoritesOnly=!showFavoritesOnly;$('toggleFavorites').textContent=showFavoritesOnly?'★ Ver todas as ofertas':'☆ Mostrar favoritas';renderShopeeOffers()});
 $('offerSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchShopeeOffers()}});
 // Importação antiga por link removida; use a busca de ofertas da Shopee.
 
