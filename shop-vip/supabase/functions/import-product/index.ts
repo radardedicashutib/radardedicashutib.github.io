@@ -149,7 +149,14 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const raw = String(body?.url || "").trim();
+    const sharedText = String(body?.shared_text || "").slice(0, 2000);
     if (!raw || raw.length > 2048) throw new Error("Informe um link válido.");
+    const sharedTitle = sharedText
+      .split(/https?:\\/\\//i)[0]
+      .replace(/^\\s*(?:confira|olha(?:\\s+s[oó])?|veja)\\s+/i, "")
+      .replace(/!+\\s*$/, "").trim();
+    const priceMatch = sharedText.match(/R\\$\\s*([0-9.]+(?:,[0-9]{2})?)/i);
+    const sharedPrice = priceMatch ? Number(priceMatch[1].replace(/\\./g, "").replace(",", ".")) : null;
     let current = new URL(raw);
     if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("Apenas links HTTPS da Shopee, Mercado Livre ou Amazon são aceitos.");
     let response: Response | null = null;
@@ -168,7 +175,9 @@ Deno.serve(async (req) => {
       }
       break;
     }
-    let title: string | null = null, image: string | null = null, description: string | null = null, price: number | null = null;
+    let title: string | null = sharedTitle.length >= 4 && sharedTitle.length <= 180 ? sharedTitle : null;
+    let image: string | null = null, description: string | null = null;
+    let price: number | null = sharedPrice != null && Number.isFinite(sharedPrice) && sharedPrice > 0 ? sharedPrice : null;
     let affiliateUrl: string | null = null;
     let productUrl: string | null = null;
     let source = "public_metadata";
@@ -184,7 +193,7 @@ Deno.serve(async (req) => {
         source = official.source;
       }
     }
-    if (!title && !image && price == null && response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
+    if (!image && response?.ok && (response.headers.get("content-type") || "").includes("text/html")) {
       const html = (await response.text()).slice(0, 2_000_000);
       const product = jsonLd(html);
       const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
