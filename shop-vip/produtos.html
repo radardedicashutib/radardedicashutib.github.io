@@ -46,7 +46,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <div class="card" style="margin-top:15px;background:#0b132b">
 <h2>✦ Gerador de texto promocional</h2>
 <p>Crie uma legenda inicial com os dados preenchidos. Revise antes de copiar ou publicar.</p>
-<div class="actions"><button type="button" id="makeCopy">Gerar texto</button><button type="button" class="btn2" id="copyText">Copiar texto</button></div>
+<div class="actions"><button type="button" id="makeCopy">Gerar texto</button><button type="button" class="btn2" id="copyText">Copiar texto</button><button type="button" id="sendWhatsApp">Enviar para WhatsApp</button></div>
 <div class="field" style="margin-top:12px"><label for="promoText">Texto da oferta (editável)</label><textarea id="promoText" maxlength="1800" style="min-height:150px" placeholder="O texto gerado aparecerá aqui."></textarea></div>
 <div class="hint">Não inventa desconto, estoque, frete ou urgência. Só usa preço e informações que você preencheu.</div>
 <div class="msg" id="copyMsg" role="status" aria-live="polite"></div>
@@ -241,6 +241,7 @@ function generatePromoText(){
  $('promoText').value=lines.join('\n');$('copyMsg').textContent='Texto gerado. Revise os dados e o link antes de compartilhar.';
 }
 $('makeCopy').addEventListener('click',generatePromoText);
+$('sendWhatsApp').addEventListener('click',()=>{const value=$('promoText').value.trim();if(!value){$('copyMsg').textContent='Gere o texto da oferta antes de enviar.';return}window.open('https://wa.me/?text='+encodeURIComponent(value),'_blank','noopener,noreferrer');$('copyMsg').textContent='WhatsApp aberto. Escolha o grupo e confirme o envio.'});
 $('copyText').addEventListener('click',async()=>{const value=$('promoText').value;if(!value){$('copyMsg').textContent='Gere ou escreva um texto primeiro.';return}try{await navigator.clipboard.writeText(value);$('copyMsg').textContent='Texto copiado.'}catch(_){$('promoText').focus();$('promoText').select();$('copyMsg').textContent='Selecione o texto e use Copiar no celular.'}});
 $('cancelEdit').addEventListener('click',()=>{resetEditor();$('formMsg').textContent='Edição cancelada.'});$('productForm').addEventListener('reset',()=>{if(editingId)setTimeout(resetEditor,0)});$('q').addEventListener('input',renderRows);$('status').addEventListener('change',renderRows);$('reload').addEventListener('click',async()=>{
  const button=$('reload');button.disabled=true;button.textContent='↻ Verificando conexão...';
