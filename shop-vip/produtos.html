@@ -215,7 +215,7 @@ async function importSharedProduct(){
   if(data?.title&&!$('title').value)$('title').value=String(data.title).slice(0,180);
   if(data?.image_url)$('image').value=data.image_url;
   if(data?.affiliate_url&&!$('affiliate').value)$('affiliate').value=data.affiliate_url;
-  else if(/shopee\\.com\\.br\\/|s\\.shopee\\.com\\.br\\//i.test(url)&&!$('affiliate').value)$('affiliate').value=url;
+  else if(/shopee\.com\.br\/|s\.shopee\.com\.br\//i.test(url)&&!$('affiliate').value)$('affiliate').value=url;
   if(data?.description&&!$('description').value)$('description').value=String(data.description).slice(0,1000);
   if((!$('price').value||Number($('price').value)<=0)&&data?.price!=null&&Number.isFinite(Number(data.price))&&Number(data.price)>0)$('price').value=Number(data.price).toFixed(2);
   if(data?.canonical_url)$('source').value=data.canonical_url;
