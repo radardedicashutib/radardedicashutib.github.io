@@ -54,7 +54,7 @@ function shopeeIds(url: URL) {
   return { shopid: match[1], itemid: match[2] };
 }
 async function shopeeAffiliateLookup(url: URL) {
-  if (!/(^|\\.)shopee\\.com\\.br$/i.test(url.hostname)) return null;
+  if (!/(^|\.)shopee\.com\.br$/i.test(url.hostname)) return null;
   const appId = Deno.env.get("SHOPEE_APP_ID");
   const secret = Deno.env.get("SHOPEE_APP_SECRET");
   if (!appId || !secret) {
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
     let affiliateUrl: string | null = null;
     let productUrl: string | null = null;
     let source = "public_metadata";
-    if (/(^|\\.)shopee\\.com\\.br$/i.test(current.hostname)) {
+    if (/(^|\.)shopee\.com\.br$/i.test(current.hostname)) {
       const official = await shopeeAffiliateLookup(current);
       if (official) {
         title = official.title;
