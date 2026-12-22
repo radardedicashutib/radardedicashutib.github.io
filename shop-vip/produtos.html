@@ -224,7 +224,18 @@ async function importSharedProduct(){
   if(data?.price!=null)found.push('preço');
   if(data?.image_url)found.push('imagem');
   if(data?.description)found.push('descrição');
-  $('formMsg').textContent=found.length?'Dados encontrados: '+found.join(', ')+'. Confira, escolha a categoria e informe seu link de afiliado antes de salvar.':(data?.message||'A página não disponibilizou metadados públicos. Confira os campos e complete o que faltar.');
+  if(found.length){
+   $('formMsg').textContent='Dados encontrados: '+found.join(', ')+'. Confira, escolha a categoria e informe seu link de afiliado antes de salvar.';
+  }else{
+   const d=data?.diagnostic||{};
+   const details=[
+    d.api_issue ? 'API Shopee: '+d.api_issue : '',
+    d.redirect_issue ? 'Redirecionamento: '+d.redirect_issue : '',
+    d.resolved_host ? 'Destino: '+d.resolved_host : '',
+    d.product_ids_found===false ? 'IDs do produto não identificados.' : ''
+   ].filter(Boolean).join(' | ');
+   $('formMsg').textContent=(data?.message||'A página não disponibilizou metadados públicos.')+(details?' Diagnóstico: '+details:'');
+  }
  }catch(err){
   const detail=String(err?.message||'serviço indisponível').replace(/<[^>]*>/g,' ').slice(0,260);
   $('formMsg').textContent='Falha na importação: '+detail+'. O link foi preservado; nenhum produto foi salvo.';
