@@ -61,7 +61,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </div>
 <div class="notice">🔒 Segurança: somente administradores autenticados podem acessar esta central. Os cadastros ficam como rascunho. Aprovação, publicação e integrações com Shopee, Mercado Livre e WhatsApp são etapas separadas e ainda não estão ativadas.</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<!-- Supabase SDK is loaded asynchronously by start(), with CDN fallback and timeout. --><script src="supabase-config.js"></script>
 <script>
 const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null;
 const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
@@ -80,6 +80,7 @@ async function start(){
     if(finished)return;
     if(index>=urls.length){finished=true;reject(new Error('Não foi possível carregar a biblioteca do Supabase pelos dois servidores CDN.'));return}
     const script=document.createElement('script');
+    script.async=true;
     script.src=urls[index++];
     script.onload=()=>{if(window.supabase){finished=true;resolve()}else{script.remove();loadNext()}};
     script.onerror=()=>{script.remove();loadNext()};
