@@ -175,7 +175,8 @@ async function importSharedProduct(){
   if(data?.description)found.push('descrição');
   $('formMsg').textContent=found.length?'Dados encontrados: '+found.join(', ')+'. Confira, escolha a categoria e informe seu link de afiliado antes de salvar.':(data?.message||'A página não disponibilizou metadados públicos. Confira os campos e complete o que faltar.');
  }catch(err){
-  $('formMsg').textContent='Link e plataforma identificados. A busca automática não conseguiu ler os dados públicos desta página ('+(err.message||'serviço indisponível')+'). O link foi preservado; complete os campos que faltarem.';
+  const detail=String(err?.message||'serviço indisponível').replace(/<[^>]*>/g,' ').slice(0,260);
+  $('formMsg').textContent='Falha na importação: '+detail+'. O link foi preservado; nenhum produto foi salvo.';
  }finally{$('importLink').disabled=false}
 }
 $('importLink').addEventListener('click',importSharedProduct);
