@@ -31,7 +31,7 @@ small{color:#9eabc2}
 const restBtn=document.querySelector('#restTest'),restBox=document.querySelector('#restResult pre');
 restBtn.addEventListener('click',async()=>{
  restBtn.disabled=true;restBox.textContent='Localizando a sessão administrativa e testando as consultas reais…';
- const cfg=window.ROBO_SUPABASE_CONFIG||{},base=(cfg.url||'').replace(/\\/+$/,'');
+ const cfg=window.ROBO_SUPABASE_CONFIG||{},base=(cfg.url||'').replace(/\/+$/,'');
  let saved={},token='';
  for(const key of ['vip-admin-session','robo-admin-session']){
   try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v.access_token||v.refresh_token){saved=v;break}}catch(_){}
