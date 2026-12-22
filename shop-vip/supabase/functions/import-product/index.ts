@@ -163,21 +163,27 @@ Deno.serve(async (req) => {
     if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("Apenas links HTTPS da Shopee, Mercado Livre ou Amazon são aceitos.");
     let response: Response | null = null;
     let redirectIssue: string | null = null;
+    // Resolve links curtos manualmente e valida cada redirecionamento.
     try {
-      response = await fetch(current.href, {
-        redirect: "follow",
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
-          "Accept": "text/html,application/xhtml+xml",
-        },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (response.url) {
-        const resolved = new URL(response.url);
-        if (resolved.protocol !== "https:" || !allowed(resolved.hostname)) {
-          throw new Error("O link curto redirecionou para um domínio não permitido.");
+      for (let hop = 0; hop < 8; hop++) {
+        const nextResponse = await fetch(current.href, {
+          method: "GET", redirect: "manual",
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/json",
+          },
+          signal: AbortSignal.timeout(10000),
+        });
+        if ([301, 302, 303, 307, 308].includes(nextResponse.status)) {
+          const location = nextResponse.headers.get("location");
+          if (!location) { response = nextResponse; break; }
+          const target = new URL(location, current);
+          if (target.protocol !== "https:" || !allowed(target.hostname)) throw new Error("O link curto redirecionou para um domínio não permitido.");
+          current = target;
+          continue;
         }
-        current = resolved;
+        response = nextResponse;
+        break;
       }
     } catch (error) {
       redirectIssue = error instanceof Error ? error.message : "Não foi possível resolver o link curto.";
