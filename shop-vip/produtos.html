@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior comissão retornada</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="">Selecione</option><option value="shopee">Shopee</option><option value="mercado_livre">Mercado Livre</option><option value="amazon">Amazon</option><option value="other">Outra</option></select></div>
@@ -63,7 +63,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </main>
 <!-- Supabase SDK is loaded asynchronously by start(), with CDN fallback and timeout. --><script src="supabase-config.js"></script>
 <script>
-const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null;
+const $=id=>document.getElementById(id);let db=null,allProducts=[],categories=[],editingId=null,lastShopeeOffers=[];
 const statusLabel={draft:'Rascunho',review:'Em validação',approved:'Aprovado',published:'Publicado',rejected:'Rejeitado',archived:'Arquivado'};
 const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function safeHttps(value,label){if(!value)return null;let u;try{u=new URL(value)}catch{throw new Error(label+' inválido. Use um endereço HTTPS.')}if(u.protocol!=='https:')throw new Error(label+' precisa começar com https://');return u.href}
@@ -192,52 +192,55 @@ $('productForm').addEventListener('submit',async e=>{
  }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
  finally{$('save').disabled=false}
 });
+function renderShopeeOffers(){
+ const products=[...lastShopeeOffers];
+ const sort=$('offerSort')?.value||'commission';
+ products.sort((a,b)=>{
+  const value=p=>sort==='sales'?Number(p.sales)||0:sort==='rating'?Number(p.rating)||0:sort==='price'?(Number(p.price)||Infinity):(Number(p.commission_rate)||0);
+  return sort==='price'?value(a)-value(b):value(b)-value(a);
+ });
+ $('offerResults').replaceChildren();
+ if(!products.length){$('offerResults').textContent='Nenhuma oferta retornada para essa busca. Tente outra palavra-chave.';return}
+ products.forEach(p=>{
+  const card=document.createElement('div');card.className='card';card.style.cssText='display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;background:#101a35';
+  if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt='';img.loading='lazy';img.style.cssText='width:68px;height:68px;object-fit:contain;border-radius:8px;background:#fff';card.append(img)}
+  const info=document.createElement('div');info.style.flex='1';
+  const name=document.createElement('strong');name.textContent=p.title||'Produto sem nome';name.style.display='block';
+  const price=document.createElement('div');price.style.cssText='color:var(--gold);margin:5px 0';price.textContent=p.price?'Preço: '+money(p.price):'Preço não informado';
+  const commission=document.createElement('small');const meta=[];if(p.commission_rate!=null)meta.push('Comissão retornada: '+p.commission_rate);if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
+  const choose=document.createElement('button');choose.type='button';choose.textContent='Usar esta oferta';choose.style.marginTop='7px';
+  choose.addEventListener('click',()=>{
+   $('title').value=p.title||'';$('price').value=p.price?Number(p.price).toFixed(2):'';
+   $('oldPrice').value=(p.price&&p.discount_rate>0&&p.discount_rate<100)?(Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2):'';
+   $('commission').value=p.commission_value?Number(p.commission_value).toFixed(2):'';
+   $('image').value=p.image_url||'';$('source').value=p.product_url||'';
+   $('affiliate').value=p.affiliate_url||'';$('platform').value='shopee';
+   $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
+   $('title').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';offerActions.append(choose);
+  if(p.affiliate_url){
+   const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
+   copyLink.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado.'}catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta para copiar o link no cadastro.'}});
+   offerActions.append(copyLink);
+  }
+  if(p.product_url){const openProduct=document.createElement('button');openProduct.type='button';openProduct.className='btn2';openProduct.textContent='Ver produto';openProduct.addEventListener('click',()=>window.open(p.product_url,'_blank','noopener,noreferrer'));offerActions.append(openProduct)}
+  info.append(name,price,commission,offerActions);card.append(info);$('offerResults').append(card);
+ });
+}
 async function searchShopeeOffers(){
  const keyword=$('offerSearch').value.trim();
  if(keyword.length<2){$('formMsg').textContent='Digite pelo menos 2 caracteres para pesquisar.';return}
  const btn=$('searchOffers');btn.disabled=true;$('offerResults').textContent='Buscando ofertas na Shopee...';
  try{
   const {data,error}=await db.functions.invoke('search-offers',{body:{keyword}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  const products=Array.isArray(data?.products)?data.products:[];
-  $('offerResults').replaceChildren();
-  if(!products.length){$('offerResults').textContent='Nenhuma oferta retornada para essa busca. Tente outra palavra-chave.';return}
-  products.forEach(p=>{
-   const card=document.createElement('div');card.className='card';card.style.cssText='display:flex;gap:10px;align-items:center;padding:10px;margin-top:8px;background:#101a35';
-   if(p.image_url){const img=document.createElement('img');img.src=p.image_url;img.alt='';img.loading='lazy';img.style.cssText='width:68px;height:68px;object-fit:contain;border-radius:8px;background:#fff';card.append(img)}
-   const info=document.createElement('div');info.style.flex='1';
-   const name=document.createElement('strong');name.textContent=p.title||'Produto sem nome';name.style.display='block';
-   const price=document.createElement('div');price.style.cssText='color:var(--gold);margin:5px 0';price.textContent=p.price?'Preço: '+money(p.price):'Preço não informado';
-   const commission=document.createElement('small');const meta=[];if(p.commission_rate)meta.push('Comissão: '+p.commission_rate+'%');if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
-   const choose=document.createElement('button');choose.type='button';choose.textContent='Usar esta oferta';choose.style.marginTop='7px';
-   choose.addEventListener('click',()=>{
-    $('title').value=p.title||'';$('price').value=p.price?Number(p.price).toFixed(2):'';
-    $('oldPrice').value=(p.price&&p.discount_rate>0&&p.discount_rate<100)?(Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2):'';
-    $('commission').value=p.commission_value?Number(p.commission_value).toFixed(2):'';
-    $('image').value=p.image_url||'';$('source').value=p.product_url||'';
-    $('affiliate').value=p.affiliate_url||'';$('platform').value='shopee';
-    $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
-    $('title').scrollIntoView({behavior:'smooth',block:'center'});
-   });
-   const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';offerActions.append(choose);
-   if(p.affiliate_url){
-    const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
-    copyLink.addEventListener('click',async()=>{
-     try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado. Você já pode colar na divulgação.'}
-     catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta e copie o link no campo Link de afiliado.'}
-    });offerActions.append(copyLink);
-   }
-   if(p.product_url){
-    const openProduct=document.createElement('button');openProduct.type='button';openProduct.className='btn2';openProduct.textContent='Ver produto';
-    openProduct.addEventListener('click',()=>window.open(p.product_url,'_blank','noopener,noreferrer'));offerActions.append(openProduct);
-   }
-   info.append(name,price,commission,offerActions);card.append(info);$('offerResults').append(card);
-  });
- }catch(err){$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  lastShopeeOffers=Array.isArray(data?.products)?data.products:[];
+  renderShopeeOffers();
+ }catch(err){lastShopeeOffers=[];$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
 }
-$('searchOffers').addEventListener('click',searchShopeeOffers);
+$('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);
 $('offerSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchShopeeOffers()}});
 // Importação antiga por link removida; use a busca de ofertas da Shopee.
 
