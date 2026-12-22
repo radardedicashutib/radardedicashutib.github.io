@@ -105,11 +105,11 @@ async function shopeeAffiliateLookup(url: URL) {
   const price = priceRaw != null ? Number(priceRaw) : null;
   return {
     title: item.productName ? String(item.productName).slice(0, 180) : null,
-    image_url: item.imageUrl && /^https:\\/\\//i.test(String(item.imageUrl)) ? String(item.imageUrl) : null,
+    image_url: item.imageUrl && String(item.imageUrl).startsWith("https://") ? String(item.imageUrl) : null,
     description: null,
     price: price != null && Number.isFinite(price) && price > 0 ? price : null,
-    affiliate_url: item.offerLink && /^https:\\/\\//i.test(String(item.offerLink)) ? String(item.offerLink) : null,
-    product_url: item.productLink && /^https:\\/\\//i.test(String(item.productLink)) ? String(item.productLink) : null,
+    affiliate_url: item.offerLink && String(item.offerLink).startsWith("https://") ? String(item.offerLink) : null,
+    product_url: item.productLink && String(item.productLink).startsWith("https://") ? String(item.productLink) : null,
     source: "Shopee Affiliate API",
   };
 }
