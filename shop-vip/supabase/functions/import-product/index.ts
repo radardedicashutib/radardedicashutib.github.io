@@ -159,21 +159,20 @@ Deno.serve(async (req) => {
     const sharedPrice = priceMatch ? Number(priceMatch[1].replace(/\./g, "").replace(",", ".")) : null;
     let current = new URL(raw);
     if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("Apenas links HTTPS da Shopee, Mercado Livre ou Amazon são aceitos.");
-    let response: Response | null = null;
-    for (let hop = 0; hop < 6; hop++) {
-      response = await fetch(current.href, {
-        redirect: "manual",
-        headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36", "Accept": "text/html,application/xhtml+xml" },
-        signal: AbortSignal.timeout(12000),
-      });
-      if ([301, 302, 303, 307, 308].includes(response.status)) {
-        const location = response.headers.get("location");
-        if (!location) break;
-        current = new URL(location, current);
-        if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("O link redirecionou para um domínio não permitido.");
-        continue;
+    const response = await fetch(current.href, {
+      redirect: "follow",
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml",
+      },
+      signal: AbortSignal.timeout(18000),
+    });
+    if (response.url) {
+      const resolved = new URL(response.url);
+      if (resolved.protocol !== "https:" || !allowed(resolved.hostname)) {
+        throw new Error("O link curto redirecionou para um domínio não permitido.");
       }
-      break;
+      current = resolved;
     }
     let title: string | null = sharedTitle.length >= 4 && sharedTitle.length <= 180 ? sharedTitle : null;
     let image: string | null = null, description: string | null = null;
