@@ -174,9 +174,11 @@ Deno.serve(async (req) => {
       }
       current = resolved;
     }
-    let title: string | null = sharedTitle.length >= 4 && sharedTitle.length <= 180 ? sharedTitle : null;
+    const titleFromShare = sharedTitle.length >= 4 && sharedTitle.length <= 180 ? sharedTitle : null;
+    const priceFromShare = sharedPrice != null && Number.isFinite(sharedPrice) && sharedPrice > 0 ? sharedPrice : null;
+    let title: string | null = titleFromShare;
     let image: string | null = null, description: string | null = null;
-    let price: number | null = sharedPrice != null && Number.isFinite(sharedPrice) && sharedPrice > 0 ? sharedPrice : null;
+    let price: number | null = priceFromShare;
     let affiliateUrl: string | null = null;
     let productUrl: string | null = null;
     let source = "public_metadata";
@@ -196,11 +198,13 @@ Deno.serve(async (req) => {
       const html = (await response.text()).slice(0, 2_000_000);
       const product = jsonLd(html);
       const offers = product?.offers ? (Array.isArray(product.offers) ? product.offers[0] : product.offers) : {};
-      title = meta(html, "og:title") || product?.name || null;
-      image = meta(html, "og:image") || (typeof product?.image === "string" ? product.image : Array.isArray(product?.image) ? product.image[0] : product?.image?.url) || null;
-      description = meta(html, "og:description") || product?.description || null;
+      title ||= meta(html, "og:title") || product?.name || null;
+      image ||= meta(html, "og:image") || (typeof product?.image === "string" ? product.image : Array.isArray(product?.image) ? product.image[0] : product?.image?.url) || null;
+      description ||= meta(html, "og:description") || product?.description || null;
       const priceRaw = meta(html, "product:price:amount") || meta(html, "og:price:amount") || offers?.price || offers?.lowPrice || null;
-      price = priceRaw != null && Number.isFinite(Number(String(priceRaw).replace(",", "."))) ? Number(String(priceRaw).replace(",", ".")) : null;
+      if (price == null && priceRaw != null && Number.isFinite(Number(String(priceRaw).replace(",", ".")))) {
+        price = Number(String(priceRaw).replace(",", "."));
+      }
     }
     if (!title || !image || price == null) {
       const fallback = await shopeeFallback(current).catch(() => null);
@@ -219,12 +223,10 @@ Deno.serve(async (req) => {
     const genericImage = /homepage|home-page|mobilemall-live/i.test(String(image || ""));
     const genericDescription = /plataforma de compras on-line shopee|compre em menos de 30 segundos|garantia shopee/i
       .test(String(description || ""));
-    if (genericTitle || homepage || genericImage || genericDescription) {
-      title = null;
-      image = null;
-      description = null;
-      price = null;
-    }
+    if (genericTitle && !titleFromShare) title = null;
+    if (genericImage || homepage) image = null;
+    if (genericDescription) description = null;
+    if (homepage && !priceFromShare) price = null;
     return new Response(JSON.stringify({
       title: title ? String(title).replace(/\s+/g, " ").slice(0, 180) : null,
       image_url: image && /^https:\/\//i.test(String(image)) ? String(image) : null,
