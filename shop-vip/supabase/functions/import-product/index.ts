@@ -152,11 +152,11 @@ Deno.serve(async (req) => {
     const sharedText = String(body?.shared_text || "").slice(0, 2000);
     if (!raw || raw.length > 2048) throw new Error("Informe um link válido.");
     const sharedTitle = sharedText
-      .split(/https?:\\/\\//i)[0]
-      .replace(/^\\s*(?:confira|olha(?:\\s+s[oó])?|veja)\\s+/i, "")
-      .replace(/!+\\s*$/, "").trim();
-    const priceMatch = sharedText.match(/R\\$\\s*([0-9.]+(?:,[0-9]{2})?)/i);
-    const sharedPrice = priceMatch ? Number(priceMatch[1].replace(/\\./g, "").replace(",", ".")) : null;
+      .split(/https?:\/\//i)[0]
+      .replace(/^\s*(?:confira|olha(?:\s+s[oó])?|veja)\s+/i, "")
+      .replace(/!+\s*$/, "").trim();
+    const priceMatch = sharedText.match(/R\$\s*([0-9.]+(?:,[0-9]{2})?)/i);
+    const sharedPrice = priceMatch ? Number(priceMatch[1].replace(/\./g, "").replace(",", ".")) : null;
     let current = new URL(raw);
     if (current.protocol !== "https:" || !allowed(current.hostname)) throw new Error("Apenas links HTTPS da Shopee, Mercado Livre ou Amazon são aceitos.");
     let response: Response | null = null;
