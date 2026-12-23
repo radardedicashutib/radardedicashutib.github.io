@@ -35,9 +35,15 @@ async function loadCategories(){
 }
 async function load(){
  $('msg').textContent='Consultando registros...';
- const {data,error}=await db.from('members').select('id,display_name,consent_status,created_at,consent_source,category_id,offer_categories(name)').order('created_at',{ascending:false}).limit(100);
- if(error)throw error;const rows=data||[];
- $('total').textContent=rows.length;$('active').textContent=rows.filter(x=>x.consent_status==='opted_in').length;$('out').textContent=rows.filter(x=>x.consent_status==='opted_out').length;
+ const [listResult,totalResult,activeResult,outResult]=await Promise.all([
+  db.from('members').select('id,display_name,consent_status,created_at,consent_source,category_id,offer_categories(name)').order('created_at',{ascending:false}).limit(100),
+  db.from('members').select('id',{count:'exact',head:true}),
+  db.from('members').select('id',{count:'exact',head:true}).eq('consent_status','opted_in'),
+  db.from('members').select('id',{count:'exact',head:true}).eq('consent_status','opted_out')
+ ]);
+ const error=listResult.error||totalResult.error||activeResult.error||outResult.error;if(error)throw error;
+ const rows=listResult.data||[];
+ $('total').textContent=totalResult.count??0;$('active').textContent=activeResult.count??0;$('out').textContent=outResult.count??0;
  $('leads').replaceChildren();if(!rows.length)$('leads').innerHTML='<div class="empty">Nenhum interessado cadastrado ainda.</div>';
  rows.forEach(x=>{const el=document.createElement('div');el.className='item';const b=document.createElement('b');b.textContent=x.display_name||'Interessado sem nome';const meta=document.createElement('small');meta.textContent=(x.offer_categories?.name||'Categoria registrada')+' · '+new Date(x.created_at).toLocaleString('pt-BR');const tag=document.createElement('span');tag.className='tag'+(x.consent_status==='opted_in'?'':' off');tag.textContent=x.consent_status==='opted_in'?'Consentimento ativo':x.consent_status==='opted_out'?'Descadastrado':'Sem consentimento';el.append(b,meta,document.createElement('br'),tag);if(x.consent_status==='opted_in'){const btn=document.createElement('button');btn.className='btn2';btn.type='button';btn.style.marginTop='9px';btn.textContent='Registrar descadastro';btn.addEventListener('click',()=>optOut(x.id,btn));el.append(btn)}$('leads').append(el)});
  $('msg').textContent='Dados atualizados.';
