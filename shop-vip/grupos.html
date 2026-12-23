@@ -35,7 +35,7 @@ async function saveGroups(){
  if(!ready||!db){$("msg").textContent="Aguarde a validação da sessão administrativa.";return}
  const btn=$("save");btn.disabled=true;$("msg").textContent="Salvando categorias e grupos...";
  try{
-  const catRows=categories.map(([slug,name])=>({slug,name,publication_mode:"manual",active:true}));
+  const catRows=categories.map(([slug,name])=>({slug,name,publication_mode:slug==="sex-shop"?"manual":"auto",active:true}));
   const {data:cats,error:catErr}=await db.from("offer_categories").upsert(catRows,{onConflict:"slug"}).select("id,slug");
   if(catErr)throw catErr;
   const ids=Object.fromEntries(cats.map(c=>[c.slug,c.id]));
