@@ -234,18 +234,18 @@ grant usage, select on sequence public.activity_logs_id_seq to authenticated;
 
 insert into public.offer_categories (slug, name, publication_mode) values
  ('ofertas-sex-shop','Ofertas Sex Shop','manual'),
- ('moda-masculina','Moda Masculina','manual'),
- ('moda-feminina','Moda Feminina','manual'),
- ('casa','Casa','manual'),
- ('eletronicos','Eletrônicos','manual'),
- ('infantil','Infantil','manual'),
- ('aparelhos-celulares','Aparelhos Celulares','manual'),
- ('caixas-de-som','Caixas de Som','manual'),
- ('sandalias-e-tenis','Sandálias e Tênis','manual'),
- ('relogios','Relógios','manual'),
- ('pet','Pet','manual'),
- ('tudo-para-seu-carro','Tudo para seu Carro','manual')
-on conflict (slug) do nothing;
+ ('moda-masculina','Moda Masculina','auto'),
+ ('moda-feminina','Moda Feminina','auto'),
+ ('casa','Casa','auto'),
+ ('eletronicos','Eletrônicos','auto'),
+ ('infantil','Infantil','auto'),
+ ('aparelhos-celulares','Aparelhos Celulares','auto'),
+ ('caixas-de-som','Caixas de Som','auto'),
+ ('sandalias-e-tenis','Sandálias e Tênis','auto'),
+ ('relogios','Relógios','auto'),
+ ('pet','Pet','auto'),
+ ('tudo-para-seu-carro','Tudo para seu Carro','auto')
+on conflict (slug) do update set publication_mode = excluded.publication_mode;
 
 insert into public.robo_admins (user_id, display_name)
 select u.id, 'Administrador ROBO GE OFERTAS'
