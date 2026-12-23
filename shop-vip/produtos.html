@@ -143,7 +143,7 @@ async function loadCategories(){
 async function loadProducts(){
  $('listMsg').textContent='Carregando ofertas...';
  try{
-  const {data,error}=await db.from('products').select('id,title,category_id,source_url,affiliate_url,image_url,source_platform,current_price,previous_price,commission_estimated,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200).abortSignal(AbortSignal.timeout(12000));
+  const {data,error}=await db.from('products').select('id,title,description,category_id,source_url,affiliate_url,image_url,source_platform,current_price,previous_price,commission_estimated,status,created_at,offer_categories(name)').order('created_at',{ascending:false}).limit(200).abortSignal(AbortSignal.timeout(12000));
   if(error)throw error;
   allProducts=data||[];$('countAll').textContent=allProducts.length;$('countDraft').textContent=allProducts.filter(p=>p.status==='draft').length;$('countPublished').textContent=allProducts.filter(p=>p.status==='published').length;renderRows();$('listMsg').textContent='';
  }catch(error){
