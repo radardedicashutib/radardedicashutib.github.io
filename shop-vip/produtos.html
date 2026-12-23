@@ -229,11 +229,30 @@ function renderShopeeOffers(){
    $('formMsg').textContent='Oferta selecionada. Escolha a categoria e confira os dados antes de salvar.';
    $('title').scrollIntoView({behavior:'smooth',block:'center'});
   });
+  const categorySelect=document.createElement('select');categorySelect.style.cssText='min-width:150px;max-width:100%;padding:9px;border-radius:9px;background:#0b132b;color:var(--white);border:1px solid var(--line)';
+  const categoryPlaceholder=document.createElement('option');categoryPlaceholder.value='';categoryPlaceholder.textContent='Escolha a categoria';categorySelect.append(categoryPlaceholder);
+  categories.forEach(cat=>{const option=document.createElement('option');option.value=cat.id;option.textContent=cat.name;categorySelect.append(option)});
+  const saveOffer=document.createElement('button');saveOffer.type='button';saveOffer.className='btn';saveOffer.textContent='Salvar como rascunho';
+  saveOffer.addEventListener('click',async()=>{
+   if(!categorySelect.value){$('formMsg').textContent='Escolha a categoria desta oferta antes de salvar.';categorySelect.focus();return}
+   let sourceUrl,affiliateUrl,imageUrl;
+   try{sourceUrl=safeHttps(p.product_url,'Link original');affiliateUrl=safeHttps(p.affiliate_url,'Link de afiliado');imageUrl=p.image_url?safeHttps(p.image_url,'Imagem'):null}catch(error){$('formMsg').textContent=error.message;return}
+   if(!affiliateUrl){$('formMsg').textContent='Esta oferta não possui link de afiliado válido e não pode ser cadastrada.';return}
+   saveOffer.disabled=true;saveOffer.textContent='Salvando...';
+   try{
+    const {data:existing,error:findError}=await db.from('products').select('id').eq('affiliate_url',affiliateUrl).limit(1);
+    if(findError)throw findError;
+    if(existing?.length){$('formMsg').textContent='Esta oferta já está cadastrada. Confira o Banco de ofertas.';saveOffer.textContent='Já cadastrada';return}
+    const payload={title:p.title||'Produto Shopee',category_id:categorySelect.value,source_platform:'shopee',source_url:sourceUrl,affiliate_url:affiliateUrl,image_url:imageUrl,current_price:Number(p.price)>0?Number(p.price):null,commission_estimated:Number(p.commission_value)>0?Number(p.commission_value):null,description:null,status:'draft'};
+    const {error}=await db.from('products').insert(payload);if(error)throw error;
+    saveOffer.textContent='Salvo ✓';$('formMsg').textContent='Oferta salva como rascunho em '+(categories.find(x=>x.id===categorySelect.value)?.name||'categoria escolhida')+'. Revise na Central de Aprovações antes de divulgar.';await loadProducts();
+   }catch(error){saveOffer.disabled=false;saveOffer.textContent='Salvar como rascunho';$('formMsg').textContent='Não foi possível salvar: '+(error.message||'erro desconhecido')}
+  });
   const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';
   const favorite=document.createElement('button');favorite.type='button';favorite.className='btn2';favorite.textContent=favorites.has(p.product_url)?'★ Favorito':'☆ Favoritar';favorite.disabled=!p.product_url;
   favorite.addEventListener('click',()=>{const current=getFavoriteUrls();if(current.has(p.product_url)){current.delete(p.product_url)}else{current.add(p.product_url)}saveFavoriteUrls(current);renderShopeeOffers()});
   const queueBtn=document.createElement('button');queueBtn.type='button';queueBtn.className='btn2';queueBtn.textContent='＋ Adicionar à fila';queueBtn.addEventListener('click',()=>addOfferToQueue(p));
-  offerActions.append(favorite,choose,queueBtn);
+  offerActions.append(categorySelect,saveOffer,favorite,choose,queueBtn);
   if(p.affiliate_url){
    const copyLink=document.createElement('button');copyLink.type='button';copyLink.className='btn2';copyLink.textContent='Copiar link de afiliado';
    copyLink.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.affiliate_url);$('formMsg').textContent='Link de afiliado copiado.'}catch(_){$('formMsg').textContent='Não foi possível copiar automaticamente. Selecione a oferta para copiar o link no cadastro.'}});
