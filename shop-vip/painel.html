@@ -132,7 +132,7 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
   const total=(results[3].data||[]).reduce((n,p)=>n+Number(p.commission_confirmed||0),0);
   document.getElementById("dashCommission").textContent=total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const box=document.getElementById("dashCategories"); box.replaceChildren();
-  (results[4].data||[]).forEach(cat=>{const row=document.createElement("div");row.className="category";const name=document.createElement("span");name.textContent=cat.name;const badge=document.createElement("span");badge.className="tag wait";badge.textContent="Aprovação manual";row.append(name,badge);box.append(row)});
+  (results[4].data||[]).forEach(cat=>{const row=document.createElement("div");row.className="category";const name=document.createElement("span");name.textContent=cat.name;const badge=document.createElement("span");badge.className=cat.publication_mode==="auto"?"tag":"tag wait";badge.textContent=cat.publication_mode==="auto"?"Automática após validação":"Aprovação manual";row.append(name,badge);box.append(row)});
   if(!results[4].data||!results[4].data.length) box.textContent="Nenhuma categoria ativa cadastrada.";
   document.getElementById("dashActivityStatus").textContent=(results[5].count||0)+" registros";
   status.textContent="● Banco conectado — dados reais";
