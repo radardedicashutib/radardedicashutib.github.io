@@ -201,7 +201,8 @@ $('productForm').addEventListener('submit',async e=>{
  }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
  finally{$('save').disabled=false}
 });
-function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const rules=[['aparelhos-celulares',['celular','smartphone','iphone','samsung galaxy','redmi','xiaomi','motorola']],['caixas-de-som',['caixa de som','speaker','soundbar','alto-falante']],['tudo-para-seu-carro',['carro','automotivo','veicular','carregador automotivo','camera veicular','tapete automotivo']],['pet',['pet','cachorro','cão','gato','arranhador','coleira','comedouro','cama pet']],['infantil',['infantil','bebe','criança','brinquedo','fralda','mamadeira']],['sandalias-e-tenis',['tenis','tênis','sandalia','chinelo','sapato','sapatilha']],['relogios',['relogio','smartwatch','pulseira inteligente']],['moda-masculina',['masculino','homem','bermuda masculina','camiseta masculina']],['moda-feminina',['feminino','mulher','vestido','blusa feminina','bolsa feminina']],['eletronicos',['fone','headset','mouse','teclado','monitor','camera','tablet','notebook','computador','eletronico']],['casa',['cozinha','casa','organizador','panela','ventilador','luminaria','limpeza','decoracao','ferramenta']]];for(const [slug,words] of rules){if(words.some(w=>t.includes(w.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()))){const found=categories.find(x=>x.slug===slug);if(found)return found}}return null}\nfunction renderShopeeOffers(){
+function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const rules=[['aparelhos-celulares',['celular','smartphone','iphone','samsung galaxy','redmi','xiaomi','motorola']],['caixas-de-som',['caixa de som','speaker','soundbar','alto-falante']],['tudo-para-seu-carro',['carro','automotivo','veicular','carregador automotivo','camera veicular','tapete automotivo']],['pet',['pet','cachorro','cão','gato','arranhador','coleira','comedouro','cama pet']],['infantil',['infantil','bebe','criança','brinquedo','fralda','mamadeira']],['sandalias-e-tenis',['tenis','tênis','sandalia','chinelo','sapato','sapatilha']],['relogios',['relogio','smartwatch','pulseira inteligente']],['moda-masculina',['masculino','homem','bermuda masculina','camiseta masculina']],['moda-feminina',['feminino','mulher','vestido','blusa feminina','bolsa feminina']],['eletronicos',['fone','headset','mouse','teclado','monitor','camera','tablet','notebook','computador','eletronico']],['casa',['cozinha','casa','organizador','panela','ventilador','luminaria','limpeza','decoracao','ferramenta']]];for(const [slug,words] of rules){if(words.some(w=>t.includes(w.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()))){const found=categories.find(x=>x.slug===slug);if(found)return found}}return null}\nfunction normalizeOfferUrl(value){try{const u=new URL(value);if(u.protocol!=='https:')return '';u.hash='';u.search='';return u.href.replace(/\\/+$/,'').toLowerCase()}catch(_){return ''}}
+function renderShopeeOffers(){
  const favorites=getFavoriteUrls();
  const products=lastShopeeOffers.filter(p=>!showFavoritesOnly||favorites.has(p.product_url));
  const sort=$('offerSort')?.value||'commission';
@@ -250,9 +251,12 @@ function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').
    if(!affiliateUrl){$('formMsg').textContent='Esta oferta não possui link de afiliado válido e não pode ser cadastrada.';return}
    saveOffer.disabled=true;saveOffer.textContent='Salvando...';
    try{
-    const {data:existing,error:findError}=await db.from('products').select('id').eq('affiliate_url',affiliateUrl).limit(1);
-    if(findError)throw findError;
-    if(existing?.length){$('formMsg').textContent='Esta oferta já está cadastrada. Confira o Banco de ofertas.';saveOffer.textContent='Já cadastrada';return}
+    const {data:existingAffiliate,error:affiliateError}=await db.from('products').select('id').eq('affiliate_url',affiliateUrl).limit(1);
+    if(affiliateError)throw affiliateError;
+    if(existingAffiliate?.length){$('formMsg').textContent='Esta oferta já está cadastrada pelo link de afiliado. Confira o Banco de ofertas.';saveOffer.disabled=false;saveOffer.textContent='Já cadastrada';return}
+    const {data:existingSource,error:sourceError}=await db.from('products').select('id').eq('source_url',sourceUrl).limit(1);
+    if(sourceError)throw sourceError;
+    if(existingSource?.length){$('formMsg').textContent='Este produto já está cadastrado pelo link original. Evitei criar uma segunda oferta.';saveOffer.disabled=false;saveOffer.textContent='Já cadastrada';return}
     const payload={title:p.title||'Produto Shopee',category_id:categorySelect.value,source_platform:'shopee',source_url:sourceUrl,affiliate_url:affiliateUrl,image_url:imageUrl,current_price:Number(p.price),previous_price:(Number(p.discount_rate)>0&&Number(p.discount_rate)<100)?Number((Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2)):null,commission_estimated:Number(p.commission_value)>0?Number(p.commission_value):null,description:[p.sales?'Vendas informadas pela Shopee: '+p.sales:null,p.rating?'Avaliação informada pela Shopee: '+p.rating:null].filter(Boolean).join(' • ')||null,status:'draft'};
     const {error}=await db.from('products').insert(payload);if(error)throw error;
     saveOffer.textContent='Salvo ✓';$('formMsg').textContent='Oferta salva como rascunho em '+(categories.find(x=>x.id===categorySelect.value)?.name||'categoria escolhida')+'. Revise na Central de Aprovações antes de divulgar.';await loadProducts();
@@ -279,8 +283,17 @@ async function searchShopeeOffers(){
  try{
   const {data,error}=await db.functions.invoke('search-offers',{body:{keyword}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  lastShopeeOffers=Array.isArray(data?.products)?data.products:[];
+  const rawOffers=Array.isArray(data?.products)?data.products:[];
+  const seen=new Set();
+  lastShopeeOffers=rawOffers.filter(p=>{
+   const key=normalizeOfferUrl(p.product_url)||normalizeOfferUrl(p.affiliate_url);
+   if(!key)return true;
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  });
+  const removed=rawOffers.length-lastShopeeOffers.length;
   renderShopeeOffers();
+  if(removed>0)$('offerCount').textContent+=' '+removed+' repetida(s) removida(s) desta busca.';
  }catch(err){lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
  finally{btn.disabled=false}
 }
