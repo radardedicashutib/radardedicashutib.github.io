@@ -47,13 +47,19 @@ async function saveGroups(){
   const catRows=categories.map(([slug,name])=>({slug,name,publication_mode:slug==="ofertas-sex-shop"?"manual":"auto",active:true}));
   const {data:cats,error:catErr}=await db.from("offer_categories").upsert(catRows,{onConflict:"slug"}).select("id,slug");
   if(catErr)throw catErr;
-  const ids=Object.fromEntries(cats.map(c=>[c.slug,c.id]));
+  const ids=Object.fromEntries((cats||[]).map(c=>[c.slug,c.id]));
+  if(categories.some(([slug])=>!ids[slug]))throw new Error("O banco não retornou todas as 10 categorias. Nenhum grupo foi salvo.");
+  const categoryIds=categories.map(([slug])=>ids[slug]);
+  const {data:existingGroups,error:groupsErr}=await db.from("whatsapp_groups").select("id,category_id").in("category_id",categoryIds);
+  if(groupsErr)throw groupsErr;
+  const existingByCategory=new Map();
+  (existingGroups||[]).forEach(group=>{const list=existingByCategory.get(group.category_id)||[];list.push(group);existingByCategory.set(group.category_id,list)});
+  if([...existingByCategory.values()].some(list=>list.length>1))throw new Error("Há mais de um grupo cadastrado para uma categoria. Nenhum grupo foi alterado; revise os duplicados antes de salvar novamente.");
   for(const [slug,name,emoji,invite] of groups){
    const category_id=ids[slug];if(!category_id)throw new Error("Categoria não retornada: "+slug);
-   const {data:existing,error:findErr}=await db.from("whatsapp_groups").select("id").eq("external_group_ref",invite).limit(1);
-   if(findErr)throw findErr;
+   const existing=existingByCategory.get(category_id)||[];
    const payload={category_id,name,external_group_ref:invite,connection_status:"disconnected",active:true};
-   const result=existing&&existing.length?await db.from("whatsapp_groups").update(payload).eq("id",existing[0].id):await db.from("whatsapp_groups").insert(payload);
+   const result=existing.length?await db.from("whatsapp_groups").update(payload).eq("id",existing[0].id):await db.from("whatsapp_groups").insert(payload);
    if(result.error)throw result.error;
    $("db-"+slug).textContent="Salvo";
    $("db-"+slug).style.color="var(--green)";
