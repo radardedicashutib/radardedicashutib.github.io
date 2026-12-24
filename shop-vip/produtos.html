@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. O robô encontra os produtos e prepara os dados da oferta. Escolha a categoria e salve para revisão; você não precisa montar o texto manualmente.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. O robô encontra os produtos e prepara os dados da oferta. Escolha a categoria e salve para revisão; você não precisa montar o texto manualmente.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="best">Melhor oportunidade (comissão, vendas, nota e desconto)</option><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="shopee" selected>Shopee</option></select><span class="hint">Fonte habilitada nesta etapa: somente Shopee.</span></div>
@@ -206,6 +206,13 @@ function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').
  const products=lastShopeeOffers.filter(p=>!showFavoritesOnly||favorites.has(p.product_url));
  const sort=$('offerSort')?.value||'commission';
  products.sort((a,b)=>{
+  if(sort==='best'){
+   const metrics=['commission_rate','sales','rating','discount_rate'];
+   const weights={commission_rate:.35,sales:.30,rating:.25,discount_rate:.10};
+   const max=Object.fromEntries(metrics.map(k=>[k,Math.max(0,...products.map(p=>Number(p[k])||0))]));
+   const score=p=>metrics.reduce((total,k)=>total+(max[k]>0?Math.max(0,Number(p[k])||0)/max[k]:0)*weights[k],0);
+   return score(b)-score(a);
+  }
   const value=p=>sort==='sales'?Number(p.sales)||0:sort==='rating'?Number(p.rating)||0:sort==='price'?(Number(p.price)||Infinity):(Number(p.commission_rate)||0);
   return sort==='price'?value(a)-value(b):value(b)-value(a);
  });
