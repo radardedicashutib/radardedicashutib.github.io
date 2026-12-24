@@ -14,7 +14,7 @@
 <button class="btn" id="save" type="submit">Registrar consentimento</button></form>
 <div class="notice">Privacidade: não registre telefone, e-mail ou outros dados neste formulário. O convite do WhatsApp deve ser enviado/aberto pela própria pessoa. Este cadastro não adiciona ninguém a grupos e não dispara mensagens.</div></section>
 <section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Interesse por categoria</h3><small>Distribuição dos até 100 registros mais recentes carregados.</small></div><span class="tag">Visão geral</span></div><div id="categoryStats" class="list" style="margin-top:12px"><div class="empty">Carregando categorias...</div></div></section>
-<section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Cliques nos convites do WhatsApp</h3><small>Cliques registrados na página pública por categoria. Não representa entradas confirmadas nos grupos.</small></div><span class="tag">Métrica pública</span></div><div id="inviteStats" class="list" style="margin-top:12px"><div class="empty">Carregando cliques...</div></div></section>
+<section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Cliques nos convites do WhatsApp</h3><small>Cliques registrados na página pública por categoria. Não representa entradas confirmadas nos grupos.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">Métrica pública</span><button class="btn2" id="exportClicks" type="button">↓ Exportar CSV</button></div></div><div id="inviteStats" class="list" style="margin-top:12px"><div class="empty">Carregando cliques...</div></div></section>
 <section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Evolução dos cliques</h3><small>Cliques por dia nos últimos 7 dias.</small></div><span class="tag">Últimos 7 dias</span></div><div id="dailySummary" class="item" style="margin-top:14px"><b>Resumo dos últimos 7 dias</b><small>Calculando total de cliques...</small></div><div id="dailyStats" class="trend" style="margin-top:14px"><div class="empty">Carregando evolução...</div></div></section>
 <section class="card"><div class="top"><div><h3>Interessados recentes</h3><small>Somente registros existentes no banco de dados.</small></div><button class="btn2" id="refresh" type="button">↻ Atualizar</button></div><div class="msg" id="msg">Validando sessão...</div><div class="list" id="leads"><div class="empty">Carregando...</div></div></section></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-guard.js"></script>
@@ -90,6 +90,21 @@ async function loadDailyStats(){
 
 async function optOut(id,btn){if(!confirm('Confirmar descadastro deste interessado?'))return;btn.disabled=true;const {error}=await db.from('members').update({consent_status:'opted_out',opted_out_at:new Date().toISOString()}).eq('id',id);if(error){btn.disabled=false;$('msg').textContent='Falha ao descadastrar: '+error.message;return}$('msg').textContent='Descadastro registrado.';await load()}
 $('leadForm').addEventListener('submit',async e=>{e.preventDefault();if(!$('consent').checked){$('msg').textContent='Confirme a autorização antes de registrar.';return}const category=categories.find(c=>c.id===$('category').value);if(!category){$('msg').textContent='Selecione uma categoria válida.';return}const btn=$('save');btn.disabled=true;$('msg').textContent='Registrando...';const {error}=await db.from('members').insert({display_name:$('name').value.trim()||null,category_id:category.id,consent_status:'opted_in',consent_recorded_at:new Date().toISOString(),consent_purpose:'Direcionamento voluntário para grupo de ofertas escolhido',consent_version:'captador-vip-v1',consent_source:$('source').value.trim()||'Cadastro administrativo'});btn.disabled=false;if(error){$('msg').textContent='Não foi possível registrar. Verifique se a migração 004 do Captador VIP foi aplicada no Supabase. Detalhe: '+error.message;return}$('leadForm').reset();$('msg').textContent='Consentimento registrado com sucesso.';await load()});
+
+$('exportClicks').addEventListener('click',async()=>{
+ const btn=$('exportClicks');btn.disabled=true;btn.textContent='Preparando...';
+ try{
+  const {data,error}=await db.rpc('robo_group_invite_stats');if(error)throw error;
+  const rows=data||[];
+  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='Categoria,Total de cliques,Último clique\\r\\n'+rows.map(x=>[quote(x.category_name),Number(x.click_count)||0,quote(x.last_click?new Date(x.last_click).toLocaleString('pt-BR'):'')].join(',')).join('\\r\\n');
+  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-cliques-whatsapp.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('msg').textContent='Relatório de cliques exportado. O arquivo contém somente totais por categoria.';
+ }catch(e){$('msg').textContent='Não foi possível exportar as métricas: '+(e.message||'erro desconhecido');}
+ finally{btn.disabled=false;btn.textContent='↓ Exportar CSV';}
+});
+
 $('refresh').addEventListener('click',()=>load().catch(e=>$('msg').textContent=e.message||'Falha ao atualizar.'));
 $('copyInvite').addEventListener('click',async()=>{const url=new URL('convide.html',location.href).href;try{await navigator.clipboard.writeText(url);$('msg').textContent='Link da página pública copiado. Você pode compartilhar nas redes sociais.';$('copyInvite').textContent='Link copiado!'}catch(_){$('msg').textContent='Copie este endereço para compartilhar: '+url}});
 start().catch(e=>$('msg').textContent=e.message||'Falha ao iniciar Captador VIP.');
