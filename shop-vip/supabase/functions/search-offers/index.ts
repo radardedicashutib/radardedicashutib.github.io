@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
           pageInfo { page limit hasNextPage }
         }
       }`;
-    const payload = JSON.stringify({query,variables:{keyword,listType:1,sortType:2,page:1,limit:20}});
+    const payload = JSON.stringify({query,variables:{keyword,listType:0,sortType:1,page:1,limit:20}});
     const timestamp = Math.floor(Date.now()/1000);
     const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(appId+timestamp+payload+secret));
     const signature = Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
