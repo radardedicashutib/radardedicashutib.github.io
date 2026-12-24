@@ -2,6 +2,11 @@
 -- Registra somente categoria e horário; não coleta telefone, IP ou identidade.
 begin;
 
+insert into public.offer_categories (slug, name, publication_mode) values
+  ('beleza-e-cuidados','Beleza e Cuidados','auto'),
+  ('achadinhos-imperdiveis','Achadinhos Imperdíveis','auto')
+on conflict (slug) do nothing;
+
 create table if not exists public.group_invite_clicks (
   id bigint generated always as identity primary key,
   category_id uuid not null references public.offer_categories(id) on delete cascade,
