@@ -38,7 +38,7 @@ async function load(){
 }
 function prepareOfferMessage(p){
  const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
- const current=Number(p.current_price),previous=Number(p.previous_price),commission=Number(p.commission_estimated);
+ const current=Number(p.current_price),previous=Number(p.previous_price);
  const lines=['🔥 ACHADINHO DO ROBO GE OFERTAS!','',p.title||'Oferta especial'];
  if(p.description)lines.push('',p.description);
  if(current>0)lines.push('','💰 Hoje: '+brl(current));
@@ -46,7 +46,6 @@ function prepareOfferMessage(p){
   const discount=Math.round((1-current/previous)*100);
   lines.push('🏷️ Cerca de '+discount+'% abaixo do preço anterior estimado.');
  }
- if(commission>0)lines.push('💼 Comissão estimada: '+brl(commission));
  lines.push('','🛒 GARANTA AQUI: '+(p.affiliate_url||''),'','⚠️ Preço e disponibilidade podem mudar. Confira as condições na página da Shopee.');
  return lines.join('\n');
 }\nfunction renderProducts(){
