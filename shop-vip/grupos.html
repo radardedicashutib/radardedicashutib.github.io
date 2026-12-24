@@ -34,6 +34,7 @@ async function init(){
 async function saveGroups(){
  if(!ready||!db){$("msg").textContent="Aguarde a validação da sessão administrativa.";return}
  const btn=$("save");btn.disabled=true;$("msg").textContent="Validando os 10 grupos...";
+ let savedCount=0;
  try{
   const categorySlugs=categories.map(([slug])=>slug);
   const groupSlugs=groups.map(([slug])=>slug);
@@ -61,11 +62,12 @@ async function saveGroups(){
    const payload={category_id,name,external_group_ref:invite,connection_status:"disconnected",active:true};
    const result=existing.length?await db.from("whatsapp_groups").update(payload).eq("id",existing[0].id):await db.from("whatsapp_groups").insert(payload);
    if(result.error)throw result.error;
+   savedCount++;
    $("db-"+slug).textContent="Salvo";
    $("db-"+slug).style.color="var(--green)";
   }
   $("msg").textContent="Concluído: 10 grupos e categorias registrados no banco. Envio automático permanece desativado.";
- }catch(e){$("msg").textContent="Não foi possível concluir o cadastro: "+(e.message||"erro desconhecido")+". Confira as permissões/tabelas no Supabase.";btn.disabled=false;return}
+ }catch(e){$("msg").textContent="Cadastro interrompido: "+savedCount+" de 10 grupos foram salvos. "+(e.message||"Erro desconhecido")+". Corrija o problema e tente novamente; os grupos existentes serão atualizados sem criar duplicados.";btn.disabled=false;return}
  btn.textContent="10 grupos salvos";btn.disabled=true;
 }
 $("save").addEventListener("click",saveGroups);
