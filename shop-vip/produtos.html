@@ -201,7 +201,7 @@ $('productForm').addEventListener('submit',async e=>{
  }catch(err){$('formMsg').textContent=err.message||'Não foi possível salvar o rascunho.'}
  finally{$('save').disabled=false}
 });
-function renderShopeeOffers(){
+function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const rules=[['aparelhos-celulares',['celular','smartphone','iphone','samsung galaxy','redmi','xiaomi','motorola']],['caixas-de-som',['caixa de som','speaker','soundbar','alto-falante']],['tudo-para-seu-carro',['carro','automotivo','veicular','carregador automotivo','camera veicular','tapete automotivo']],['pet',['pet','cachorro','cão','gato','arranhador','coleira','comedouro','cama pet']],['infantil',['infantil','bebe','criança','brinquedo','fralda','mamadeira']],['sandalias-e-tenis',['tenis','tênis','sandalia','chinelo','sapato','sapatilha']],['relogios',['relogio','smartwatch','pulseira inteligente']],['moda-masculina',['masculino','homem','bermuda masculina','camiseta masculina']],['moda-feminina',['feminino','mulher','vestido','blusa feminina','bolsa feminina']],['eletronicos',['fone','headset','mouse','teclado','monitor','camera','tablet','notebook','computador','eletronico']],['casa',['cozinha','casa','organizador','panela','ventilador','luminaria','limpeza','decoracao','ferramenta']]];for(const [slug,words] of rules){if(words.some(w=>t.includes(w.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()))){const found=categories.find(x=>x.slug===slug);if(found)return found}}return null}\nfunction renderShopeeOffers(){
  const favorites=getFavoriteUrls();
  const products=lastShopeeOffers.filter(p=>!showFavoritesOnly||favorites.has(p.product_url));
  const sort=$('offerSort')?.value||'commission';
@@ -232,9 +232,10 @@ function renderShopeeOffers(){
   const categorySelect=document.createElement('select');categorySelect.style.cssText='min-width:150px;max-width:100%;padding:9px;border-radius:9px;background:#0b132b;color:var(--white);border:1px solid var(--line)';
   const categoryPlaceholder=document.createElement('option');categoryPlaceholder.value='';categoryPlaceholder.textContent='Escolha a categoria';categorySelect.append(categoryPlaceholder);
   categories.forEach(cat=>{const option=document.createElement('option');option.value=cat.id;option.textContent=cat.name;categorySelect.append(option)});
+  const suggestedCategory=suggestOfferCategory(p.title);if(suggestedCategory){categorySelect.value=suggestedCategory.id;categorySelect.title='Categoria sugerida automaticamente pelo robô. Confira antes de salvar.';categorySelect.setAttribute('aria-label','Categoria sugerida pelo robô: '+suggestedCategory.name);}
   const saveOffer=document.createElement('button');saveOffer.type='button';saveOffer.className='btn';saveOffer.textContent='Salvar como rascunho';
   saveOffer.addEventListener('click',async()=>{
-   if(!categorySelect.value){$('formMsg').textContent='Escolha a categoria desta oferta antes de salvar.';categorySelect.focus();return}
+   if(!categorySelect.value){$('formMsg').textContent='O robô não conseguiu sugerir uma categoria com segurança. Escolha a categoria correta antes de salvar.';categorySelect.focus();return}
    let sourceUrl,affiliateUrl,imageUrl;
    try{sourceUrl=safeHttps(p.product_url,'Link original');affiliateUrl=safeHttps(p.affiliate_url,'Link de afiliado');imageUrl=p.image_url?safeHttps(p.image_url,'Imagem'):null}catch(error){$('formMsg').textContent=error.message;return}
    if(!sourceUrl){$('formMsg').textContent='Esta oferta não possui link original HTTPS. O robô precisa desse endereço para preparar uma oferta válida.';return}
