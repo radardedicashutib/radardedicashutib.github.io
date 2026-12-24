@@ -218,7 +218,7 @@ function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').
   const info=document.createElement('div');info.style.flex='1';
   const name=document.createElement('strong');name.textContent=p.title||'Produto sem nome';name.style.display='block';
   const price=document.createElement('div');price.style.cssText='color:var(--gold);margin:5px 0';price.textContent=p.price?'Preço: '+money(p.price):'Preço não informado';
-  const commission=document.createElement('small');const meta=[];if(p.commission_rate!=null)meta.push('Comissão retornada: '+p.commission_rate);if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
+  const commission=document.createElement('small');const meta=[];if(p.discount_rate!=null&&Number(p.discount_rate)>0)meta.push('Desconto informado: '+Number(p.discount_rate).toLocaleString('pt-BR')+'%');if(p.commission_rate!=null)meta.push('Taxa de comissão: '+Number(p.commission_rate).toLocaleString('pt-BR')+'%');if(Number(p.commission_value)>0)meta.push('Comissão estimada: '+money(p.commission_value));if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
   const choose=document.createElement('button');choose.type='button';choose.textContent='Usar esta oferta';choose.style.marginTop='7px';
   choose.addEventListener('click',()=>{
    $('title').value=p.title||'';$('price').value=p.price?Number(p.price).toFixed(2):'';
@@ -246,7 +246,7 @@ function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').
     const {data:existing,error:findError}=await db.from('products').select('id').eq('affiliate_url',affiliateUrl).limit(1);
     if(findError)throw findError;
     if(existing?.length){$('formMsg').textContent='Esta oferta já está cadastrada. Confira o Banco de ofertas.';saveOffer.textContent='Já cadastrada';return}
-    const payload={title:p.title||'Produto Shopee',category_id:categorySelect.value,source_platform:'shopee',source_url:sourceUrl,affiliate_url:affiliateUrl,image_url:imageUrl,current_price:Number(p.price)>0?Number(p.price):null,commission_estimated:Number(p.commission_value)>0?Number(p.commission_value):null,description:null,status:'draft'};
+    const payload={title:p.title||'Produto Shopee',category_id:categorySelect.value,source_platform:'shopee',source_url:sourceUrl,affiliate_url:affiliateUrl,image_url:imageUrl,current_price:Number(p.price),previous_price:(Number(p.discount_rate)>0&&Number(p.discount_rate)<100)?Number((Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2)):null,commission_estimated:Number(p.commission_value)>0?Number(p.commission_value):null,description:[p.sales?'Vendas informadas pela Shopee: '+p.sales:null,p.rating?'Avaliação informada pela Shopee: '+p.rating:null].filter(Boolean).join(' • ')||null,status:'draft'};
     const {error}=await db.from('products').insert(payload);if(error)throw error;
     saveOffer.textContent='Salvo ✓';$('formMsg').textContent='Oferta salva como rascunho em '+(categories.find(x=>x.id===categorySelect.value)?.name||'categoria escolhida')+'. Revise na Central de Aprovações antes de divulgar.';await loadProducts();
    }catch(error){saveOffer.disabled=false;saveOffer.textContent='Salvar como rascunho';$('formMsg').textContent='Não foi possível salvar: '+(error.message||'erro desconhecido')}
