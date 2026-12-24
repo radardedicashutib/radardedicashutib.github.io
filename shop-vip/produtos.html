@@ -294,7 +294,6 @@ async function searchShopeeOffers(){
   btn.textContent='Buscando...';
   status.textContent='Consultando o catálogo de afiliados da Shopee. Aguarde...';
   $('offerResults').textContent='Aguardando resposta da Shopee...';
- try{
   const invokePromise=db.functions.invoke('search-offers',{body:{keyword}});const timedPromise=new Promise((_,reject)=>setTimeout(()=>reject(new Error('A Shopee demorou para responder. Aguarde alguns segundos e tente novamente; o botão será liberado automaticamente.')),45000));const {data,error}=await Promise.race([invokePromise,timedPromise]);
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const rawOffers=Array.isArray(data?.products)?data.products:[];
