@@ -104,6 +104,15 @@ async function loadDailyStats(){
   const title=document.createElement('b');title.textContent=total+' clique(s) nos últimos 7 dias';
   const detail=document.createElement('small');detail.textContent=total===0?'Ainda não houve cliques neste período.':best.count+' clique(s) no melhor dia: '+best.label+'.';
   summary.append(title,detail);
+  const insights=$('promoInsights');
+  const oldDay=insights.querySelector('[data-daily-insight]');
+  if(oldDay)oldDay.remove();
+  if(total>0){
+   const insight=document.createElement('div');insight.className='item';insight.dataset.dailyInsight='true';
+   const heading=document.createElement('b');heading.textContent='Dia com mais interesse';
+   const body=document.createElement('small');body.textContent='Nesta janela de 7 dias, '+best.label+' teve '+best.count+' clique(s). Considere testar uma nova divulgação nesse dia e compare os resultados; uma semana isolada não confirma um padrão.';
+   insight.append(heading,body);insights.append(insight);
+  }
   days.forEach(x=>{const row=document.createElement('div');row.className='trendrow';const day=document.createElement('span');day.className='trendday';day.textContent=x.label;const track=document.createElement('div');track.className='trendtrack';const fill=document.createElement('div');fill.className='trendfill';fill.style.width=(x.count/max*100)+'%';track.append(fill);const value=document.createElement('span');value.className='trendvalue';value.textContent=x.count;row.append(day,track,value);target.append(row)});
  }catch(e){target.innerHTML='<div class="empty">Evolução diária disponível após aplicar a migração 007 no Supabase.</div>';}
 }
