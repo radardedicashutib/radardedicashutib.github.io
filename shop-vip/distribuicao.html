@@ -7,6 +7,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
 <main><div class="eyebrow">OFERTAS APROVADAS • DESTINOS • CONTROLE</div><h1>Preparar Distribuição</h1><p>O robô prepara a mensagem da oferta aprovada. Você só escolhe o grupo no WhatsApp e confirma o compartilhamento.</p>
 <div class="grid"><div class="card stat"><small>Ofertas aprovadas</small><strong id="approved">—</strong></div><div class="card stat"><small>Tarefas pausadas</small><strong id="paused">—</strong></div><div class="card stat"><small>Grupos cadastrados</small><strong id="groups">—</strong></div></div>
 <div class="actions"><button class="btn ghost" id="refresh">↻ Atualizar</button></div><div class="msg" id="msg" role="status" aria-live="polite">Carregando...</div>
+<section class="card" id="messagePreview" style="margin-bottom:14px"><b>Prévia da mensagem preparada</b><p>Escolha uma oferta abaixo para revisar o texto antes de abrir o WhatsApp.</p><textarea id="preparedText" class="select" style="min-height:150px;resize:vertical" placeholder="A mensagem da oferta aparecerá aqui para revisão." aria-label="Mensagem promocional preparada"></textarea><div class="actions"><button class="btn ghost" id="copyPrepared" type="button" disabled>Copiar mensagem</button><button class="btn" id="openPrepared" type="button" disabled>Abrir WhatsApp</button></div></section>
 <section class="card"><b>Ofertas prontas para compartilhar</b><p>A mensagem é montada com os dados cadastrados e o link de afiliado. O envio continua manual: você escolhe o grupo e confirma.</p><div class="list" id="products"><div class="empty">Consultando...</div></div></section>
 <section class="card" style="margin-top:14px"><b>Histórico e controle das tarefas</b><p>Consulte tarefas por produto, grupo e situação. Tarefas pausadas podem ser canceladas; nenhuma tarefa é enviada automaticamente.</p><div class="filters"><input id="jobSearch" type="search" placeholder="Buscar produto ou grupo..." aria-label="Buscar produto ou grupo"><select id="jobStatus" aria-label="Filtrar por situação"><option value="all">Todas as situações</option><option value="paused">Pausadas</option><option value="queued">Na fila</option><option value="running">Em execução</option><option value="sent">Enviadas</option><option value="failed">Falhas</option><option value="cancelled">Canceladas</option></select></div><div class="list" id="jobs"><div class="empty">Consultando...</div></div></section>
 <div class="note">🔒 Modo seguro: o botão cria somente registros em publication_jobs com status “paused”. Não agenda envio, não inicia robô, não conecta ao WhatsApp e não publica nada. A ativação futura exigirá integração oficial, credenciais protegidas e autorização explícita.</div></main>
@@ -47,7 +48,7 @@ function prepareOfferMessage(p){
  }
  if(commission>0)lines.push('💼 Comissão estimada: '+brl(commission));
  lines.push('','🛒 GARANTA AQUI: '+(p.affiliate_url||''),'','⚠️ Preço e disponibilidade podem mudar. Confira as condições na página da Shopee.');
- return lines.join('\\n');
+ return lines.join('\n');
 }\nfunction renderProducts(){
  $('products').replaceChildren();if(!products.length){$('products').innerHTML='<div class="empty">Nenhuma oferta aprovada disponível. Aprove primeiro uma oferta na Central de Aprovações.</div>';return}
  products.forEach(p=>{
@@ -68,7 +69,7 @@ function prepareOfferMessage(p){
    const {error}=await db.from('publication_jobs').insert({product_id:p.id,group_id:group.id,approval_id:ap?.id||null,status:'paused'});
    action.disabled=false;if(error){$('msg').textContent='Não foi possível preparar a tarefa: '+error.message;return}
    $('msg').textContent='Tarefa pausada criada. Nenhuma mensagem foi enviada.';await load();
-  });const share=document.createElement('button');share.className='btn ghost';share.textContent='Preparar oferta para compartilhar';share.disabled=!p.affiliate_url;share.title=p.affiliate_url?'O robô monta a mensagem e abre o WhatsApp para você escolher o grupo.':'Oferta sem link de afiliado';share.addEventListener('click',()=>{if(!p.affiliate_url){$('msg').textContent='Esta oferta ainda precisa de um link de afiliado.';return}window.open('https://wa.me/?text='+encodeURIComponent(prepareOfferMessage(p)),'_blank','noopener,noreferrer');$('msg').textContent='Oferta preparada pelo robô. No WhatsApp, escolha o grupo e confirme o compartilhamento.'});const shareActions=document.createElement('div');shareActions.className='actions';shareActions.append(share);el.append(select,action,shareActions);$('products').append(el);
+  });const share=document.createElement('button');share.className='btn ghost';share.textContent='Preparar oferta para compartilhar';share.disabled=!p.affiliate_url;share.title=p.affiliate_url?'O robô monta a mensagem e abre o WhatsApp para você escolher o grupo.':'Oferta sem link de afiliado';share.addEventListener('click',()=>{if(!p.affiliate_url){$('msg').textContent='Esta oferta ainda precisa de um link de afiliado.';return}$('preparedText').value=prepareOfferMessage(p);$('copyPrepared').disabled=false;$('openPrepared').disabled=false;$('msg').textContent='Mensagem preparada. Revise o texto acima; depois copie ou abra o WhatsApp para escolher o grupo e confirmar.';$('messagePreview').scrollIntoView({behavior:'smooth',block:'start'});});const shareActions=document.createElement('div');shareActions.className='actions';shareActions.append(share);el.append(select,action,shareActions);$('products').append(el);
  });
 }
 function renderJobs(){
@@ -88,5 +89,7 @@ function renderJobs(){
 $('refresh').addEventListener('click',()=>load().catch(e=>$('msg').textContent=e.message||'Falha ao atualizar.'));
 $('jobSearch').addEventListener('input',renderJobs);
 $('jobStatus').addEventListener('change',renderJobs);
+$('copyPrepared').addEventListener('click',async()=>{const value=$('preparedText').value.trim();if(!value)return;try{await navigator.clipboard.writeText(value);$('msg').textContent='Mensagem copiada. Você pode colar no grupo desejado.'}catch(_){$('preparedText').focus();$('preparedText').select();$('msg').textContent='Selecione o texto e use Copiar no seu aparelho.'}});
+$('openPrepared').addEventListener('click',()=>{const value=$('preparedText').value.trim();if(!value){$('msg').textContent='Prepare uma oferta antes de abrir o WhatsApp.';return}window.open('https://wa.me/?text='+encodeURIComponent(value),'_blank','noopener,noreferrer');$('msg').textContent='WhatsApp aberto com a mensagem revisada. Escolha o grupo e confirme o envio.'});
 start().catch(e=>$('msg').textContent=e.message||'Falha ao iniciar distribuição.');
 </script></body></html>
