@@ -14,7 +14,7 @@
 <button class="btn" id="save" type="submit">Registrar consentimento</button></form>
 <div class="notice">Privacidade: não registre telefone, e-mail ou outros dados neste formulário. O convite do WhatsApp deve ser enviado/aberto pela própria pessoa. Este cadastro não adiciona ninguém a grupos e não dispara mensagens.</div></section>
 <section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Interesse por categoria</h3><small>Distribuição dos até 100 registros mais recentes carregados.</small></div><span class="tag">Visão geral</span></div><div id="categoryStats" class="list" style="margin-top:12px"><div class="empty">Carregando categorias...</div></div></section>
-<section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Cliques nos convites do WhatsApp</h3><small>Cliques registrados na página pública por categoria. Não representa entradas confirmadas nos grupos.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">Métrica pública</span><button class="btn2" id="exportClicks" type="button">↓ Exportar CSV</button></div></div><div id="inviteStats" class="list" style="margin-top:12px"><div class="empty">Carregando cliques...</div></div></section>
+<section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Cliques nos convites do WhatsApp</h3><small>Cliques registrados na página pública por categoria. Não representa entradas confirmadas nos grupos.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">Métrica pública</span><button class="btn2" id="exportClicks" type="button">↓ Exportar CSV</button></div></div><div id="inviteSummary" class="item" style="margin-top:12px"><b>Resumo geral</b><small>Calculando cliques...</small></div><div id="inviteStats" class="list" style="margin-top:12px"><div class="empty">Carregando cliques...</div></div></section>
 <section class="card" style="margin-bottom:14px"><div class="top"><div><h3>Evolução dos cliques</h3><small>Cliques por dia nos últimos 7 dias.</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">Últimos 7 dias</span><button class="btn2" id="exportDaily" type="button">↓ Exportar evolução</button></div></div><div id="dailySummary" class="item" style="margin-top:14px"><b>Resumo dos últimos 7 dias</b><small>Calculando total de cliques...</small></div><div id="dailyStats" class="trend" style="margin-top:14px"><div class="empty">Carregando evolução...</div></div></section>
 <section class="card"><div class="top"><div><h3>Interessados recentes</h3><small>Somente registros existentes no banco de dados.</small></div><button class="btn2" id="refresh" type="button">↻ Atualizar</button></div><div class="msg" id="msg">Validando sessão...</div><div class="list" id="leads"><div class="empty">Carregando...</div></div></section></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-guard.js"></script>
@@ -64,7 +64,14 @@ async function loadInviteStats(){
   if(error)throw error;
   target.replaceChildren();
   const rows=data||[];
-  if(!rows.length){target.innerHTML='<div class="empty">Ainda não há cliques registrados.</div>';return}
+  const total=rows.reduce((sum,x)=>sum+(Number(x.click_count)||0),0);
+  const ranked=[...rows].sort((a,b)=>(Number(b.click_count)||0)-(Number(a.click_count)||0));
+  const leader=ranked.find(x=>(Number(x.click_count)||0)>0);
+  const summary=$('inviteSummary');summary.replaceChildren();
+  const title=document.createElement('b');title.textContent=total+' clique(s) registrados em '+rows.length+' categoria(s)';
+  const detail=document.createElement('small');detail.textContent=leader?'Categoria com mais cliques: '+leader.category_name+' ('+leader.click_count+').':'Ainda não há cliques registrados nos convites.';
+  summary.append(title,detail);
+  if(!rows.length){target.innerHTML='<div class="empty">Ainda não há categorias cadastradas.</div>';await loadDailyStats();return}
   rows.forEach(x=>{const el=document.createElement('div');el.className='item';const title=document.createElement('b');title.textContent=x.category_name||'Categoria';const detail=document.createElement('small');detail.textContent=(Number(x.click_count)||0)+' clique(s)'+(x.last_click?' · último em '+new Date(x.last_click).toLocaleString('pt-BR'):' · nenhum clique ainda');el.append(title,detail);target.append(el)});
   await loadDailyStats();
  }catch(e){target.innerHTML='<div class="empty">Métricas ainda não disponíveis. Verifique se as migrações 005 e 007 foram aplicadas no Supabase.</div>';}
