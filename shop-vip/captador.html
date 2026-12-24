@@ -142,8 +142,8 @@ $('exportClicks').addEventListener('click',async()=>{
   const {data,error}=await db.rpc('robo_group_invite_stats');if(error)throw error;
   const rows=[...(data||[])].sort((a,b)=>(Number(b.click_count)||0)-(Number(a.click_count)||0));
   const total=rows.reduce((sum,x)=>sum+(Number(x.click_count)||0),0);
-  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='Posição,Categoria,Total de cliques,Participação (%),Último clique\\r\\n'+rows.map((x,index)=>[index+1,quote(x.category_name),Number(x.click_count)||0,(total?((Number(x.click_count)||0)/total*100):0).toFixed(1).replace('.',','),quote(x.last_click?new Date(x.last_click).toLocaleString('pt-BR'):'')].join(',')).join('\\r\\n');
+  const cell=v=>{let value=String(v??'');if(/^[\\s]*[=+@-]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"';};
+  const csv=[['Posição','Categoria','Total de cliques','Participação (%)','Último clique'],...rows.map((x,index)=>[index+1,x.category_name,Number(x.click_count)||0,(total?((Number(x.click_count)||0)/total*100):0).toFixed(1).replace('.',','),x.last_click?new Date(x.last_click).toLocaleString('pt-BR'):''])].map(row=>row.map(cell).join(';')).join('\\r\\n');
   const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-cliques-whatsapp.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   $('msg').textContent='Relatório de cliques exportado. O arquivo contém somente totais por categoria.';
