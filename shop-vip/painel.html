@@ -71,7 +71,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
       <a class="grouptile" href="https://chat.whatsapp.com/Djd7CcPx6gF8HelNObYbk7?s=cl&amp;p=a&amp;iam=2" data-category="eletronicos" target="_blank" rel="noopener"><span>📱</span><b>Eletrônicos</b></a>
       <a class="grouptile" href="https://chat.whatsapp.com/EPYMDuLv8N44RozkrCh37U?s=cl&amp;p=a&amp;iam=2" data-category="tudo-para-seu-carro" target="_blank" rel="noopener"><span>🚗</span><b>Grupo automotivo</b></a>
       <a class="grouptile" href="https://chat.whatsapp.com/IhxWwE6lLv9Ati0sLxqBvD?s=cl&amp;p=a&amp;iam=2" data-category="pet" target="_blank" rel="noopener"><span>🐾</span><b>Mundo Pet</b></a>
-      <a class="grouptile" href="https://chat.whatsapp.com/Ep65G1pyoExLF8sN9vlQkB?s=cl&amp;p=a&amp;iam=2" data-category="ofertas-sex-shop" target="_blank" rel="noopener" onclick="return confirm('Este grupo é destinado exclusivamente a maiores de 18 anos. Você confirma que tem 18 anos ou mais?')"><span>🔥</span><b>Sex Shop · 18+</b></a>
+      <a class="grouptile" href="https://chat.whatsapp.com/Ep65G1pyoExLF8sN9vlQkB?s=cl&amp;p=a&amp;iam=2" data-category="ofertas-sex-shop" target="_blank" rel="noopener"><span>🔥</span><b>Sex Shop · 18+</b></a>
       <a class="grouptile" href="https://chat.whatsapp.com/IuBUfNi1d8S2yavZL2rprj?s=cl&amp;p=a&amp;iam=2" data-category="infantil" target="_blank" rel="noopener"><span>🧸</span><b>Infantil</b></a>
       <a class="grouptile" href="https://chat.whatsapp.com/IaWYqbtmNSrBr0lO8KtVwf?s=cl&amp;p=a&amp;iam=2" data-category="beleza-e-cuidados" target="_blank" rel="noopener"><span>💄</span><b>Beleza e cuidados</b></a>
       <a class="grouptile" href="https://chat.whatsapp.com/BV1t464yeY61FDkofX4sl4?s=cl&amp;p=a&amp;iam=2" data-category="achadinhos-imperdiveis" target="_blank" rel="noopener"><span>✨</span><b>Achadinhos</b></a>
@@ -157,9 +157,15 @@ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",(
  if(!window.supabase||!cfg.url||!cfg.anonKey)return;
  const db=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
  document.querySelectorAll('a.grouptile[data-category]').forEach(link=>{
-  link.addEventListener('click',()=>{
+  link.addEventListener('click',async(event)=>{
+   event.preventDefault();
    if(link.dataset.category==='ofertas-sex-shop'&&!confirm('Este grupo é destinado exclusivamente a maiores de 18 anos. Você confirma que tem 18 anos ou mais?'))return;
-   db.rpc('track_group_invite_click',{group_slug:link.dataset.category}).then(({error})=>{if(error)console.warn('Não foi possível registrar clique do convite:',error.message)}).catch(()=>{});
+   // Abre o WhatsApp imediatamente e mantém o painel ativo para concluir o registro.
+   window.open(link.href,'_blank','noopener,noreferrer');
+   try{
+    const {error}=await db.rpc('track_group_invite_click',{group_slug:link.dataset.category});
+    if(error)console.warn('Não foi possível registrar clique do convite:',error.message);
+   }catch(error){console.warn('Falha ao registrar clique do convite:',error);}
   });
  });
 })();
