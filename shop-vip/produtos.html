@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. O robô encontra os produtos e prepara os dados da oferta. Escolha a categoria e salve para revisão; você não precisa montar o texto manualmente.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="best">Melhor oportunidade (comissão, vendas, nota e desconto)</option><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><div id="offerSearchStatus" class="msg" role="status" aria-live="polite"></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. O robô encontra os produtos e prepara os dados da oferta. Escolha a categoria e salve para revisão; você não precisa montar o texto manualmente.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="best">Melhor oportunidade (comissão, vendas, nota e desconto)</option><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="shopee" selected>Shopee</option></select><span class="hint">Fonte habilitada nesta etapa: somente Shopee.</span></div>
@@ -281,8 +281,10 @@ function renderShopeeOffers(){
 }
 async function searchShopeeOffers(){
  const keyword=$('offerSearch').value.trim();
- if(keyword.length<2){$('formMsg').textContent='Digite pelo menos 2 caracteres para pesquisar.';return}
- const btn=$('searchOffers');btn.disabled=true;$('offerResults').textContent='Buscando ofertas na Shopee...';
+ const status=$('offerSearchStatus');
+ if(keyword.length<2){status.textContent='Digite pelo menos 2 caracteres para pesquisar.';return}
+ if(!db){status.textContent='A Central ainda está conectando ao Supabase. Atualize a página e entre novamente se o aviso continuar.';return}
+ const btn=$('searchOffers');btn.disabled=true;btn.textContent='Buscando...';status.textContent='Consultando o catálogo de afiliados da Shopee. Aguarde...';$('offerResults').textContent='Aguardando resposta da Shopee...';
  try{
   const {data,error}=await db.functions.invoke('search-offers',{body:{keyword}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
@@ -295,9 +297,13 @@ async function searchShopeeOffers(){
   });
   const removed=rawOffers.length-lastShopeeOffers.length;
   renderShopeeOffers();
+  status.textContent=lastShopeeOffers.length?'Busca concluída: '+lastShopeeOffers.length+' oferta(s) encontrada(s).':'Busca concluída, mas a Shopee não retornou ofertas para "'+keyword+'". Tente uma palavra mais específica.';
   if(removed>0)$('offerCount').textContent+=' '+removed+' repetida(s) removida(s) desta busca.';
- }catch(err){lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='Falha na busca: '+String(err?.message||'serviço indisponível').slice(0,250)}
- finally{btn.disabled=false}
+  $('offerResults').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(err){
+  lastShopeeOffers=[];$('offerCount').textContent='';$('offerResults').textContent='';
+  status.textContent='Não foi possível concluir a busca: '+String(err?.message||'serviço indisponível').slice(0,250);
+ }finally{btn.disabled=false;btn.textContent='🔎 Buscar ofertas'}
 }
 $('searchOffers').addEventListener('click',searchShopeeOffers);$('offerSort').addEventListener('change',renderShopeeOffers);$('copyAllQueue').addEventListener('click',copyAllQueue);$('copyQueueLinks').addEventListener('click',copyQueueLinks);$('clearOfferQueue').addEventListener('click',clearOfferQueue);renderOfferQueue();$('toggleFavorites').addEventListener('click',()=>{showFavoritesOnly=!showFavoritesOnly;$('toggleFavorites').textContent=showFavoritesOnly?'★ Ver todas as ofertas':'☆ Mostrar favoritas';renderShopeeOffers()});
 $('offerSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchShopeeOffers()}});
