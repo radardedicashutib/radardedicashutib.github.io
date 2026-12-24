@@ -35,11 +35,24 @@ async function load(){
  $('approved').textContent=products.length;$('paused').textContent=jobs.filter(x=>x.status==='paused').length;$('groups').textContent=groups.length;
  renderProducts();renderJobs();$('msg').textContent='Dados atualizados. Nenhum envio foi iniciado.';
 }
-function prepareOfferMessage(p){const lines=['🔥 OFERTA ENCONTRADA PELO ROBO GE OFERTAS!','',p.title||''];if(p.description)lines.push('',p.description);if(Number(p.current_price)>0)lines.push('','💰 Por apenas: '+Number(p.current_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));if(Number(p.previous_price)>Number(p.current_price))lines.push('🏷️ Preço anterior informado: '+Number(p.previous_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));if(Number(p.commission_estimated)>0)lines.push('💼 Comissão estimada: '+Number(p.commission_estimated).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));if(p.image_url)lines.push('','🖼️ Imagem do produto: '+p.image_url);lines.push('','🛒 COMPRE AQUI: '+(p.affiliate_url||''),'','Confira preço, disponibilidade e condições diretamente na Shopee.');return lines.join('\\n')}\nfunction renderProducts(){
+function prepareOfferMessage(p){
+ const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const current=Number(p.current_price),previous=Number(p.previous_price),commission=Number(p.commission_estimated);
+ const lines=['🔥 ACHADINHO DO ROBO GE OFERTAS!','',p.title||'Oferta especial'];
+ if(p.description)lines.push('',p.description);
+ if(current>0)lines.push('','💰 Hoje: '+brl(current));
+ if(previous>current&&current>0){
+  const discount=Math.round((1-current/previous)*100);
+  lines.push('🏷️ Cerca de '+discount+'% abaixo do preço anterior estimado.');
+ }
+ if(commission>0)lines.push('💼 Comissão estimada: '+brl(commission));
+ lines.push('','🛒 GARANTA AQUI: '+(p.affiliate_url||''),'','⚠️ Preço e disponibilidade podem mudar. Confira as condições na página da Shopee.');
+ return lines.join('\\n');
+}\nfunction renderProducts(){
  $('products').replaceChildren();if(!products.length){$('products').innerHTML='<div class="empty">Nenhuma oferta aprovada disponível. Aprove primeiro uma oferta na Central de Aprovações.</div>';return}
  products.forEach(p=>{
   const el=document.createElement('div');el.className='item';const row=document.createElement('div');row.className='row';const title=document.createElement('b');title.textContent=p.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=p.offer_categories?.name||'Sem categoria';row.append(title,tag);el.append(row);
-  const details=document.createElement('div');details.className='details';details.textContent='Preço: '+(p.current_price==null?'não informado':Number(p.current_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));el.append(details);
+  const details=document.createElement('div');details.className='details';const info=[];info.push('Preço: '+(p.current_price==null?'não informado':Number(p.current_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})));if(Number(p.previous_price)>Number(p.current_price)&&Number(p.current_price)>0)info.push('Preço anterior estimado: '+Number(p.previous_price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));if(Number(p.commission_estimated)>0)info.push('Comissão estimada: '+Number(p.commission_estimated).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}));details.textContent=info.join(' • ');el.append(details);
   const options=groups.filter(g=>g.active&&g.category_id===p.category_id);const select=document.createElement('select');select.className='select';select.setAttribute('aria-label','Grupo de destino para '+p.title);const first=document.createElement('option');first.value='';first.textContent='Selecione o grupo de destino';select.append(first);
   options.forEach(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name+' — '+(g.connection_status==='connected'?'Conectado':g.connection_status==='paused'?'Pausado':'Desconectado');select.append(o)});
   const action=document.createElement('button');action.className='btn';action.textContent='Preparar tarefa pausada';action.disabled=!options.length;action.addEventListener('click',async()=>{
