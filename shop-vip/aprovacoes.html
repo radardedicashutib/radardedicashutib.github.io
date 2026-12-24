@@ -65,22 +65,26 @@ async function decide(p,decision,note){
  }
  let queueMessage='';
  if(decision==='approved'){
-  const {data:groups,error:groupsError}=await db.from('whatsapp_groups').select('id,name').eq('category_id',p.category_id).eq('active',true);
-  if(groupsError)throw groupsError;
-  if(groups?.length){
-   let created=0;
-   for(const group of groups){
-    const {data:existing,error:existingError}=await db.from('publication_jobs').select('id').eq('product_id',p.id).eq('group_id',group.id).in('status',['paused','queued','running','sent']).limit(1);
-    if(existingError)throw existingError;
-    if(!existing?.length){
-     const {error:jobError}=await db.from('publication_jobs').insert({product_id:p.id,group_id:group.id,approval_id:approval.id,status:'paused'});
-     if(jobError)throw jobError;
-     created++;
+  try{
+   const {data:groups,error:groupsError}=await db.from('whatsapp_groups').select('id,name').eq('category_id',p.category_id).eq('active',true);
+   if(groupsError)throw groupsError;
+   if(groups?.length){
+    let created=0;
+    for(const group of groups){
+     const {data:existing,error:existingError}=await db.from('publication_jobs').select('id').eq('product_id',p.id).eq('group_id',group.id).in('status',['paused','queued','running','sent']).limit(1);
+     if(existingError)throw existingError;
+     if(!existing?.length){
+      const {error:jobError}=await db.from('publication_jobs').insert({product_id:p.id,group_id:group.id,approval_id:approval.id,status:'paused'});
+      if(jobError)throw jobError;
+      created++;
+     }
     }
+    queueMessage=created?' '+created+' destino(s) preparado(s) na Fila de Ofertas, todos pausados.':' A oferta já estava na fila; nenhum destino duplicado foi criado.';
+   }else{
+    queueMessage=' Não encontrei grupo ativo vinculado a esta categoria; a oferta ficou aprovada, mas sem destino na fila.';
    }
-   queueMessage=created?' '+created+' destino(s) preparado(s) na Fila de Ofertas, todos pausados.':' A oferta já estava na fila; nenhum destino duplicado foi criado.';
-  }else{
-   queueMessage=' Não encontrei grupo ativo vinculado a esta categoria; a oferta ficou aprovada, mas sem destino na fila.';
+  }catch(queueError){
+   queueMessage=' A oferta foi aprovada, mas houve falha ao preparar a fila: '+(queueError.message||'erro no banco')+'. Nenhuma mensagem foi enviada.';
   }
  }
  $('msg').textContent=decision==='approved'?'Oferta aprovada.'+queueMessage+' Nenhuma mensagem foi enviada.':'Oferta rejeitada e registrada.';
