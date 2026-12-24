@@ -33,8 +33,17 @@ async function init(){
 }
 async function saveGroups(){
  if(!ready||!db){$("msg").textContent="Aguarde a validação da sessão administrativa.";return}
- const btn=$("save");btn.disabled=true;$("msg").textContent="Salvando categorias e grupos...";
+ const btn=$("save");btn.disabled=true;$("msg").textContent="Validando os 10 grupos...";
  try{
+  const categorySlugs=categories.map(([slug])=>slug);
+  const groupSlugs=groups.map(([slug])=>slug);
+  const inviteUrls=groups.map(([,name,emoji,invite])=>invite);
+  if(new Set(categorySlugs).size!==categorySlugs.length)throw new Error("Há categorias repetidas na configuração.");
+  if(new Set(groupSlugs).size!==groupSlugs.length)throw new Error("Há grupos repetidos na configuração.");
+  if(groupSlugs.length!==categorySlugs.length||groupSlugs.some(slug=>!categorySlugs.includes(slug)))throw new Error("A lista de grupos não corresponde às categorias cadastradas.");
+  if(new Set(inviteUrls).size!==inviteUrls.length)throw new Error("Há links de convite repetidos.");
+  if(inviteUrls.some(value=>{try{const u=new URL(value);return u.protocol!=="https:"||u.hostname!=="chat.whatsapp.com"}catch(e){return true}}))throw new Error("Um convite não é um link válido do WhatsApp.");
+  $("msg").textContent="Validação concluída. Salvando categorias e grupos...";
   const catRows=categories.map(([slug,name])=>({slug,name,publication_mode:slug==="ofertas-sex-shop"?"manual":"auto",active:true}));
   const {data:cats,error:catErr}=await db.from("offer_categories").upsert(catRows,{onConflict:"slug"}).select("id,slug");
   if(catErr)throw catErr;
