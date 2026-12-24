@@ -202,6 +202,7 @@ $('productForm').addEventListener('submit',async e=>{
  finally{$('save').disabled=false}
 });
 function suggestOfferCategory(title){const t=String(title||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const rules=[['aparelhos-celulares',['celular','smartphone','iphone','samsung galaxy','redmi','xiaomi','motorola']],['caixas-de-som',['caixa de som','speaker','soundbar','alto-falante']],['tudo-para-seu-carro',['carro','automotivo','veicular','carregador automotivo','camera veicular','tapete automotivo']],['pet',['pet','cachorro','cão','gato','arranhador','coleira','comedouro','cama pet']],['infantil',['infantil','bebe','criança','brinquedo','fralda','mamadeira']],['sandalias-e-tenis',['tenis','tênis','sandalia','chinelo','sapato','sapatilha']],['relogios',['relogio','smartwatch','pulseira inteligente']],['moda-masculina',['masculino','homem','bermuda masculina','camiseta masculina']],['moda-feminina',['feminino','mulher','vestido','blusa feminina','bolsa feminina']],['eletronicos',['fone','headset','mouse','teclado','monitor','camera','tablet','notebook','computador','eletronico']],['casa',['cozinha','casa','organizador','panela','ventilador','luminaria','limpeza','decoracao','ferramenta']]];for(const [slug,words] of rules){if(words.some(w=>t.includes(w.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()))){const found=categories.find(x=>x.slug===slug);if(found)return found}}return null}\nfunction normalizeOfferUrl(value){try{const u=new URL(value);if(u.protocol!=='https:')return '';u.hash='';u.search='';return u.href.replace(/\\/+$/,'').toLowerCase()}catch(_){return ''}}
+function findCatalogDuplicate(p){const source=normalizeOfferUrl(p.product_url),affiliate=normalizeOfferUrl(p.affiliate_url);return allProducts.find(x=>(source&&normalizeOfferUrl(x.source_url)===source)||(affiliate&&normalizeOfferUrl(x.affiliate_url)===affiliate))||null}
 function renderShopeeOffers(){
  const favorites=getFavoriteUrls();
  const products=lastShopeeOffers.filter(p=>!showFavoritesOnly||favorites.has(p.product_url));
@@ -226,6 +227,7 @@ function renderShopeeOffers(){
   const info=document.createElement('div');info.style.flex='1';
   const name=document.createElement('strong');name.textContent=p.title||'Produto sem nome';name.style.display='block';
   const price=document.createElement('div');price.style.cssText='color:var(--gold);margin:5px 0';price.textContent=p.price?'Preço: '+money(p.price):'Preço não informado';
+  const duplicate=findCatalogDuplicate(p);const catalogStatus=document.createElement('div');catalogStatus.className='hint';catalogStatus.style.cssText='margin:5px 0;color:'+(duplicate?'var(--gold)':'var(--green)');catalogStatus.textContent=duplicate?'⚠ Já consta no banco: '+(duplicate.title||'oferta cadastrada'):'✓ Ainda não identificada no catálogo carregado';
   const commission=document.createElement('small');const meta=[];if(p.discount_rate!=null&&Number(p.discount_rate)>0)meta.push('Desconto informado: '+Number(p.discount_rate).toLocaleString('pt-BR')+'%');if(p.commission_rate!=null)meta.push('Taxa de comissão: '+Number(p.commission_rate).toLocaleString('pt-BR')+'%');if(Number(p.commission_value)>0)meta.push('Comissão estimada: '+money(p.commission_value));if(p.sales)meta.push('Vendas: '+Number(p.sales).toLocaleString('pt-BR'));if(p.rating)meta.push('Nota: '+p.rating);commission.textContent=meta.join(' • ');
   const choose=document.createElement('button');choose.type='button';choose.textContent='Usar esta oferta';choose.style.marginTop='7px';
   choose.addEventListener('click',()=>{
@@ -243,6 +245,7 @@ function renderShopeeOffers(){
   const suggestedCategory=suggestOfferCategory(p.title);if(suggestedCategory){categorySelect.value=suggestedCategory.id;categorySelect.title='Categoria sugerida automaticamente pelo robô. Confira antes de salvar.';categorySelect.setAttribute('aria-label','Categoria sugerida pelo robô: '+suggestedCategory.name);}
   const saveOffer=document.createElement('button');saveOffer.type='button';saveOffer.className='btn';saveOffer.textContent='Salvar como rascunho';
   saveOffer.addEventListener('click',async()=>{
+   const knownDuplicate=findCatalogDuplicate(p);if(knownDuplicate){$('formMsg').textContent='Esta oferta já aparece no catálogo: '+knownDuplicate.title+'. Não foi criado outro cadastro.';saveOffer.disabled=true;saveOffer.textContent='Já cadastrada';return}
    if(!categorySelect.value){$('formMsg').textContent='O robô não conseguiu sugerir uma categoria com segurança. Escolha a categoria correta antes de salvar.';categorySelect.focus();return}
    let sourceUrl,affiliateUrl,imageUrl;
    try{sourceUrl=safeHttps(p.product_url,'Link original');affiliateUrl=safeHttps(p.affiliate_url,'Link de afiliado');imageUrl=p.image_url?safeHttps(p.image_url,'Imagem'):null}catch(error){$('formMsg').textContent=error.message;return}
@@ -273,7 +276,7 @@ function renderShopeeOffers(){
    offerActions.append(copyLink);
   }
   if(p.product_url){const openProduct=document.createElement('button');openProduct.type='button';openProduct.className='btn2';openProduct.textContent='Ver produto';openProduct.addEventListener('click',()=>window.open(p.product_url,'_blank','noopener,noreferrer'));offerActions.append(openProduct)}
-  info.append(name,price,commission,offerActions);card.append(info);$('offerResults').append(card);
+  info.append(name,price,catalogStatus,commission,offerActions);card.append(info);$('offerResults').append(card);
  });
 }
 async function searchShopeeOffers(){
@@ -284,12 +287,11 @@ async function searchShopeeOffers(){
   const {data,error}=await db.functions.invoke('search-offers',{body:{keyword}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   const rawOffers=Array.isArray(data?.products)?data.products:[];
-  const seen=new Set();
+  const seenProducts=new Set(),seenAffiliates=new Set();
   lastShopeeOffers=rawOffers.filter(p=>{
-   const key=normalizeOfferUrl(p.product_url)||normalizeOfferUrl(p.affiliate_url);
-   if(!key)return true;
-   if(seen.has(key))return false;
-   seen.add(key);return true;
+   const productKey=normalizeOfferUrl(p.product_url),affiliateKey=normalizeOfferUrl(p.affiliate_url);
+   if((productKey&&seenProducts.has(productKey))||(affiliateKey&&seenAffiliates.has(affiliateKey)))return false;
+   if(productKey)seenProducts.add(productKey);if(affiliateKey)seenAffiliates.add(affiliateKey);return true;
   });
   const removed=rawOffers.length-lastShopeeOffers.length;
   renderShopeeOffers();
