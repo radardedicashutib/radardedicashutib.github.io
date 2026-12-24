@@ -27,7 +27,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <h2 id="formTitle">＋ Cadastrar nova oferta</h2>
 <form id="productForm">
 <div class="fieldgrid">
-<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. Escolha um resultado para preencher o cadastro com os dados retornados pela API.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
+<div class="field full"><label for="offerSearch">Garimpar ofertas na Shopee por produto ou palavra-chave</label><div class="actions" style="margin-top:0"><input id="offerSearch" maxlength="100" placeholder="Ex.: câmera veicular, fone bluetooth, cama pet"><button class="btn2" id="searchOffers" type="button">🔎 Buscar ofertas</button></div><span class="hint">A busca consulta o catálogo de afiliados da Shopee. O robô encontra os produtos e prepara os dados da oferta. Escolha a categoria e salve para revisão; você não precisa montar o texto manualmente.</span><div class="actions" style="margin-top:10px"><button type="button" class="btn2" id="toggleFavorites">☆ Mostrar favoritas</button></div><div class="field" style="margin-top:10px"><label for="offerSort">Ordenar resultados</label><select id="offerSort"><option value="commission">Maior taxa retornada pela API</option><option value="sales">Mais vendidos</option><option value="rating">Melhor avaliação</option><option value="price">Menor preço</option></select></div><div id="offerCount" class="hint" style="margin-top:8px"></div><div id="offerResults" class="field" style="margin-top:10px"></div></div>
 <div class="field full"><label for="title">Nome do produto *</label><input id="title" maxlength="180" required placeholder="Ex.: Cama pet confortável"></div>
 <div class="field"><label for="category">Categoria *</label><select id="category" required><option value="">Carregando categorias...</option></select></div>
 <div class="field"><label for="platform">Plataforma de origem *</label><select id="platform" required><option value="shopee" selected>Shopee</option></select><span class="hint">Fonte habilitada nesta etapa: somente Shopee.</span></div>
@@ -53,7 +53,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 </div>
 <div class="card" style="margin-top:15px;background:#0b132b">
 <h2>📋 Fila de divulgação</h2>
-<p>Guarde ofertas encontradas para preparar e compartilhar uma por vez.</p>
+<p>O robô organiza as ofertas encontradas. Depois de aprovadas, você só abre o WhatsApp, escolhe o grupo e compartilha.</p>
 <p class="hint">A fila fica salva somente neste navegador e aparelho; não sincroniza com outros dispositivos.</p>
 <div class="hint" id="queueCount">Nenhuma oferta na fila.</div>
 <div class="actions"><button type="button" class="btn2" id="copyAllQueue">Copiar todas as ofertas</button><button type="button" class="btn2" id="copyQueueLinks">Copiar só links</button><button type="button" class="btn2" id="clearOfferQueue">Esvaziar fila</button></div>
@@ -237,6 +237,8 @@ function renderShopeeOffers(){
    if(!categorySelect.value){$('formMsg').textContent='Escolha a categoria desta oferta antes de salvar.';categorySelect.focus();return}
    let sourceUrl,affiliateUrl,imageUrl;
    try{sourceUrl=safeHttps(p.product_url,'Link original');affiliateUrl=safeHttps(p.affiliate_url,'Link de afiliado');imageUrl=p.image_url?safeHttps(p.image_url,'Imagem'):null}catch(error){$('formMsg').textContent=error.message;return}
+   if(!sourceUrl){$('formMsg').textContent='Esta oferta não possui link original HTTPS. O robô precisa desse endereço para preparar uma oferta válida.';return}
+   if(!(Number(p.price)>0)){ $('formMsg').textContent='Esta oferta está sem preço válido retornado pela Shopee. Não vou salvar um rascunho incompleto.';return}
    if(!affiliateUrl){$('formMsg').textContent='Esta oferta não possui link de afiliado válido e não pode ser cadastrada.';return}
    saveOffer.disabled=true;saveOffer.textContent='Salvando...';
    try{
