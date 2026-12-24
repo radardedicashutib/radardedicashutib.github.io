@@ -59,8 +59,8 @@ async function saveGroups(){
   for(const [slug,name,emoji,invite] of groups){
    const category_id=ids[slug];if(!category_id)throw new Error("Categoria não retornada: "+slug);
    const existing=existingByCategory.get(category_id)||[];
-   const payload={category_id,name,external_group_ref:invite,connection_status:"disconnected",active:true};
-   const result=existing.length?await db.from("whatsapp_groups").update(payload).eq("id",existing[0].id):await db.from("whatsapp_groups").insert(payload);
+   const payload={category_id,name,external_group_ref:invite,active:true};
+   const result=existing.length?await db.from("whatsapp_groups").update(payload).eq("id",existing[0].id):await db.from("whatsapp_groups").insert({...payload,connection_status:"disconnected"});
    if(result.error)throw result.error;
    savedCount++;
    $("db-"+slug).textContent="Salvo";
