@@ -132,7 +132,7 @@ $('exportDaily').addEventListener('click',async()=>{
   const cell=v=>{let value=String(v??'');if(/^[\\s]*[=+@-]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"';};
   const csv=[['Data','Total de cliques'],...days.map(x=>[x.day,x.clicks])].map(row=>row.map(cell).join(';')).join('\\r\\n');
   const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-evolucao-7-dias.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-evolucao-7-dias.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('msg').textContent='Evolução dos últimos 7 dias exportada.';
  }catch(e){$('msg').textContent='Não foi possível exportar a evolução: '+(e.message||'erro desconhecido');}
  finally{btn.disabled=false;btn.textContent='↓ Exportar evolução';}
@@ -146,7 +146,7 @@ $('exportClicks').addEventListener('click',async()=>{
   const cell=v=>{let value=String(v??'');if(/^[\\s]*[=+@-]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"';};
   const csv=[['Posição','Categoria','Total de cliques','Participação (%)','Último clique'],...rows.map((x,index)=>[index+1,x.category_name,Number(x.click_count)||0,(total?((Number(x.click_count)||0)/total*100):0).toFixed(1).replace('.',','),x.last_click?new Date(x.last_click).toLocaleString('pt-BR'):''])].map(row=>row.map(cell).join(';')).join('\\r\\n');
   const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-cliques-whatsapp.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='robo-ge-ofertas-cliques-whatsapp.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   $('msg').textContent='Relatório de cliques exportado. O arquivo contém somente totais por categoria.';
  }catch(e){$('msg').textContent='Não foi possível exportar as métricas: '+(e.message||'erro desconhecido');}
  finally{btn.disabled=false;btn.textContent='↓ Exportar CSV';}
