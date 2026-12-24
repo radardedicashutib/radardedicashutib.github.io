@@ -86,8 +86,7 @@ async function loadInviteStats(){
    if(top.length>1){
     const secondCount=Number(top[1].click_count)||0;
     const gap=firstCount-secondCount;
-    make('Teste de conteúdo','Compare uma publicação de '+first.category_name+' com '+top[1].category_name+' e acompanhe os próximos cliques.');
-    make('Distância entre as duas primeiras','A categoria '+first.category_name+' tem '+gap+' clique(s) a mais que '+top[1].category_name+'. Use essa diferença como referência de interesse, não como prova de maior venda.');
+    make('Teste de conteúdo','Compare '+first.category_name+' com '+top[1].category_name+'. A primeira tem '+gap+' clique(s) a mais; isso indica interesse, não necessariamente mais vendas.');
    }
    make('Próximo acompanhamento','Atualize o painel após novas divulgações. Cliques indicam interesse no convite, não vendas nem entradas confirmadas.');
   }
@@ -110,13 +109,10 @@ async function loadDailyStats(){
   const detail=document.createElement('small');detail.textContent=total===0?'Ainda não houve cliques neste período.':best.count+' clique(s) no melhor dia: '+best.label+'.';
   summary.append(title,detail);
   const insights=$('promoInsights');
-  const oldDay=insights.querySelector('[data-daily-insight]');
-  if(oldDay)oldDay.remove();
-  if(total>0){
-   const insight=document.createElement('div');insight.className='item';insight.dataset.dailyInsight='true';
-   const heading=document.createElement('b');heading.textContent='Dia com mais interesse';
-   const body=document.createElement('small');body.textContent='Nesta janela de 7 dias, '+best.label+' teve '+best.count+' clique(s). Considere testar uma nova divulgação nesse dia e compare os resultados; uma semana isolada não confirma um padrão.';
-   insight.append(heading,body);insights.append(insight);
+  const followup=[...insights.querySelectorAll('.item')].find(el=>el.querySelector('b')?.textContent==='Próximo acompanhamento');
+  if(followup){
+   const body=followup.querySelector('small');
+   if(body&&total>0)body.textContent+=' Dia com mais cliques nos últimos 7 dias: '+best.label+' ('+best.count+'). Teste novamente nesse dia para comparar; uma semana isolada não confirma padrão.';
   }
   days.forEach(x=>{const row=document.createElement('div');row.className='trendrow';const day=document.createElement('span');day.className='trendday';day.textContent=x.label;const track=document.createElement('div');track.className='trendtrack';const fill=document.createElement('div');fill.className='trendfill';fill.style.width=(x.count/max*100)+'%';track.append(fill);const value=document.createElement('span');value.className='trendvalue';value.textContent=x.count;row.append(day,track,value);target.append(row)});
  }catch(e){target.innerHTML='<div class="empty">Evolução diária disponível após aplicar a migração 007 no Supabase.</div>';}
