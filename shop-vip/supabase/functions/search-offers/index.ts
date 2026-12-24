@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
           "Authorization":`SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`
         },
         body:payload,
-        signal:AbortSignal.timeout(18000)
+        signal:AbortSignal.timeout(10000)
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error("A Shopee respondeu com HTTP " + response.status + ".");
