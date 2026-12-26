@@ -12,6 +12,22 @@
 <header><div class="brand">🤖 ROBO <span>GE OFERTAS</span></div></header>
 <main>
 <section class="hero"><div class="eyebrow">ACHADINHOS • PROMOÇÕES • OFERTAS</div><h1>Entre no grupo de ofertas que combina com você!</h1><p>Escolha uma categoria e toque em <b>Entrar no grupo</b>. Você será levado ao WhatsApp para conferir o grupo e decidir se deseja participar.</p></section>
+<section class="card" aria-label="Cadastro rápido para entrar no grupo" style="display:block;margin:0 auto 18px;padding:20px;max-width:720px">
+<h2 style="margin:0 0 8px">🎯 Receba ofertas da categoria que você gosta</h2>
+<p style="margin:0 0 14px;color:var(--muted);line-height:1.6">Escolha seu grupo, confirme seu interesse e você será direcionado ao convite no WhatsApp. É grátis e você decide se quer entrar.</p>
+<form id="interestForm">
+<label for="leadName" style="display:block;color:var(--muted);font-size:12px;margin:10px 0 6px">Seu nome ou apelido (opcional)</label>
+<input id="leadName" maxlength="80" autocomplete="given-name" placeholder="Como podemos chamar você?" style="width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b132b;color:white">
+<label for="leadCategory" style="display:block;color:var(--muted);font-size:12px;margin:12px 0 6px">Qual grupo deseja conhecer?</label>
+<select id="leadCategory" required style="width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b132b;color:white">
+<option value="">Selecione uma categoria</option>
+<option value="moda-feminina">Moda Feminina</option><option value="moda-masculina">Moda Masculina</option><option value="casa">Casa e Utilidades</option><option value="eletronicos">Eletrônicos</option><option value="tudo-para-seu-carro">Tudo para seu Carro</option><option value="pet">Mundo Pet</option><option value="ofertas-sex-shop">Sex Shop (18+)</option><option value="infantil">Infantil</option><option value="beleza-e-cuidados">Beleza e Cuidados</option><option value="achadinhos-imperdiveis">Achadinhos Imperdíveis</option>
+</select>
+<label style="display:flex;gap:9px;align-items:flex-start;margin:14px 0;color:#dce3f2;font-size:12px;line-height:1.5"><input id="leadConsent" type="checkbox" required style="margin-top:3px"><span>Autorizo o registro do meu interesse nesta categoria para receber o convite e ofertas no grupo escolhido. Sei que entrar no grupo é voluntário e posso pedir o descadastro.</span></label>
+<button id="interestSubmit" class="share" type="submit" style="width:100%;background:linear-gradient(135deg,#167a55,#105b43);border-color:#268b65">Quero entrar no grupo pelo WhatsApp</button>
+<p id="interestStatus" role="status" aria-live="polite" style="min-height:18px;margin:10px 0 0;color:var(--gold);font-size:12px"></p>
+<small style="display:block;margin-top:8px;color:var(--muted)">Não pedimos telefone nem e-mail. Seus dados mínimos são usados somente para registrar seu interesse.</small>
+</form></section>
 <section class="grid" aria-label="Categorias de grupos VIP">
 <article class="card"><div class="emoji">👗</div><div class="info"><b>Moda Feminina</b><small>Roupas, bolsas e acessórios</small></div><a class="join" href="https://chat.whatsapp.com/HKr3TgmHKAbGREVqt6IdIw?s=cl&p=a&iam=2" data-category="moda-feminina" target="_blank" rel="noopener noreferrer">Entrar no grupo</a></article>
 <article class="card"><div class="emoji">👔</div><div class="info"><b>Moda Masculina</b><small>Estilo, roupas e acessórios</small></div><a class="join" href="https://chat.whatsapp.com/BettKbwNfsSLg5iyez5XWO?s=cl&p=a&iam=2" data-category="moda-masculina" target="_blank" rel="noopener noreferrer">Entrar no grupo</a></article>
@@ -30,6 +46,41 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
+const groupInvites={
+'moda-feminina':'https://chat.whatsapp.com/HKr3TgmHKAbGREVqt6IdIw?s=cl&p=a&iam=2',
+'moda-masculina':'https://chat.whatsapp.com/BettKbwNfsSLg5iyez5XWO?s=cl&p=a&iam=2',
+'casa':'https://chat.whatsapp.com/Lg3UYw6eX3DGRgihYrRTAm?s=cl&p=a&iam=2',
+'eletronicos':'https://chat.whatsapp.com/Ep65G1pyoExLF8sN9vlQkB?s=cl&p=a&iam=2',
+'tudo-para-seu-carro':'https://chat.whatsapp.com/EPYMDuLv8N44RozkrCh37U?s=cl&p=a&iam=2',
+'pet':'https://chat.whatsapp.com/IhxWwE6lLv9Ati0sLxqBvD?s=cl&p=a&iam=2',
+'ofertas-sex-shop':'https://chat.whatsapp.com/Djd7CcPx6gF8HelNObYbk7?s=cl&p=a&iam=2',
+'infantil':'https://chat.whatsapp.com/IuBUfNi1d8S2yavZL2rprj?s=cl&p=a&iam=2',
+'beleza-e-cuidados':'https://chat.whatsapp.com/IaWYqbtmNSrBr0lO8KtVwf?s=cl&p=a&iam=2',
+'achadinhos-imperdiveis':'https://chat.whatsapp.com/BV1t464yeY61FDkofX4sl4?s=cl&p=a&iam=2'
+};
+document.getElementById('interestForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const category=document.getElementById('leadCategory').value;
+ const name=document.getElementById('leadName').value.trim();
+ const status=document.getElementById('interestStatus');
+ const button=document.getElementById('interestSubmit');
+ if(!category||!document.getElementById('leadConsent').checked)return;
+ if(category==='ofertas-sex-shop'&&!window.confirm('Este grupo é exclusivo para maiores de 18 anos. Você confirma que tem 18 anos ou mais?'))return;
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!window.supabase||!cfg.url||!cfg.anonKey){status.textContent='Cadastro temporariamente indisponível. Use os convites por categoria abaixo.';return;}
+ button.disabled=true;button.textContent='Registrando seu interesse...';status.textContent='Só um instante...';
+ try{
+  const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data,error}=await client.rpc('register_public_group_interest',{p_category_slug:category,p_display_name:name||null,p_source:'pagina_publica_convide'});
+  if(error)throw error;
+  if(data!==true)throw new Error('Não foi possível registrar essa categoria.');
+  status.textContent='Interesse registrado! Abrindo o convite do WhatsApp...';
+  window.location.href=groupInvites[category];
+ }catch(error){
+  status.textContent='Não foi possível registrar agora. Os convites abaixo continuam disponíveis. '+(error.message||'');
+  button.disabled=false;button.textContent='Tentar novamente';
+ }
+});
 document.querySelectorAll('a.join[data-category]').forEach(link=>link.addEventListener('click',event=>{if(link.dataset.category==='ofertas-sex-shop'&&!window.confirm('Este grupo é destinado exclusivamente a maiores de 18 anos. Você confirma que tem 18 anos ou mais?')){event.preventDefault();return;}try{const cfg=window.ROBO_SUPABASE_CONFIG;if(cfg?.url&&cfg?.anonKey&&window.supabase){const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});client.rpc('track_group_invite_click',{group_slug:link.dataset.category}).then(({error})=>{if(error)console.warn('Métrica de convite indisponível:',error.message)}).catch(()=>{});}}catch(e){console.warn('Métrica de convite indisponível.')}}));
 document.getElementById('share').addEventListener('click',async()=>{const data={title:'Grupos VIP OFERTAS',text:'Escolha sua categoria e entre voluntariamente no grupo de ofertas:',url:location.href};try{if(navigator.share){await navigator.share(data)}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);document.getElementById('share').textContent='Link copiado!'}else{prompt('Copie o link da página:',location.href)}}catch(e){if(e.name!=='AbortError')document.getElementById('share').textContent='Use o menu do navegador para compartilhar esta página'}});
 document.getElementById('shareWhatsApp').addEventListener('click',()=>{const message='🛍️ Encontrei os grupos VIP OFERTAS! Escolha a categoria que combina com você e entre voluntariamente para receber achadinhos e promoções. '+location.href;window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');});
