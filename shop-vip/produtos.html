@@ -39,7 +39,7 @@ button{border:1px solid #705bd0;background:linear-gradient(135deg,#7659db,#4c3b9
 <div class="field full"><label for="affiliate">Link de afiliado (HTTPS)</label><input id="affiliate" type="url" placeholder="https://..."></div>
 <div class="field full"><label for="description">Descrição (opcional)</label><textarea id="description" maxlength="1000" placeholder="Detalhes importantes da oferta..."></textarea></div>
 </div>
-<div class="hint">* Obrigatórios. A oferta será salva como RASCUNHO; este formulário não publica nem envia mensagens.</div>
+<div class="hint">* Obrigatórios. Categorias automáticas são aprovadas após validação dos dados; Sex Shop continua exigindo aprovação manual. Nenhuma oferta é enviada ao WhatsApp automaticamente.</div>
 <div class="actions"><button id="save" type="submit">Salvar rascunho</button><button class="btn2" type="reset">Limpar</button><button class="btn2" id="cancelEdit" type="button" hidden>Cancelar edição</button></div>
 <div class="msg" id="formMsg" role="status" aria-live="polite"></div></details>
 </form>
@@ -245,14 +245,14 @@ function renderShopeeOffers(){
   const categoryPlaceholder=document.createElement('option');categoryPlaceholder.value='';categoryPlaceholder.textContent='Escolha a categoria';categorySelect.append(categoryPlaceholder);
   categories.forEach(cat=>{const option=document.createElement('option');option.value=cat.id;option.textContent=cat.name;categorySelect.append(option)});
   const suggestedCategory=suggestOfferCategory(p.title);if(suggestedCategory){categorySelect.value=suggestedCategory.id;categorySelect.title='Categoria sugerida automaticamente pelo robô. Confira antes de salvar.';categorySelect.setAttribute('aria-label','Categoria sugerida pelo robô: '+suggestedCategory.name);}
-  const saveOffer=document.createElement('button');saveOffer.type='button';saveOffer.className='btn';saveOffer.textContent='Salvar como rascunho';
+  const saveOffer=document.createElement('button');saveOffer.type='button';saveOffer.className='btn';saveOffer.textContent='Salvar oferta';
   saveOffer.addEventListener('click',async()=>{
    const knownDuplicate=findCatalogDuplicate(p);if(knownDuplicate){$('formMsg').textContent='Esta oferta já aparece no catálogo: '+knownDuplicate.title+'. Não foi criado outro cadastro.';saveOffer.disabled=true;saveOffer.textContent='Já cadastrada';return}
    if(!categorySelect.value){$('formMsg').textContent='O robô não conseguiu sugerir uma categoria com segurança. Escolha a categoria correta antes de salvar.';categorySelect.focus();return}
    let sourceUrl,affiliateUrl,imageUrl;
    try{sourceUrl=safeHttps(p.product_url,'Link original');affiliateUrl=safeHttps(p.affiliate_url,'Link de afiliado');imageUrl=p.image_url?safeHttps(p.image_url,'Imagem'):null}catch(error){$('formMsg').textContent=error.message;return}
    if(!sourceUrl){$('formMsg').textContent='Esta oferta não possui link original HTTPS. O robô precisa desse endereço para preparar uma oferta válida.';return}
-   if(!(Number(p.price)>0)){ $('formMsg').textContent='Esta oferta está sem preço válido retornado pela Shopee. Não vou salvar um rascunho incompleto.';return}
+   if(!(Number(p.price)>0)){ $('formMsg').textContent='Esta oferta está sem preço válido retornado pela Shopee. Não vou cadastrar uma oferta incompleta.';return}
    if(!affiliateUrl){$('formMsg').textContent='Esta oferta não possui link de afiliado válido e não pode ser cadastrada.';return}
    saveOffer.disabled=true;saveOffer.textContent='Salvando...';
    try{
@@ -263,9 +263,10 @@ function renderShopeeOffers(){
     if(sourceError)throw sourceError;
     if(existingSource?.length){$('formMsg').textContent='Este produto já está cadastrado pelo link original. Evitei criar uma segunda oferta.';saveOffer.disabled=false;saveOffer.textContent='Já cadastrada';return}
     const payload={title:p.title||'Produto Shopee',category_id:categorySelect.value,source_platform:'shopee',source_url:sourceUrl,affiliate_url:affiliateUrl,image_url:imageUrl,current_price:Number(p.price),previous_price:(Number(p.discount_rate)>0&&Number(p.discount_rate)<100)?Number((Number(p.price)/(1-Number(p.discount_rate)/100)).toFixed(2)):null,commission_estimated:Number(p.commission_value)>0?Number(p.commission_value):null,description:[p.sales?'Vendas informadas pela Shopee: '+p.sales:null,p.rating?'Avaliação informada pela Shopee: '+p.rating:null].filter(Boolean).join(' • ')||null,status:'draft'};
-    const {error}=await db.from('products').insert(payload);if(error)throw error;
-    saveOffer.textContent='Salvo ✓';$('formMsg').textContent='Oferta salva como rascunho em '+(categories.find(x=>x.id===categorySelect.value)?.name||'categoria escolhida')+'. Revise na Central de Aprovações antes de divulgar.';await loadProducts();
-   }catch(error){saveOffer.disabled=false;saveOffer.textContent='Salvar como rascunho';$('formMsg').textContent='Não foi possível salvar: '+(error.message||'erro desconhecido')}
+    const {data:inserted,error}=await db.from('products').insert(payload).select('id').single();if(error)throw error;if(!inserted?.id)throw new Error('O produto não retornou um identificador.');
+    const {data:finalProduct,error:statusError}=await db.from('products').select('status').eq('id',inserted.id).single();if(statusError)throw statusError;
+    saveOffer.textContent='Salvo ✓';const categoryName=categories.find(x=>x.id===categorySelect.value)?.name||'categoria escolhida';$('formMsg').textContent=finalProduct.status==='approved'?'Oferta validada e aprovada automaticamente em '+categoryName+'. Destino preparado pausado; nenhum envio foi feito.': 'Oferta salva em '+categoryName+'. '+(categoryName.toLowerCase().includes('sex shop')?'Aguarda aprovação manual.':'Permanece em revisão porque os dados ainda não passaram pela validação automática.');await loadProducts();
+   }catch(error){saveOffer.disabled=false;saveOffer.textContent='Salvar oferta';$('formMsg').textContent='Não foi possível salvar: '+(error.message||'erro desconhecido')}
   });
   const offerActions=document.createElement('div');offerActions.className='actions';offerActions.style.marginTop='7px';
   const favorite=document.createElement('button');favorite.type='button';favorite.className='btn2';favorite.textContent=favorites.has(p.product_url)?'★ Favorito':'☆ Favoritar';favorite.disabled=!p.product_url;
