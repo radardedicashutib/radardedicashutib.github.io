@@ -7,8 +7,8 @@
 <main><div class="top"><div><div class="eyebrow">PRODUTOS • GRUPOS • APROVAÇÕES</div><h1>Fila de Ofertas</h1><p>Visualize produtos e confira o grupo VIP OFERTAS correspondente antes de qualquer distribuição.</p></div><button class="btn2" id="refresh">↻ Atualizar dados</button></div>
 <div class="stats"><div class="card"><small>Produtos cadastrados</small><strong id="total">—</strong></div><div class="card"><small>Rascunhos</small><strong id="draft">—</strong></div><div class="card"><small>Aprovados</small><strong id="approved">—</strong></div><div class="card"><small>Envios realizados</small><strong id="sent">—</strong></div></div>
 <div class="layout"><section class="card"><b>Produtos e destino por categoria</b><p>O destino é uma sugestão baseada na categoria cadastrada.</p><div class="list" id="products"><div class="empty">Carregando produtos...</div></div></section>
-<section class="card"><b>Grupos cadastrados</b><p>Estado de conexão informado no cadastro.</p><div class="list" id="groups"><div class="empty">Carregando grupos...</div></div></section></div>
-<div class="warning">🔒 Esta tela é somente de consulta. Ela mostra o estado real das tarefas preparadas. Aprovação não significa publicação: destinos pausados permanecem aguardando sua ação. Nenhuma mensagem é enviada automaticamente.</div><div class="msg" id="msg" role="status" aria-live="polite"></div></main>
+<section class="card"><b>Grupos cadastrados</b><p>Convite e integração técnica são informações diferentes: um link pode abrir o grupo sem conectar o envio automático.</p><div class="list" id="groups"><div class="empty">Carregando grupos...</div></div></section></div>
+<div class="warning">🔒 Esta tela é somente de consulta. Ela mostra o estado real das tarefas preparadas. Aprovação não significa publicação: destinos pausados permanecem aguardando sua ação. Links de convite cadastrados permitem entrada manual no grupo; isso não ativa integração de envio. Nenhuma mensagem é enviada automaticamente.</div><div class="msg" id="msg" role="status" aria-live="polite"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-guard.js"></script>
 <script>
 const $=id=>document.getElementById(id);let db=null;
@@ -26,7 +26,7 @@ async function load(){
  $('msg').textContent='Consultando banco de dados...';
  const [pr,gr,jb]=await Promise.all([
   db.from('products').select('id,title,status,category_id,offer_categories(name)').order('created_at',{ascending:false}).limit(200),
-  db.from('whatsapp_groups').select('id,name,category_id,connection_status,active,offer_categories(name)').order('name'),
+  db.from('whatsapp_groups').select('id,name,category_id,connection_status,external_group_ref,active,offer_categories(name)').order('name'),
   db.from('publication_jobs').select('id,product_id,group_id,status').limit(500)
  ]);
  if(pr.error)throw pr.error;if(gr.error)throw gr.error;if(jb.error)throw jb.error;
@@ -52,7 +52,7 @@ async function load(){
   right.append(tag);box.append(left,right);$('products').append(box);
  });
  $('groups').replaceChildren();if(!groups.length)$('groups').innerHTML='<div class="empty">Nenhum grupo cadastrado no banco.</div>';
- groups.forEach(g=>{const box=document.createElement('div');box.className='offer';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small');name.textContent=g.name;meta.textContent=g.offer_categories?.name||'Sem categoria';left.append(name,meta);const tag=document.createElement('span');tag.className='tag';tag.textContent=g.connection_status==='connected'?'Conectado':g.connection_status==='paused'?'Pausado':'Desconectado';box.append(left,tag);$('groups').append(box)});
+ groups.forEach(g=>{const box=document.createElement('div');box.className='offer';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small');name.textContent=g.name;meta.textContent=g.offer_categories?.name||'Sem categoria';left.append(name,meta);const tag=document.createElement('span');tag.className='tag';tag.textContent=g.external_group_ref?'Convite cadastrado • envio manual':(g.connection_status==='connected'?'Integração conectada':g.connection_status==='paused'?'Integração pausada':'Sem convite cadastrado');box.append(left,tag);$('groups').append(box)});
  $('msg').textContent='Dados atualizados. Nenhuma mensagem foi enviada.';
 }
 $('refresh').addEventListener('click',()=>load().catch(e=>$('msg').textContent=e.message||'Falha ao atualizar.'));
