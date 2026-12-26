@@ -51,7 +51,8 @@ function prepareOfferMessage(p){
  }
  lines.push('','🛒 GARANTA AQUI: '+(p.affiliate_url||''),'','⚠️ Preço e disponibilidade podem mudar. Confira as condições na página da Shopee.');
  return lines.join('\n');
-}\nfunction renderProducts(){
+}
+function renderProducts(){
  $('products').replaceChildren();if(!products.length){$('products').innerHTML='<div class="empty">Nenhuma oferta aprovada disponível. Aprove primeiro uma oferta na Central de Aprovações.</div>';return}
  products.forEach(p=>{
   const el=document.createElement('div');el.className='item';const row=document.createElement('div');row.className='row';const title=document.createElement('b');title.textContent=p.title;const tag=document.createElement('span');tag.className='tag';tag.textContent=p.offer_categories?.name||'Sem categoria';row.append(title,tag);el.append(row);
