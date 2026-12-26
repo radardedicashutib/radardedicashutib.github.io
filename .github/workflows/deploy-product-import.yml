@@ -31,3 +31,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           npx --yes supabase@latest functions deploy search-offers --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip --yes
+      - name: Deploy auto-discover-offers Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          npx --yes supabase@latest functions deploy auto-discover-offers --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip --no-verify-jwt --yes
