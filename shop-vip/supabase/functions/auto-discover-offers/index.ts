@@ -1,0 +1,127 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-robo-secret",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json; charset=utf-8",
+};
+
+const query = `query ProductOffer($keyword: String, $listType: Int, $sortType: Int, $page: Int, $limit: Int) {
+  productOfferV2(keyword: $keyword, listType: $listType, sortType: $sortType, page: $page, limit: $limit) {
+    nodes { itemId productName productLink offerLink imageUrl priceMin priceMax commission }
+  }
+}`;
+
+const searches = [
+  ["eletronicos", "fone bluetooth"], ["eletronicos", "mouse teclado gamer"],
+  ["aparelhos-celulares", "acessorios celular"], ["caixas-de-som", "caixa de som bluetooth"],
+  ["relogios", "smartwatch"], ["casa", "organizador cozinha"],
+  ["casa", "utilidades domesticas"], ["moda-feminina", "moda feminina"],
+  ["moda-masculina", "moda masculina"], ["sandalias-e-tenis", "tenis casual"],
+  ["infantil", "brinquedos infantil"], ["pet", "acessorios cachorro gato"],
+  ["tudo-para-seu-carro", "acessorios automotivos"],
+];
+
+async function fingerprint(itemId: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("shopee:" + itemId));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function searchShopee(keyword: string, appId: string, appSecret: string) {
+  const body = JSON.stringify({ query, variables: { keyword, listType: 0, sortType: 1, page: 1, limit: 30 } });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(appId + timestamp + body + appSecret));
+  const signature = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  const response = await fetch("https://open-api.affiliate.shopee.com.br/graphql", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json",
+      "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}` },
+    body, signal: AbortSignal.timeout(15000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.errors?.length) throw new Error(String(result.errors?.[0]?.message || "Erro Shopee HTTP " + response.status).slice(0, 200));
+  const nodes = result.data?.productOfferV2?.nodes;
+  if (!Array.isArray(nodes)) throw new Error("Resposta da Shopee inválida.");
+  return nodes;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return new Response(JSON.stringify({ error: "Método não permitido." }), { status: 405, headers: cors });
+
+  const expected = Deno.env.get("AUTO_DISCOVERY_SECRET");
+  if (!expected || req.headers.get("x-robo-secret") !== expected)
+    return new Response(JSON.stringify({ error: "Não autorizado." }), { status: 401, headers: cors });
+
+  const appId = Deno.env.get("SHOPEE_APP_ID");
+  const appSecret = Deno.env.get("SHOPEE_APP_SECRET");
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!appId || !appSecret || !url || !serviceKey)
+    return new Response(JSON.stringify({ error: "Credenciais necessárias não configuradas no Supabase." }), { status: 500, headers: cors });
+
+  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const run = await db.from("robot_runs").insert({ robot_key: "garimpador_vip", status: "running", started_at: new Date().toISOString() }).select("id").single();
+  if (run.error || !run.data?.id) return new Response(JSON.stringify({ error: "Falha ao registrar execução." }), { status: 500, headers: cors });
+
+  let inserted = 0, duplicates = 0, skipped = 0, errors = 0;
+  const messages: string[] = [];
+  try {
+    const { data: categories, error: categoryError } = await db.from("offer_categories").select("id,slug").eq("active", true);
+    if (categoryError) throw categoryError;
+    const categoryIds = new Map((categories || []).map((c: any) => [c.slug, c.id]));
+
+    for (const [slug, keyword] of searches) {
+      const categoryId = categoryIds.get(slug);
+      if (!categoryId) { skipped++; continue; }
+      try {
+        const offers = await searchShopee(keyword, appId, appSecret);
+        for (const p of offers) {
+          const itemId = String(p.itemId || "");
+          const title = String(p.productName || "").trim();
+          const sourceUrl = String(p.productLink || "").trim();
+          const affiliateUrl = String(p.offerLink || "").trim();
+          const rawPrice = Number(p.priceMin ?? p.priceMax);
+          if (!itemId || title.length < 4 || !sourceUrl.startsWith("https://") ||
+              !affiliateUrl.startsWith("https://") || !Number.isFinite(rawPrice) || rawPrice <= 0) {
+            skipped++; continue;
+          }
+          const commission = Number(p.commission);
+          const row = {
+            category_id: categoryId, title: title.slice(0, 180),
+            image_url: String(p.imageUrl || "").startsWith("https://") ? String(p.imageUrl) : null,
+            source_url: sourceUrl, affiliate_url: affiliateUrl, source_platform: "shopee",
+            current_price: rawPrice,
+            commission_estimated: Number.isFinite(commission) && commission > 0 ? commission : null,
+            content_fingerprint: await fingerprint(itemId), status: "draft",
+          };
+          const { data, error } = await db.from("products").upsert(row, {
+            onConflict: "content_fingerprint", ignoreDuplicates: true,
+          }).select("id");
+          if (error) throw error;
+          if (data?.length) inserted++; else duplicates++;
+        }
+      } catch (e) {
+        errors++; messages.push(keyword + ": " + String((e as Error)?.message || e).slice(0, 160));
+      }
+    }
+    await db.from("robot_runs").update({
+      status: errors && !inserted && !duplicates ? "failed" : "completed",
+      finished_at: new Date().toISOString(), items_processed: inserted,
+      error_summary: messages.length ? messages.slice(0, 8).join(" | ") : null,
+    }).eq("id", run.data.id);
+    await db.from("activity_logs").insert({
+      actor_type: "robot", event_key: "offers.auto_discovery_completed",
+      entity_type: "robot_run", entity_id: run.data.id,
+      details: { inserted, duplicates, skipped, errors, whatsapp_sent: false },
+    });
+    return new Response(JSON.stringify({ success: true, inserted, duplicates, skipped, errors, messages }), { headers: cors });
+  } catch (e) {
+    await db.from("robot_runs").update({
+      status: "failed", finished_at: new Date().toISOString(),
+      error_summary: String((e as Error)?.message || e).slice(0, 500),
+    }).eq("id", run.data.id);
+    return new Response(JSON.stringify({ error: String((e as Error)?.message || e) }), { status: 500, headers: cors });
+  }
+});
