@@ -27,11 +27,18 @@ async function start(){
  for(let i=0;i<60&&!document.body.classList.contains('admin-authorized');i++)await new Promise(r=>setTimeout(r,100));
  if(!document.body.classList.contains('admin-authorized'))throw Error('Sessão administrativa não autorizada. Entre novamente.');
  const cfg=window.ROBO_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey)throw Error('Configuração do Supabase ausente.');
- db=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false}});
  let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
- if(!saved.access_token||!saved.refresh_token)throw Error('Sessão não encontrada. Entre novamente.');
- const {data,error}=await db.auth.setSession({access_token:saved.access_token,refresh_token:saved.refresh_token});if(error||!data.session)throw Error('Não foi possível validar a sessão.');
- if((data.session.user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Usuário sem permissão administrativa.');
+ const token=saved.access_token||sessionStorage.getItem('vip-admin-token');
+ if(!token)throw Error('Sessão não encontrada. Entre novamente.');
+ // admin-guard.js já validou o token. Reutilize-o diretamente para as consultas
+ // RLS, sem executar um segundo setSession que pode deixar a tela aguardando.
+ db=window.supabase.createClient(cfg.url,cfg.anonKey,{
+  auth:{persistSession:false,autoRefreshToken:false},
+  global:{headers:{Authorization:'Bearer '+token}}
+ });
+ const check=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/user',{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
+ const user=await check.json().catch(()=>({}));
+ if(!check.ok||(user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Sessão expirada ou sem permissão. Entre novamente.');
  await loadCategories();await load();
 }
 async function loadCategories(){
