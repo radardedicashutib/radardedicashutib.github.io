@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.search-offers]
 verify_jwt = true
+
+[functions.auto-discover-offers]
+verify_jwt = false
