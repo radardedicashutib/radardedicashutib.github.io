@@ -8,7 +8,7 @@
 <div class="stats"><div class="card"><small>Produtos cadastrados</small><strong id="total">—</strong></div><div class="card"><small>Rascunhos</small><strong id="draft">—</strong></div><div class="card"><small>Aprovados</small><strong id="approved">—</strong></div><div class="card"><small>Envios realizados</small><strong id="sent">—</strong></div></div>
 <div class="layout"><section class="card"><b>Produtos e destino por categoria</b><p>O destino é uma sugestão baseada na categoria cadastrada.</p><div class="list" id="products"><div class="empty">Carregando produtos...</div></div></section>
 <section class="card"><b>Grupos cadastrados</b><p>Estado de conexão informado no cadastro.</p><div class="list" id="groups"><div class="empty">Carregando grupos...</div></div></section></div>
-<div class="warning">🔒 Esta tela é somente de consulta. Não cria agendamentos, não publica produtos e não envia mensagens. Grupos desconectados não recebem ofertas. O envio automático permanece desativado.</div><div class="msg" id="msg" role="status" aria-live="polite"></div></main>
+<div class="warning">🔒 Esta tela é somente de consulta. Ela mostra o estado real das tarefas preparadas. Aprovação não significa publicação: destinos pausados permanecem aguardando sua ação. Nenhuma mensagem é enviada automaticamente.</div><div class="msg" id="msg" role="status" aria-live="polite"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-guard.js"></script>
 <script>
 const $=id=>document.getElementById(id);let db=null;
@@ -33,7 +33,24 @@ async function load(){
  const products=pr.data||[],groups=gr.data||[],jobs=jb.data||[];
  $('total').textContent=products.length;$('draft').textContent=products.filter(x=>x.status==='draft').length;$('approved').textContent=products.filter(x=>x.status==='approved').length;$('sent').textContent=jobs.filter(x=>x.status==='sent').length;
  $('products').replaceChildren();if(!products.length)$('products').innerHTML='<div class="empty">Nenhum produto cadastrado ainda.</div>';
- products.forEach(p=>{const g=groups.find(x=>x.category_id===p.category_id);const productJobs=jobs.filter(j=>j.product_id===p.id);const box=document.createElement('div');box.className='offer';const left=document.createElement('div'),right=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),dest=document.createElement('small');name.textContent=p.title;meta.textContent=(p.offer_categories?.name||'Sem categoria')+' • '+(statusName[p.status]||p.status);dest.textContent=productJobs.length?'Fila preparada: '+productJobs.length+' destino(s) • '+productJobs.map(j=>j.status==='paused'?'pausado':j.status==='queued'?'na fila':j.status).join(', '):'Destino sugerido: '+(g?g.name:'Nenhum grupo vinculado');left.append(name,meta,dest);const tag=document.createElement('span');tag.className='tag';tag.textContent=productJobs.length?'Na fila • pausado':p.status==='approved'?'Aprovado • sem fila':'Não liberado';right.append(tag);box.append(left,right);$('products').append(box)});
+ products.forEach(p=>{
+  const categoryGroups=groups.filter(x=>x.category_id===p.category_id);
+  const productJobs=jobs.filter(j=>j.product_id===p.id);
+  const box=document.createElement('div');box.className='offer';
+  const left=document.createElement('div'),right=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small'),dest=document.createElement('small');
+  name.textContent=p.title;
+  meta.textContent=(p.offer_categories?.name||'Sem categoria')+' • '+(statusName[p.status]||p.status);
+  const jobSummary=productJobs.reduce((acc,j)=>{const label=({paused:'pausado',queued:'na fila',running:'em execução',sent:'enviado',failed:'falhou',cancelled:'cancelado'})[j.status]||j.status||'estado desconhecido';acc[label]=(acc[label]||0)+1;return acc},{});
+  const summary=Object.entries(jobSummary).map(([label,count])=>count+' '+label).join(' • ');
+  const activeGroups=categoryGroups.filter(g=>g.active);
+  dest.textContent=productJobs.length?'Destinos: '+productJobs.length+' • '+summary:
+   p.status==='approved'?(activeGroups.length?'Aprovado • aguardando preparação de destino':'Aprovado • sem grupo ativo nesta categoria'):
+   'Sem tarefa de distribuição';
+  left.append(name,meta,dest);
+  const tag=document.createElement('span');tag.className='tag';
+  tag.textContent=productJobs.length?summary:(p.status==='approved'?'Aprovado • sem fila':(p.status==='draft'||p.status==='review'?'Aguardando aprovação':(statusName[p.status]||p.status)));
+  right.append(tag);box.append(left,right);$('products').append(box);
+ });
  $('groups').replaceChildren();if(!groups.length)$('groups').innerHTML='<div class="empty">Nenhum grupo cadastrado no banco.</div>';
  groups.forEach(g=>{const box=document.createElement('div');box.className='offer';const left=document.createElement('div'),name=document.createElement('b'),meta=document.createElement('small');name.textContent=g.name;meta.textContent=g.offer_categories?.name||'Sem categoria';left.append(name,meta);const tag=document.createElement('span');tag.className='tag';tag.textContent=g.connection_status==='connected'?'Conectado':g.connection_status==='paused'?'Pausado':'Desconectado';box.append(left,tag);$('groups').append(box)});
  $('msg').textContent='Dados atualizados. Nenhuma mensagem foi enviada.';
