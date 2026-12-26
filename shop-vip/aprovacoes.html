@@ -8,7 +8,7 @@ body{visibility:hidden}body.admin-authorized{visibility:visible}
 <main><div class="eyebrow">CONTROLE DE QUALIDADE • DECISÃO DO ADMINISTRADOR</div><h1>Central de Aprovações</h1><p>Revise os rascunhos antes de liberar uma oferta para a próxima etapa.</p>
 <div class="stats"><div class="card stat"><small>Aguardando revisão</small><strong id="pending">—</strong></div><div class="card stat"><small>Aprovadas</small><strong id="approved">—</strong></div><div class="card stat"><small>Rejeitadas</small><strong id="rejected">—</strong></div></div>
 <div class="actions"><button class="btn ghost" id="refresh">↻ Atualizar</button></div><div class="msg" id="msg" role="status" aria-live="polite">Conectando...</div><div class="list" id="list"><div class="empty">Carregando ofertas...</div></div>
-<div class="note">🔒 Aprovar apenas altera o status do produto para “Aprovado” e registra a decisão. Não cria agendamento, não publica e não envia mensagens ao WhatsApp. A oferta só poderá seguir para distribuição em uma etapa separada.</div></main>
+<div class="note">🔒 As ofertas das categorias automáticas são aprovadas pelo robô após validação dos dados. Sex Shop permanece sob aprovação manual. Quando uma oferta é aprovada, o sistema prepara somente destinos pausados na fila, sem agendar, publicar ou enviar mensagens ao WhatsApp. A distribuição continua sob seu controle.</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin-guard.js"></script>
 <script>
 const $=id=>document.getElementById(id);let db=null,items=[];
