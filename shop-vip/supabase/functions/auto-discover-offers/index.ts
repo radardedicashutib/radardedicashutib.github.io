@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
   const run = await db.from("robot_runs").insert({ robot_key: "garimpador_vip", status: "running", started_at: new Date().toISOString() }).select("id").single();
   if (run.error || !run.data?.id) return new Response(JSON.stringify({ error: "Falha ao registrar execução." }), { status: 500, headers: cors });
 
-  let inserted = 0, duplicates = 0, skipped = 0, errors = 0;
+  let inserted = 0, duplicates = 0, skipped = 0, errors = 0, searchWarnings = 0;
   let attemptedSearches = 0, emptySearches = 0, missingCategories = 0;
   const messages: string[] = [];
   try {
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
         }
         attemptedSearches++;
         if (result.error) {
-          errors++; messages.push(result.keyword + ": " + result.error);
+          searchWarnings++; messages.push(result.keyword + ": " + result.error);
           continue;
         }
         if (!result.offers.length) emptySearches++;
@@ -206,7 +206,8 @@ Deno.serve(async (req) => {
       "novos=" + inserted,
       "duplicados=" + duplicates,
       "ignorados=" + skipped,
-      "erros=" + errors,
+      "erros_gravacao=" + errors,
+      "avisos_busca=" + searchWarnings,
       ...messages.slice(0, 6),
     ].join(" | ");
     const { error: updateError } = await db.from("robot_runs").update({
@@ -238,6 +239,7 @@ Deno.serve(async (req) => {
       duplicates,
       skipped,
       errors,
+      searchWarnings,
       messages,
       whatsappSent: false,
       publicationTriggered: false,
