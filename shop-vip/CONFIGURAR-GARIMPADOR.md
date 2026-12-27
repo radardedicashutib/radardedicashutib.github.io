@@ -8,6 +8,10 @@
 - O teste de chamada HTTP e a primeira execução real ainda precisam ser confirmados.
 - Nenhuma publicação ou mensagem automática no WhatsApp é realizada por esta função.
 
+## Diagnóstico de execução
+
+A função registra no campo `robot_runs.error_summary` um resumo das buscas tentadas, categorias ausentes/inativas, pesquisas sem resultados, produtos novos, duplicados, ignorados e erros. O status só será `completed` quando pelo menos uma busca tiver sido tentada e nem todas as buscas tentadas tiverem falhado. Uma execução com falha total fica como `failed`.
+
 ## O que a função faz
 
 Pesquisa ofertas Shopee em palavras-chave de 13 grupos de categorias, valida título, links e preço, evita duplicatas pelo identificador do produto e grava novos itens como `draft`. O gatilho de aprovação por categoria pode aprovar automaticamente categorias configuradas como automáticas; Sex Shop continua manual. A fila de publicação deve permanecer pausada para revisão e compartilhamento manual.
