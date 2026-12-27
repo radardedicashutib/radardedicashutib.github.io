@@ -39,10 +39,19 @@ async function searchShopee(keyword: string, appId: string, appSecret: string) {
       "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}` },
     body, signal: AbortSignal.timeout(15000),
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || result.errors?.length) throw new Error(String(result.errors?.[0]?.message || "Erro Shopee HTTP " + response.status).slice(0, 200));
+  const responseText = await response.text();
+  let result: any = {};
+  try { result = responseText ? JSON.parse(responseText) : {}; } catch {
+    throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 240));
+  }
+  if (!response.ok || result.errors?.length) {
+    const apiMessage = result.errors?.map((item: any) => String(item?.message || item)).join(" | ");
+    throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 240));
+  }
   const nodes = result.data?.productOfferV2?.nodes;
-  if (!Array.isArray(nodes)) throw new Error("Resposta da Shopee inválida.");
+  if (!Array.isArray(nodes)) {
+    throw new Error("Shopee HTTP " + response.status + ": campo productOfferV2.nodes ausente ou inválido.");
+  }
   return nodes;
 }
 
@@ -140,7 +149,8 @@ Deno.serve(async (req) => {
       details: {
         attempted_searches: attemptedSearches, total_searches: totalSearches,
         missing_categories: missingCategories, empty_searches: emptySearches,
-        inserted, duplicates, skipped, errors, whatsapp_sent: false,
+        inserted, duplicates, skipped, errors, messages,
+        whatsapp_sent: false,
       },
     });
     return new Response(JSON.stringify({
