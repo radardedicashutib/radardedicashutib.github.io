@@ -158,15 +158,28 @@ Deno.serve(async (req) => {
             commission_estimated: Number.isFinite(commission) && commission > 0 ? commission : null,
             content_fingerprint: await fingerprint(itemId), status: "draft",
           };
-          const { data, error } = await db.from("products").upsert(row, {
-            onConflict: "content_fingerprint", ignoreDuplicates: true,
-          }).select("id");
-          if (error) {
+          // A tabela pode ter um índice único parcial, que o PostgREST
+          // não consegue inferir com onConflict simples. Consultar antes de inserir
+          // mantém a deduplicação sem depender da forma desse índice.
+          const fingerprintValue = row.content_fingerprint;
+          const { data: existing, error: lookupError } = await db
+            .from("products").select("id").eq("content_fingerprint", fingerprintValue).limit(1);
+          if (lookupError) {
             errors++;
-            messages.push(title.slice(0, 60) + ": falha ao salvar produto: " + error.message.slice(0, 140));
+            messages.push(title.slice(0, 60) + ": falha ao verificar duplicidade: " + lookupError.message.slice(0, 140));
             continue;
           }
-          if (data?.length) inserted++; else duplicates++;
+          if (existing?.length) {
+            duplicates++;
+            continue;
+          }
+          const { error: insertError } = await db.from("products").insert(row);
+          if (insertError) {
+            errors++;
+            messages.push(title.slice(0, 60) + ": falha ao salvar produto: " + insertError.message.slice(0, 140));
+            continue;
+          }
+          inserted++;
         }
       }
     }
