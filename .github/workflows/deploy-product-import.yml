@@ -38,14 +38,5 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           npx --yes supabase@latest functions deploy auto-discover-offers --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip --no-verify-jwt --yes
-      - name: Configure Garimpador secrets when available
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          AUTO_DISCOVERY_SECRET: ${{ secrets.AUTO_DISCOVERY_SECRET }}
-        run: |
-          if [ -n "$AUTO_DISCOVERY_SECRET" ]; then
-            npx --yes supabase@latest secrets set --project-ref "dskuazxuqttwwrzaehbo" --yes "AUTO_DISCOVERY_SECRET=$AUTO_DISCOVERY_SECRET"
-            echo "Garimpador authentication secret configured. Existing Shopee API secrets were left unchanged."
-          else
-            echo "::warning::Garimpador not activated: add AUTO_DISCOVERY_SECRET as a GitHub Actions repository secret."
-          fi
+      # AUTO_DISCOVERY_SECRET is managed separately in Supabase Function Secrets.
+      # The deployment token intentionally does not need edge_functions_secrets_write.
