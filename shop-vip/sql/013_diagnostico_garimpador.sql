@@ -45,3 +45,32 @@ select id, status_code, error_msg, created
 from net._http_response
 order by created desc
 limit 10;
+
+-- 8) Presença dos segredos de agendamento no Vault (somente SIM/NÃO; nunca revela valores)
+select
+  exists(select 1 from vault.decrypted_secrets where name = 'robo_auto_discovery_url') as url_configurada,
+  exists(select 1 from vault.decrypted_secrets where name = 'robo_auto_discovery_secret') as segredo_configurado;
+
+-- 9) Conferir se as 13 categorias usadas pelo Garimpador existem e estão ativas
+with esperadas(slug) as (
+  values
+    ('eletronicos'), ('aparelhos-celulares'), ('caixas-de-som'),
+    ('relogios'), ('casa'), ('moda-feminina'), ('moda-masculina'),
+    ('sandalias-e-tenis'), ('infantil'), ('pet'), ('tudo-para-seu-carro')
+)
+select e.slug,
+       (c.id is not null) as cadastrada,
+       coalesce(c.active, false) as ativa
+from esperadas e
+left join public.offer_categories c on c.slug = e.slug
+order by e.slug;
+
+-- 10) Resumo das execuções recentes, inclusive falhas sem produtos inseridos
+select status, count(*) as quantidade,
+       max(started_at) as ultima_inicio,
+       max(finished_at) as ultima_conclusao
+from public.robot_runs
+where robot_key = 'garimpador_vip'
+  and created_at >= now() - interval '14 days'
+group by status
+order by status;
