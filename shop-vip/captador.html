@@ -36,7 +36,7 @@ async function start(){
   auth:{persistSession:false,autoRefreshToken:false},
   global:{headers:{Authorization:'Bearer '+token}}
  });
- const check=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/user',{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
+ const check=await fetch(cfg.url.replace(/\/+$/,'')+'/auth/v1/user',{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
  const user=await check.json().catch(()=>({}));
  if(!check.ok||(user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Sessão expirada ou sem permissão. Entre novamente.');
  await loadCategories();await load();
