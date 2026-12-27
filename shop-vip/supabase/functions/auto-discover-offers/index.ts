@@ -38,15 +38,12 @@ async function searchShopee(keyword: string, appId: string, appSecret: string) {
   const fallbackTerm = normalized.toLowerCase() !== keyword.toLowerCase()
     ? normalized
     : words.length > 1 ? words.slice(-2).join(" ") : "";
-  // Limite de três chamadas por categoria: mantém a busca alternativa,
-  // mas evita que 13 categorias excedam o tempo máximo da Edge Function.
   const attempts = [
     { term: keyword, listType: 0, sortType: 1 },
     { term: keyword, listType: 1, sortType: 5 },
     ...(fallbackTerm ? [{ term: fallbackTerm, listType: 0, sortType: 1 }] : []),
   ];
   let lastError: unknown = null;
-
   for (const attempt of attempts) {
     const body = JSON.stringify({ query, variables: {
       keyword: attempt.term, listType: attempt.listType,
@@ -60,12 +57,12 @@ async function searchShopee(keyword: string, appId: string, appSecret: string) {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json",
           "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}` },
-        body, signal: AbortSignal.timeout(8000),
+        body, signal: AbortSignal.timeout(6000),
       });
       const responseText = await response.text();
       let result: any = {};
       try { result = responseText ? JSON.parse(responseText) : {}; } catch {
-        throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 240));
+        throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 180));
       }
       if (!response.ok || result.errors?.length) {
         const apiMessage = result.errors?.map((item: any) => {
@@ -73,14 +70,12 @@ async function searchShopee(keyword: string, appId: string, appSecret: string) {
           const detail = item?.extensions?.message || item?.message || item;
           return "[" + code + "] " + String(detail);
         }).join(" | ");
-        throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 320));
+        throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 220));
       }
       const nodes = result.data?.productOfferV2?.nodes;
-      if (!Array.isArray(nodes)) throw new Error("Shopee HTTP " + response.status + ": campo productOfferV2.nodes ausente ou inválido.");
+      if (!Array.isArray(nodes)) throw new Error("Shopee HTTP " + response.status + ": productOfferV2.nodes inválido.");
       if (nodes.length) return nodes;
-    } catch (error) {
-      lastError = error;
-    }
+    } catch (error) { lastError = error; }
   }
   if (lastError) throw lastError;
   return [];
@@ -113,8 +108,10 @@ Deno.serve(async (req) => {
     if (categoryError) throw categoryError;
     const categoryIds = new Map((categories || []).map((c: any) => [c.slug, c.id]));
 
-    // Executa em lotes pequenos para reduzir o tempo total sem sobrecarregar a API.
-    const concurrency = 4;
+    // Busca concorrente limitada; gravação em lotes para evitar centenas
+    // de consultas/inserções individuais e encerrar dentro do limite da Edge Function.
+    const concurrency = 6;
+    const candidates: any[] = [];
     for (let offset = 0; offset < searches.length; offset += concurrency) {
       const batch = searches.slice(offset, offset + concurrency);
       const results = await Promise.all(batch.map(async ([slug, keyword]) => {
@@ -124,7 +121,7 @@ Deno.serve(async (req) => {
           const offers = await searchShopee(keyword, appId, appSecret);
           return { keyword, categoryId, offers, error: null };
         } catch (e) {
-          return { keyword, categoryId, offers: [], error: String((e as Error)?.message || e).slice(0, 240) };
+          return { keyword, categoryId, offers: [], error: String((e as Error)?.message || e).slice(0, 220) };
         }
       }));
       for (const result of results) {
@@ -150,38 +147,53 @@ Deno.serve(async (req) => {
             skipped++; continue;
           }
           const commission = Number(p.commission);
-          const row = {
+          candidates.push({
             category_id: result.categoryId, title: title.slice(0, 180),
             image_url: String(p.imageUrl || "").startsWith("https://") ? String(p.imageUrl) : null,
             source_url: sourceUrl, affiliate_url: affiliateUrl, source_platform: "shopee",
             current_price: rawPrice,
             commission_estimated: Number.isFinite(commission) && commission > 0 ? commission : null,
             content_fingerprint: await fingerprint(itemId), status: "draft",
-          };
-          // A tabela pode ter um índice único parcial, que o PostgREST
-          // não consegue inferir com onConflict simples. Consultar antes de inserir
-          // mantém a deduplicação sem depender da forma desse índice.
-          const fingerprintValue = row.content_fingerprint;
-          const { data: existing, error: lookupError } = await db
-            .from("products").select("id").eq("content_fingerprint", fingerprintValue).limit(1);
-          if (lookupError) {
-            errors++;
-            messages.push(title.slice(0, 60) + ": falha ao verificar duplicidade: " + lookupError.message.slice(0, 140));
-            continue;
-          }
-          if (existing?.length) {
-            duplicates++;
-            continue;
-          }
-          const { error: insertError } = await db.from("products").insert(row);
-          if (insertError) {
-            errors++;
-            messages.push(title.slice(0, 60) + ": falha ao salvar produto: " + insertError.message.slice(0, 140));
-            continue;
-          }
-          inserted++;
+          });
         }
       }
+    }
+
+    // Remove duplicados dentro do próprio lote e contra o que já está na Central.
+    const uniqueCandidates = Array.from(
+      new Map(candidates.map(row => [row.content_fingerprint, row])).values()
+    );
+    duplicates += candidates.length - uniqueCandidates.length;
+    const fingerprints = uniqueCandidates.map(row => row.content_fingerprint);
+    const existingFingerprints = new Set<string>();
+    for (let offset = 0; offset < fingerprints.length; offset += 100) {
+      const chunk = fingerprints.slice(offset, offset + 100);
+      if (!chunk.length) continue;
+      const { data, error } = await db.from("products").select("content_fingerprint")
+        .in("content_fingerprint", chunk);
+      if (error) throw new Error("Falha ao consultar duplicados: " + error.message);
+      for (const row of data || []) existingFingerprints.add(row.content_fingerprint);
+    }
+    const rowsToInsert = uniqueCandidates.filter(row => {
+      if (existingFingerprints.has(row.content_fingerprint)) {
+        duplicates++;
+        return false;
+      }
+      return true;
+    });
+    for (let offset = 0; offset < rowsToInsert.length; offset += 40) {
+      const chunk = rowsToInsert.slice(offset, offset + 40);
+      const { error } = await db.from("products").insert(chunk);
+      if (error) {
+        // Isola registros problemáticos para não descartar todo o lote.
+        for (const row of chunk) {
+          const { error: singleError } = await db.from("products").insert(row);
+          if (singleError) {
+            errors++;
+            messages.push(String(row.title).slice(0, 60) + ": " + singleError.message.slice(0, 120));
+          } else inserted++;
+        }
+      } else inserted += chunk.length;
     }
     const totalSearches = searches.length;
     const status = attemptedSearches === 0 || errors === attemptedSearches
