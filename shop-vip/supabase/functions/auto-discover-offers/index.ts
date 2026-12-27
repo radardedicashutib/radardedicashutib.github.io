@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
   if (run.error || !run.data?.id) return new Response(JSON.stringify({ error: "Falha ao registrar execução." }), { status: 500, headers: cors });
 
   let inserted = 0, duplicates = 0, skipped = 0, errors = 0;
+  let attemptedSearches = 0, emptySearches = 0, missingCategories = 0;
   const messages: string[] = [];
   try {
     const { data: categories, error: categoryError } = await db.from("offer_categories").select("id,slug").eq("active", true);
@@ -74,9 +75,16 @@ Deno.serve(async (req) => {
 
     for (const [slug, keyword] of searches) {
       const categoryId = categoryIds.get(slug);
-      if (!categoryId) { skipped++; continue; }
+      if (!categoryId) {
+        skipped++;
+        missingCategories++;
+        messages.push(keyword + ": categoria " + slug + " ausente ou inativa.");
+        continue;
+      }
       try {
+        attemptedSearches++;
         const offers = await searchShopee(keyword, appId, appSecret);
+        if (!offers.length) emptySearches++;
         for (const p of offers) {
           const itemId = String(p.itemId || "");
           const title = String(p.productName || "").trim();
@@ -106,17 +114,40 @@ Deno.serve(async (req) => {
         errors++; messages.push(keyword + ": " + String((e as Error)?.message || e).slice(0, 160));
       }
     }
-    await db.from("robot_runs").update({
-      status: errors && !inserted && !duplicates ? "failed" : "completed",
+    const totalSearches = searches.length;
+    const status = attemptedSearches === 0 || errors === attemptedSearches
+      ? "failed"
+      : "completed";
+    const summary = [
+      "buscas=" + attemptedSearches + "/" + totalSearches,
+      "categorias_ausentes=" + missingCategories,
+      "buscas_sem_resultado=" + emptySearches,
+      "novos=" + inserted,
+      "duplicados=" + duplicates,
+      "ignorados=" + skipped,
+      "erros=" + errors,
+      ...messages.slice(0, 6),
+    ].join(" | ");
+    const { error: updateError } = await db.from("robot_runs").update({
+      status,
       finished_at: new Date().toISOString(), items_processed: inserted,
-      error_summary: messages.length ? messages.slice(0, 8).join(" | ") : null,
+      error_summary: summary.slice(0, 500),
     }).eq("id", run.data.id);
+    if (updateError) throw updateError;
     await db.from("activity_logs").insert({
       actor_type: "robot", event_key: "offers.auto_discovery_completed",
       entity_type: "robot_run", entity_id: run.data.id,
-      details: { inserted, duplicates, skipped, errors, whatsapp_sent: false },
+      details: {
+        attempted_searches: attemptedSearches, total_searches: totalSearches,
+        missing_categories: missingCategories, empty_searches: emptySearches,
+        inserted, duplicates, skipped, errors, whatsapp_sent: false,
+      },
     });
-    return new Response(JSON.stringify({ success: true, inserted, duplicates, skipped, errors, messages }), { headers: cors });
+    return new Response(JSON.stringify({
+      success: status === "completed" && missingCategories === 0 && errors === 0,
+      status, attemptedSearches, totalSearches, missingCategories,
+      emptySearches, inserted, duplicates, skipped, errors, messages,
+    }), { headers: cors });
   } catch (e) {
     await db.from("robot_runs").update({
       status: "failed", finished_at: new Date().toISOString(),
