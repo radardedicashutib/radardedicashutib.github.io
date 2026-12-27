@@ -39,13 +39,11 @@ jobs:
       - name: Configure Garimpador secrets when available
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
-          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
           AUTO_DISCOVERY_SECRET: ${{ secrets.AUTO_DISCOVERY_SECRET }}
         run: |
-          if [ -n "$SHOPEE_APP_ID" ] && [ -n "$SHOPEE_APP_SECRET" ] && [ -n "$AUTO_DISCOVERY_SECRET" ]; then
-            npx --yes supabase@latest secrets set --project-ref "dskuazxuqttwwrzaehbo" "SHOPEE_APP_ID=$SHOPEE_APP_ID" "SHOPEE_APP_SECRET=$SHOPEE_APP_SECRET" "AUTO_DISCOVERY_SECRET=$AUTO_DISCOVERY_SECRET"
-            echo "Garimpador secrets configured."
+          if [ -n "$AUTO_DISCOVERY_SECRET" ]; then
+            npx --yes supabase@latest secrets set --project-ref "dskuazxuqttwwrzaehbo" "AUTO_DISCOVERY_SECRET=$AUTO_DISCOVERY_SECRET"
+            echo "Garimpador authentication secret configured. Existing Shopee API secrets were left unchanged."
           else
-            echo "::warning::Garimpador not activated: add SHOPEE_APP_ID, SHOPEE_APP_SECRET and AUTO_DISCOVERY_SECRET as GitHub Actions repository secrets."
+            echo "::warning::Garimpador not activated: add AUTO_DISCOVERY_SECRET as a GitHub Actions repository secret."
           fi
