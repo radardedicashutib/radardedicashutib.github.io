@@ -36,3 +36,16 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           npx --yes supabase@latest functions deploy auto-discover-offers --project-ref "dskuazxuqttwwrzaehbo" --workdir shop-vip --no-verify-jwt --yes
+      - name: Configure Garimpador secrets when available
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_APP_SECRET: ${{ secrets.SHOPEE_APP_SECRET }}
+          AUTO_DISCOVERY_SECRET: ${{ secrets.AUTO_DISCOVERY_SECRET }}
+        run: |
+          if [ -n "$SHOPEE_APP_ID" ] && [ -n "$SHOPEE_APP_SECRET" ] && [ -n "$AUTO_DISCOVERY_SECRET" ]; then
+            npx --yes supabase@latest secrets set --project-ref "dskuazxuqttwwrzaehbo" "SHOPEE_APP_ID=$SHOPEE_APP_ID" "SHOPEE_APP_SECRET=$SHOPEE_APP_SECRET" "AUTO_DISCOVERY_SECRET=$AUTO_DISCOVERY_SECRET"
+            echo "Garimpador secrets configured."
+          else
+            echo "::warning::Garimpador not activated: add SHOPEE_APP_ID, SHOPEE_APP_SECRET and AUTO_DISCOVERY_SECRET as GitHub Actions repository secrets."
+          fi
