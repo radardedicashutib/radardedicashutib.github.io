@@ -1,4 +1,5 @@
 name: Deploy product import Edge Function
+# Re-run deployment after AUTO_DISCOVERY_SECRET was added.
 
 on:
   push:
