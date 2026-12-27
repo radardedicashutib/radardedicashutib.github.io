@@ -51,7 +51,7 @@ select
   exists(select 1 from vault.decrypted_secrets where name = 'robo_auto_discovery_url') as url_configurada,
   exists(select 1 from vault.decrypted_secrets where name = 'robo_auto_discovery_secret') as segredo_configurado;
 
--- 9) Conferir se as 13 categorias usadas pelo Garimpador existem e estão ativas
+-- 9) Conferir se as categorias usadas pelo Garimpador existem e estão ativas
 with esperadas(slug) as (
   values
     ('eletronicos'), ('aparelhos-celulares'), ('caixas-de-som'),
