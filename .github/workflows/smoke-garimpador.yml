@@ -1,0 +1,58 @@
+name: Teste real do Garimpador
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/smoke-garimpador.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validar segredo de teste
+        env:
+          AUTO_DISCOVERY_SECRET: ${{ secrets.AUTO_DISCOVERY_SECRET }}
+        run: |
+          if [ -z "$AUTO_DISCOVERY_SECRET" ]; then
+            echo "::error::O segredo AUTO_DISCOVERY_SECRET não está disponível nos GitHub Actions."
+            exit 1
+          fi
+      - name: Executar captura real e validar gravação
+        env:
+          AUTO_DISCOVERY_SECRET: ${{ secrets.AUTO_DISCOVERY_SECRET }}
+        run: |
+          set -euo pipefail
+          URL="https://dskuazxuqttwwrzaehbo.supabase.co/functions/v1/auto-discover-offers"
+          HTTP_CODE=$(curl --silent --show-error --max-time 420 \
+            -o /tmp/garimpador-result.json -w "%{http_code}" \
+            -X POST "$URL" \
+            -H "Content-Type: application/json" \
+            -H "x-robo-secret: $AUTO_DISCOVERY_SECRET" \
+            --data '{"source":"github_actions_smoke_test"}')
+          echo "HTTP: $HTTP_CODE"
+          node - <<'NODE'
+          const fs = require('fs');
+          let r;
+          try { r = JSON.parse(fs.readFileSync('/tmp/garimpador-result.json','utf8')); }
+          catch { console.error('A função não retornou JSON válido.'); process.exit(1); }
+          console.log(JSON.stringify({
+            success:r.success, status:r.status, attemptedSearches:r.attemptedSearches,
+            totalSearches:r.totalSearches, missingCategories:r.missingCategories,
+            inserted:r.inserted, duplicates:r.duplicates, skipped:r.skipped,
+            errors:r.errors, whatsappSent:r.whatsappSent,
+            publicationTriggered:r.publicationTriggered, summary:r.summary
+          }, null, 2));
+          if (Number(process.env.HTTP_CODE || '$HTTP_CODE') < 200 || Number(process.env.HTTP_CODE || '$HTTP_CODE') >= 300) process.exit(1);
+          if (r.status !== 'completed' || r.errors !== 0 || r.missingCategories !== 0) process.exit(1);
+          if ((Number(r.inserted)||0) + (Number(r.duplicates)||0) < 1) {
+            console.error('A busca terminou, mas nenhum produto novo ou duplicado foi confirmado.');
+            process.exit(1);
+          }
+          if (r.whatsappSent !== false || r.publicationTriggered !== false) process.exit(1);
+          NODE
