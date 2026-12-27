@@ -106,19 +106,33 @@ Deno.serve(async (req) => {
     if (categoryError) throw categoryError;
     const categoryIds = new Map((categories || []).map((c: any) => [c.slug, c.id]));
 
-    for (const [slug, keyword] of searches) {
-      const categoryId = categoryIds.get(slug);
-      if (!categoryId) {
-        skipped++;
-        missingCategories++;
-        messages.push(keyword + ": categoria " + slug + " ausente ou inativa.");
-        continue;
-      }
-      try {
+    // Executa em lotes pequenos para reduzir o tempo total sem sobrecarregar a API.
+    const concurrency = 4;
+    for (let offset = 0; offset < searches.length; offset += concurrency) {
+      const batch = searches.slice(offset, offset + concurrency);
+      const results = await Promise.all(batch.map(async ([slug, keyword]) => {
+        const categoryId = categoryIds.get(slug);
+        if (!categoryId) return { keyword, categoryId: null, offers: [], error: "categoria " + slug + " ausente ou inativa." };
+        try {
+          const offers = await searchShopee(keyword, appId, appSecret);
+          return { keyword, categoryId, offers, error: null };
+        } catch (e) {
+          return { keyword, categoryId, offers: [], error: String((e as Error)?.message || e).slice(0, 240) };
+        }
+      }));
+      for (const result of results) {
+        if (!result.categoryId) {
+          skipped++; missingCategories++;
+          messages.push(result.keyword + ": " + result.error);
+          continue;
+        }
         attemptedSearches++;
-        const offers = await searchShopee(keyword, appId, appSecret);
-        if (!offers.length) emptySearches++;
-        for (const p of offers) {
+        if (result.error) {
+          errors++; messages.push(result.keyword + ": " + result.error);
+          continue;
+        }
+        if (!result.offers.length) emptySearches++;
+        for (const p of result.offers) {
           const itemId = String(p.itemId || "");
           const title = String(p.productName || "").trim();
           const sourceUrl = String(p.productLink || "").trim();
@@ -130,7 +144,7 @@ Deno.serve(async (req) => {
           }
           const commission = Number(p.commission);
           const row = {
-            category_id: categoryId, title: title.slice(0, 180),
+            category_id: result.categoryId, title: title.slice(0, 180),
             image_url: String(p.imageUrl || "").startsWith("https://") ? String(p.imageUrl) : null,
             source_url: sourceUrl, affiliate_url: affiliateUrl, source_platform: "shopee",
             current_price: rawPrice,
@@ -140,11 +154,13 @@ Deno.serve(async (req) => {
           const { data, error } = await db.from("products").upsert(row, {
             onConflict: "content_fingerprint", ignoreDuplicates: true,
           }).select("id");
-          if (error) throw error;
+          if (error) {
+            errors++;
+            messages.push(title.slice(0, 60) + ": falha ao salvar produto: " + error.message.slice(0, 140));
+            continue;
+          }
           if (data?.length) inserted++; else duplicates++;
         }
-      } catch (e) {
-        errors++; messages.push(keyword + ": " + String((e as Error)?.message || e).slice(0, 160));
       }
     }
     const totalSearches = searches.length;
