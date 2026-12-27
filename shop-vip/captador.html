@@ -24,22 +24,29 @@ Temos grupos separados por categoria para você encontrar achadinhos, promoçõe
 <script>
 const $=id=>document.getElementById(id);let db=null,categories=[];
 async function start(){
+ $('msg').textContent='Validando sessão administrativa...';
  for(let i=0;i<60&&!document.body.classList.contains('admin-authorized');i++)await new Promise(r=>setTimeout(r,100));
- if(!document.body.classList.contains('admin-authorized'))throw Error('Sessão administrativa não autorizada. Entre novamente.');
- const cfg=window.ROBO_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey)throw Error('Configuração do Supabase ausente.');
+ if(!document.body.classList.contains('admin-authorized'))throw Error('A sessão administrativa não foi autorizada. Saia e entre novamente.');
+ const cfg=window.ROBO_SUPABASE_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey)throw Error('Configuração do Supabase ausente.');
  let saved={};try{saved=JSON.parse(localStorage.getItem('vip-admin-session')||'{}')}catch(_){}
  const token=saved.access_token||sessionStorage.getItem('vip-admin-token');
- if(!token)throw Error('Sessão não encontrada. Entre novamente.');
- // admin-guard.js já validou o token. Reutilize-o diretamente para as consultas
- // RLS, sem executar um segundo setSession que pode deixar a tela aguardando.
- db=window.supabase.createClient(cfg.url,cfg.anonKey,{
-  auth:{persistSession:false,autoRefreshToken:false},
-  global:{headers:{Authorization:'Bearer '+token}}
- });
- const check=await fetch(cfg.url.replace(/\/+$/,'')+'/auth/v1/user',{headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
- const user=await check.json().catch(()=>({}));
- if(!check.ok||(user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Sessão expirada ou sem permissão. Entre novamente.');
- await loadCategories();await load();
+ if(!token)throw Error('Token da sessão não encontrado. Saia e entre novamente.');
+ $('msg').textContent='Conectando ao Supabase...';
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ let check,user;
+ try{
+  check=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/user',{signal:controller.signal,headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
+  user=await check.json().catch(()=>({}));
+ }catch(e){if(e.name==='AbortError')throw Error('O Supabase não respondeu à validação em 12 segundos. Verifique a conexão e tente novamente.');throw e}
+ finally{clearTimeout(timer)}
+ if(!check.ok||(user.email||'').toLowerCase()!=='geesportesrusticorustico@gmail.com')throw Error('Sessão expirada ou sem permissão. Saia e entre novamente.');
+ db=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}});
+ $('msg').textContent='Carregando categorias do banco...';
+ await Promise.race([loadCategories(),new Promise((_,reject)=>setTimeout(()=>reject(Error('A consulta de categorias demorou mais de 15 segundos. Verifique a conexão e as permissões do Supabase.')),15000))]);
+ $('msg').textContent='Carregando interessados e métricas...';
+ await Promise.race([load(),new Promise((_,reject)=>setTimeout(()=>reject(Error('A consulta de interessados demorou mais de 20 segundos. Verifique a conexão e as permissões do Supabase.')),20000))]);
 }
 async function loadCategories(){
  const {data,error}=await db.from('offer_categories').select('id,name,slug,active').eq('active',true).order('name');
@@ -163,5 +170,5 @@ $('exportClicks').addEventListener('click',async()=>{
 
 $('refresh').addEventListener('click',()=>load().catch(e=>$('msg').textContent=e.message||'Falha ao atualizar.'));
 $('copyPromo').addEventListener('click',async()=>{const button=$('copyPromo');const url=new URL('convide.html',location.href).href;const message=$('promoCopyText').textContent.trim()+' '+url;try{await navigator.clipboard.writeText(message);button.textContent='Mensagem copiada!';$('msg').textContent='Mensagem pronta copiada com o link oficial dos grupos.';setTimeout(()=>button.textContent='Copiar mensagem + link',2500)}catch(e){prompt('Copie a mensagem e o link dos grupos:',message)}});\n$('copyInvite').addEventListener('click',async()=>{const url=new URL('convide.html',location.href).href;try{await navigator.clipboard.writeText(url);$('msg').textContent='Link da página pública copiado. Você pode compartilhar nas redes sociais.';$('copyInvite').textContent='Link copiado!'}catch(_){$('msg').textContent='Copie este endereço para compartilhar: '+url}});
-start().catch(e=>$('msg').textContent=e.message||'Falha ao iniciar Captador VIP.');
+start().catch(e=>{$('msg').textContent='Falha ao carregar o Captador VIP: '+(e.message||'erro desconhecido');$('leads').innerHTML='<div class="empty">'+($('msg').textContent)+'</div>';});
 </script></body></html>
