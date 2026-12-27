@@ -145,8 +145,20 @@ Deno.serve(async (req) => {
     });
     return new Response(JSON.stringify({
       success: status === "completed" && missingCategories === 0 && errors === 0,
-      status, attemptedSearches, totalSearches, missingCategories,
-      emptySearches, inserted, duplicates, skipped, errors, messages,
+      runId: run.data.id,
+      status,
+      summary,
+      attemptedSearches,
+      totalSearches,
+      missingCategories,
+      emptySearches,
+      inserted,
+      duplicates,
+      skipped,
+      errors,
+      messages,
+      whatsappSent: false,
+      publicationTriggered: false,
     }), { headers: cors });
   } catch (e) {
     await db.from("robot_runs").update({
