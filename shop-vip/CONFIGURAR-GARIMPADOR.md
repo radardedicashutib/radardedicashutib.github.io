@@ -52,6 +52,11 @@ order by created_at desc
 limit 20;
 ```
 
+O arquivo `sql/013_diagnostico_garimpador.sql` também verifica, sem mostrar valores secretos:
+- se os dois nomes de segredos necessários ao agendamento existem no Vault;
+- se cada categoria pesquisada pela função está cadastrada e ativa;
+- o resumo das execuções do Garimpador nos últimos 14 dias.
+
 ## Se a função retornar 401 ou 500
 
 - 401: o cabeçalho `x-robo-secret` enviado pelo Vault não corresponde ao segredo `AUTO_DISCOVERY_SECRET` disponível na Edge Function, ou esse segredo não está disponível no runtime.
