@@ -37,7 +37,7 @@ async function start(){
  const timer=setTimeout(()=>controller.abort(),12000);
  let check,user;
  try{
-  check=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/user',{signal:controller.signal,headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
+  check=await fetch(cfg.url+'auth/v1/user',{signal:controller.signal,headers:{apikey:cfg.anonKey,Authorization:'Bearer '+token}});
   user=await check.json().catch(()=>({}));
  }catch(e){if(e.name==='AbortError')throw Error('O Supabase não respondeu à validação em 12 segundos. Verifique a conexão e tente novamente.');throw e}
  finally{clearTimeout(timer)}
