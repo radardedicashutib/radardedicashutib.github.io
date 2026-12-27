@@ -28,35 +28,55 @@ async function fingerprint(itemId: string) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+function normalizeText(value: string): string {
+  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\\s+/g, " ").trim();
+}
+
 async function searchShopee(keyword: string, appId: string, appSecret: string) {
-  const body = JSON.stringify({ query, variables: { keyword, listType: 0, sortType: 1, page: 1, limit: 30 } });
-  const timestamp = Math.floor(Date.now() / 1000);
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(appId + timestamp + body + appSecret));
-  const signature = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-  const response = await fetch("https://open-api.affiliate.shopee.com.br/graphql", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json",
-      "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}` },
-    body, signal: AbortSignal.timeout(15000),
-  });
-  const responseText = await response.text();
-  let result: any = {};
-  try { result = responseText ? JSON.parse(responseText) : {}; } catch {
-    throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 240));
+  const normalized = normalizeText(keyword);
+  const terms = [keyword];
+  if (normalized && normalized.toLowerCase() !== keyword.toLowerCase()) terms.push(normalized);
+  const words = normalized.split(" ").filter(word => word.length >= 4);
+  if (words.length > 1) terms.push(...words.slice(-2));
+  const uniqueTerms = [...new Set(terms)].slice(0, 3);
+  let lastError: unknown = null;
+
+  for (const term of uniqueTerms) {
+    for (const config of [{ listType: 0, sortType: 1 }, { listType: 1, sortType: 5 }]) {
+      const body = JSON.stringify({ query, variables: { keyword: term, listType: config.listType, sortType: config.sortType, page: 1, limit: 30 } });
+      const timestamp = Math.floor(Date.now() / 1000);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(appId + timestamp + body + appSecret));
+      const signature = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+      try {
+        const response = await fetch("https://open-api.affiliate.shopee.com.br/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json",
+            "Authorization": `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}` },
+          body, signal: AbortSignal.timeout(10000),
+        });
+        const responseText = await response.text();
+        let result: any = {};
+        try { result = responseText ? JSON.parse(responseText) : {}; } catch {
+          throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 240));
+        }
+        if (!response.ok || result.errors?.length) {
+          const apiMessage = result.errors?.map((item: any) => {
+            const code = item?.extensions?.code ?? item?.extensions?.errorCode ?? "sem código";
+            const detail = item?.extensions?.message || item?.message || item;
+            return "[" + code + "] " + String(detail);
+          }).join(" | ");
+          throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 320));
+        }
+        const nodes = result.data?.productOfferV2?.nodes;
+        if (!Array.isArray(nodes)) throw new Error("Shopee HTTP " + response.status + ": campo productOfferV2.nodes ausente ou inválido.");
+        if (nodes.length) return nodes;
+      } catch (error) {
+        lastError = error;
+      }
+    }
   }
-  if (!response.ok || result.errors?.length) {
-    const apiMessage = result.errors?.map((item: any) => {
-      const code = item?.extensions?.code ?? item?.extensions?.errorCode ?? "sem código";
-      const detail = item?.extensions?.message || item?.message || item;
-      return "[" + code + "] " + String(detail);
-    }).join(" | ");
-    throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 320));
-  }
-  const nodes = result.data?.productOfferV2?.nodes;
-  if (!Array.isArray(nodes)) {
-    throw new Error("Shopee HTTP " + response.status + ": campo productOfferV2.nodes ausente ou inválido.");
-  }
-  return nodes;
+  if (lastError) throw lastError;
+  return [];
 }
 
 Deno.serve(async (req) => {
