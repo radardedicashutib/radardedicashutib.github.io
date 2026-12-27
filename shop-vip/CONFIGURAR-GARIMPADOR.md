@@ -1,61 +1,67 @@
-# Ativar o Garimpador Automático — ROBO GE OFERTAS
+# Garimpador Automático — ROBO GE OFERTAS
 
-A Edge Function `auto-discover-offers` já está publicada no projeto Supabase `dskuazxuqttwwrzaehbo`. O agendamento e a busca real ainda dependem de credenciais que não estão configuradas.
+## Estado confirmado em 27/12/2026
 
-## 1. Cadastrar os segredos no GitHub
+- Edge Function `auto-discover-offers`: publicada no Supabase.
+- Workflow de implantação GitHub Actions: execução 52058544509 concluída com sucesso.
+- Agendamento `robo-ge-ofertas-garimpo-6h`: ativo, a cada 6 horas, no minuto 15.
+- O teste de chamada HTTP e a primeira execução real ainda precisam ser confirmados.
+- Nenhuma publicação ou mensagem automática no WhatsApp é realizada por esta função.
 
-Abra **Settings → Secrets and variables → Actions → New repository secret**:
+## O que a função faz
 
-https://github.com/radardedicashutib/radardedicashutib.github.io/settings/secrets/actions/new
+Pesquisa ofertas Shopee em palavras-chave de 13 grupos de categorias, valida título, links e preço, evita duplicatas pelo identificador do produto e grava novos itens como `draft`. O gatilho de aprovação por categoria pode aprovar automaticamente categorias configuradas como automáticas; Sex Shop continua manual. A fila de publicação deve permanecer pausada para revisão e compartilhamento manual.
 
-Cadastre estes três nomes exatamente:
+## Validação no Supabase
 
-- `SHOPEE_APP_ID` — App ID fornecido para sua integração oficial da Shopee Affiliate Open API.
-- `SHOPEE_APP_SECRET` — App Secret correspondente, fornecido pela Shopee.
-- `AUTO_DISCOVERY_SECRET` — crie uma senha aleatória forte e exclusiva para autenticar a chamada do robô. Não reutilize senha de conta.
+No SQL Editor do projeto `dskuazxuqttwwrzaehbo`, confira o agendamento:
 
-**Nunca coloque valores desses segredos em arquivos do repositório, mensagens, prints ou conversas.** O formulário de secret do GitHub oculta os valores após salvar.
+```sql
+select jobid, jobname, schedule, active
+from cron.job
+where jobname = 'robo-ge-ofertas-garimpo-6h';
+```
 
-Depois de cadastrar esse secret, execute novamente o workflow **Deploy product import Edge Function** em:
+Confira execuções do cron:
 
-https://github.com/radardedicashutib/radardedicashutib.github.io/actions/workflows/deploy-product-import.yml
+```sql
+select jobid, status, start_time, end_time, return_message
+from cron.job_run_details
+where jobid = (select jobid from cron.job where jobname = 'robo-ge-ofertas-garimpo-6h')
+order by start_time desc
+limit 10;
+```
 
-A etapa “Configure Garimpador secrets when available” deverá informar que os segredos foram configurados. Se os dados da Shopee ainda não foram fornecidos/aprovados para a conta, não invente App ID ou App Secret.
+Confira execuções registradas pela função:
 
-## 2. Cadastrar os dois segredos no Supabase Vault
+```sql
+select id, status, started_at, finished_at, items_processed, error_summary
+from public.robot_runs
+where robot_key = 'garimpador_vip'
+order by started_at desc
+limit 10;
+```
 
-Abra o projeto correto:
+Confira produtos recentes:
 
-https://supabase.com/dashboard/project/dskuazxuqttwwrzaehbo
+```sql
+select id, title, status, current_price, source_platform, created_at
+from public.products
+where source_platform = 'shopee'
+order by created_at desc
+limit 20;
+```
 
-Em **Project Settings → Vault** (ou Vault no menu do projeto), crie:
+## Se a função retornar 401 ou 500
 
-- Nome: `robo_auto_discovery_url`
-  Valor: `https://dskuazxuqttwwrzaehbo.supabase.co/functions/v1/auto-discover-offers`
-- Nome: `robo_auto_discovery_secret`
-  Valor: o mesmo valor escolhido para o secret GitHub `AUTO_DISCOVERY_SECRET`.
+- 401: o cabeçalho `x-robo-secret` enviado pelo Vault não corresponde ao segredo `AUTO_DISCOVERY_SECRET` disponível na Edge Function, ou esse segredo não está disponível no runtime.
+- 500 com credenciais necessárias: verificar a presença de `SHOPEE_APP_ID` e `SHOPEE_APP_SECRET` nos segredos da Edge Function, além das variáveis padrão do Supabase.
+- Erros da API Shopee: verificar os logs da Edge Function; não substituir credenciais por valores fictícios.
 
-Não compartilhe o valor do secret. Se não conseguir copiar com segurança entre os dois painéis, crie um novo valor e atualize os dois lugares.
+Não é necessário cadastrar novamente segredos que já estejam corretos. Não registrar valores de segredos em arquivos, SQL, prints ou mensagens.
 
-## 3. Ativar o agendamento
+## Segurança e operação
 
-No SQL Editor do mesmo projeto, abra e execute o arquivo:
+O workflow de deploy publica as três Edge Functions, mas não altera segredos do projeto: o token de implantação não possui a permissão `edge_functions_secrets_write`. O segredo de autenticação é gerenciado separadamente no Supabase. Não desabilitar a autenticação por segredo da função.
 
-`shop-vip/sql/011_agendar_garimpo_automatico.sql`
-
-Link direto:
-https://github.com/radardedicashutib/radardedicashutib.github.io/blob/main/shop-vip/sql/011_agendar_garimpo_automatico.sql
-
-O SQL agenda uma chamada a cada seis horas. Ele não envia mensagens e não publica automaticamente no WhatsApp.
-
-## 4. Validar antes de considerar ativo
-
-Após as configurações:
-
-1. Confira se o workflow terminou com sucesso e se a etapa dos segredos não mostrou aviso de credenciais ausentes.
-2. Confira no Supabase **Edge Functions → auto-discover-offers → Logs** se a execução autenticada foi recebida.
-3. No SQL Editor, confira se existe o job `robo-ge-ofertas-garimpo-6h` e se está ativo:
-   `select jobid, jobname, schedule, active from cron.job where jobname = 'robo-ge-ofertas-garimpo-6h';`
-4. Confira `robot_runs` e os produtos criados. O trigger de aprovação por categoria deve manter Sex Shop em aprovação manual e os jobs de publicação pausados.
-
-Até esses testes passarem, o Garimpador deve ser considerado **publicado, mas não ativado**.
+O Garimpador apenas prepara ofertas. Não enviar mensagens, não publicar automaticamente e não ativar campanhas.
