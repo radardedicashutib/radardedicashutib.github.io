@@ -19,7 +19,8 @@ select net.http_post(
       limit 1
     )
   ),
-  body := jsonb_build_object('source', 'manual_validation')
+  body := jsonb_build_object('source', 'manual_validation'),
+  timeout_milliseconds := 120000
 ) as request_id;
 
 -- Depois, consultar a resposta (substitua 123 pelo request_id retornado):
