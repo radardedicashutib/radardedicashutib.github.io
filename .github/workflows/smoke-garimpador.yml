@@ -6,12 +6,17 @@ on:
     paths:
       - ".github/workflows/smoke-garimpador.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy product import Edge Function"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   smoke:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
