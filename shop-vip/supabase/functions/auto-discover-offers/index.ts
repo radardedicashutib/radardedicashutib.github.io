@@ -45,8 +45,12 @@ async function searchShopee(keyword: string, appId: string, appSecret: string) {
     throw new Error("Shopee HTTP " + response.status + ": resposta não JSON: " + responseText.slice(0, 240));
   }
   if (!response.ok || result.errors?.length) {
-    const apiMessage = result.errors?.map((item: any) => String(item?.message || item)).join(" | ");
-    throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 240));
+    const apiMessage = result.errors?.map((item: any) => {
+      const code = item?.extensions?.code ?? item?.extensions?.errorCode ?? "sem código";
+      const detail = item?.extensions?.message || item?.message || item;
+      return "[" + code + "] " + String(detail);
+    }).join(" | ");
+    throw new Error("Shopee HTTP " + response.status + ": " + String(apiMessage || result.message || responseText || "resposta sem detalhes").slice(0, 320));
   }
   const nodes = result.data?.productOfferV2?.nodes;
   if (!Array.isArray(nodes)) {
