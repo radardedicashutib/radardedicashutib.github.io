@@ -16,7 +16,7 @@ Cadastre estes três nomes exatamente:
 
 **Nunca coloque valores desses segredos em arquivos do repositório, mensagens, prints ou conversas.** O formulário de secret do GitHub oculta os valores após salvar.
 
-Depois de cadastrar os três, execute novamente o workflow **Deploy product import Edge Function** em:
+Depois de cadastrar esse secret, execute novamente o workflow **Deploy product import Edge Function** em:
 
 https://github.com/radardedicashutib/radardedicashutib.github.io/actions/workflows/deploy-product-import.yml
 
