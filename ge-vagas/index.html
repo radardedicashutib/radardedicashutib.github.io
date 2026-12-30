@@ -240,6 +240,52 @@ footer a{color:#d9eaff;text-underline-offset:3px}
 #materiais>.intro{max-width:760px}
 @media(max-width:800px){.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-card{min-height:220px}}
 @media(max-width:520px){.resource-grid{grid-template-columns:1fr;gap:11px}.resource-card{min-height:0;padding:17px}.resource-icon{margin-bottom:12px}.resource-action{padding-top:13px}}
+
+/* Hero editorial em duas colunas */
+.site-hero{position:relative;isolation:isolate;overflow:hidden;min-height:560px;padding:0!important;background:linear-gradient(112deg,#081b36 0%,#103b70 55%,#15559a 100%)}
+.site-hero:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 78% 40%,rgba(71,139,220,.42),transparent 35%),radial-gradient(ellipse at 15% 100%,rgba(34,91,161,.38),transparent 40%)}
+.site-hero:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,transparent,black 45%,black)}
+.hero-inner{max-width:1120px;margin:auto;padding:25px 28px 90px}
+.brand-row{display:flex;align-items:center;gap:15px}
+.brand-row .brand{color:#fff;text-decoration:none;font-size:25px;letter-spacing:2.4px;font-weight:900}
+.brand-row .tag{margin:0;padding:6px 10px;border-left:1px solid rgba(255,255,255,.35);border-top:0;border-right:0;border-bottom:0;border-radius:0;background:none;color:#c6dcf7;font-size:9px;letter-spacing:1.8px}
+.hero-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);align-items:center;gap:42px;padding-top:46px}
+.hero-content{max-width:610px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#a9d0ff;font-size:10px;letter-spacing:1.7px;font-weight:800;margin-bottom:17px}
+.hero-eyebrow span{width:7px;height:7px;border-radius:50%;background:#70b7ff;box-shadow:0 0 0 5px rgba(112,183,255,.14)}
+.site-hero h1{max-width:620px;margin:0 0 15px;color:#fff;font-size:clamp(37px,5vw,57px);line-height:1.04;letter-spacing:-1.9px;font-weight:820}
+.site-hero h1 em{display:block;color:#9ecaff;font-style:normal}
+.site-hero .hero-copy{max-width:500px;margin:0 0 25px;color:#d6e6f8;font-size:15px;line-height:1.7}
+.hero-search-wrap{max-width:630px;padding:19px;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:15px;box-shadow:0 20px 55px rgba(0,12,32,.25)}
+.search-heading{display:flex;flex-direction:column;gap:3px;margin:0 0 14px}
+.search-heading strong{font-size:16px;color:#173858}
+.search-heading span{font-size:11px;color:#73849a}
+#buscaPortal{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;max-width:none;align-items:end}
+.hero-field{display:flex;min-width:0;flex-direction:column;gap:6px;margin:0;color:#415a76;font-size:10px;font-weight:750}
+.hero-field input{width:100%;height:46px;padding:0 12px;border:1px solid #dce4ed;border-radius:7px;background:#fbfcfe;color:#1b334f;font-size:12px;box-shadow:none}
+.hero-field input:focus{outline:2px solid #9cc5f5;outline-offset:1px}
+#buscaPortal button{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:132px;height:46px;margin:0;padding:0 14px;border-radius:7px;background:linear-gradient(100deg,#1559b3,#2879dc);font-size:12px;white-space:nowrap;box-shadow:0 6px 15px rgba(21,89,179,.2)}
+#buscaPortal button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hero-share{display:inline-flex;width:auto;align-items:center;gap:7px;margin:13px 0 0;padding:8px 12px;border:1px solid rgba(255,255,255,.25);border-radius:7px;background:rgba(255,255,255,.07);color:#e5f1ff;font-size:11px}
+.hero-visual{position:relative;min-height:390px;display:flex;align-items:center;justify-content:center}
+.visual-orbit{position:absolute;border:1px solid rgba(174,213,255,.2);border-radius:50%;transform:rotate(-20deg)}
+.orbit-one{width:390px;height:300px}.orbit-two{width:310px;height:390px;transform:rotate(35deg)}
+.visual-person{position:relative;width:240px;height:330px;z-index:2}
+.person-halo{position:absolute;width:230px;height:230px;left:5px;top:37px;border-radius:50%;background:linear-gradient(145deg,#4f91d6,#183f78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.person-head{position:absolute;z-index:3;left:91px;top:69px;width:64px;height:78px;border-radius:46% 46% 42% 42%;background:linear-gradient(135deg,#b87555,#e2a47c);box-shadow:inset -9px -4px 0 rgba(92,44,31,.1)}
+.person-head:before{content:"";position:absolute;left:-2px;top:-10px;width:68px;height:34px;border-radius:55% 55% 25% 25%;background:#19283c}
+.person-neck{position:absolute;z-index:2;left:111px;top:137px;width:27px;height:40px;background:#bd805f}
+.person-body{position:absolute;z-index:2;left:54px;top:162px;width:142px;height:165px;border-radius:55px 55px 16px 16px;background:linear-gradient(120deg,#f5f8fc 0%,#dce8f5 48%,#a9c1dc 100%);clip-path:polygon(25% 0,75% 0,100% 30%,90% 100%,10% 100%,0 30%)}
+.person-body:after{content:"";position:absolute;left:68px;top:0;width:3px;height:165px;background:rgba(37,72,112,.2)}
+.person-arm{position:absolute;z-index:1;right:7px;top:174px;width:42px;height:137px;border-radius:24px;background:linear-gradient(90deg,#d9e6f3,#a8c2df);transform:rotate(-17deg)}
+.visual-card{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(2,19,43,.2);color:#173b61}
+.visual-card b{display:block;font-size:11px}.visual-card small{display:block;margin-top:3px;color:#71849a;font-size:9px}
+.visual-card-top{top:39px;left:-8px}.visual-card-bottom{right:-8px;bottom:39px}
+.visual-mini-icon,.visual-stat-icon{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:8px;background:#e6f1ff;color:#2368b5;font-size:17px;font-weight:800}
+.visual-stat-icon{background:#e8f7f0;color:#17835b}
+.visual-spark{position:absolute;color:#a7d0ff;font-size:26px}.spark-one{right:37px;top:64px}.spark-two{left:28px;bottom:75px;font-size:35px}
+@media(max-width:850px){.hero-layout{grid-template-columns:1fr;gap:10px;padding-top:37px}.hero-content{max-width:700px}.hero-visual{min-height:270px;max-width:500px;width:100%;margin:0 auto}.visual-person{transform:scale(.78);transform-origin:center}.visual-card-top{top:12px;left:0}.visual-card-bottom{right:0;bottom:12px}.site-hero{min-height:0}.hero-inner{padding-bottom:58px}}
+@media(max-width:600px){.hero-inner{padding:21px 17px 48px}.brand-row{align-items:flex-start;flex-direction:column;gap:5px}.brand-row .brand{font-size:23px}.brand-row .tag{padding:0;border:0;font-size:8px}.hero-layout{padding-top:32px}.site-hero h1{font-size:39px;letter-spacing:-1.2px}.site-hero .hero-copy{font-size:13px}.hero-search-wrap{padding:15px;border-radius:12px}#buscaPortal{grid-template-columns:1fr;gap:10px}#buscaPortal button{width:100%;height:45px}.hero-field input{height:44px}.hero-visual{min-height:250px}.visual-card{padding:9px 10px}.visual-card-top{top:8px}.visual-card-bottom{bottom:7px}.visual-card b{font-size:10px}.visual-card small{font-size:8px}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -248,10 +294,29 @@ footer a{color:#d9eaff;text-underline-offset:3px}
 
 <body>
 
-<header>
-<div class="brand">GE VAGAS</div>
-<div class="tag">PORTAL DE EMPREGOS E CARREIRA</div><h1>Seu próximo passo profissional começa aqui.</h1><p class="hero-copy">Encontre oportunidades, prepare sua candidatura e divulgue vagas.</p>
-<form id="buscaPortal"><input id="buscaCargo" aria-label="Cargo ou profissão" placeholder="Cargo ou profissão"><input id="buscaCidade" aria-label="Cidade ou estado" placeholder="Cidade ou estado"><button type="submit">Buscar vagas</button></form><button id="geShareApp" type="button" style="max-width:340px;margin:14px auto 0;background:white;color:#155eef">📤 GE VAGAS COMPARTILHAR</button>
+<header class="site-hero">
+<div class="hero-inner">
+<div class="brand-row"><a class="brand" href="./" aria-label="GE VAGAS - página inicial">GE VAGAS</a><span class="tag">PORTAL DE EMPREGOS E CARREIRA</span></div>
+<div class="hero-layout">
+<div class="hero-content">
+<span class="hero-eyebrow"><span></span> OPORTUNIDADES PARA SEU FUTURO</span>
+<h1>O próximo capítulo da sua carreira <em>começa aqui.</em></h1>
+<p class="hero-copy">Encontre oportunidades, prepare sua candidatura e dê o próximo passo com mais confiança.</p>
+<div class="hero-search-wrap">
+<div class="search-heading"><strong>Encontre uma oportunidade</strong><span>Comece sua busca gratuitamente</span></div>
+<form id="buscaPortal"><label class="hero-field"><span>O que você procura?</span><input id="buscaCargo" aria-label="Cargo ou profissão" placeholder="Ex.: auxiliar administrativo"></label><label class="hero-field"><span>Onde deseja trabalhar?</span><input id="buscaCidade" aria-label="Cidade ou estado" placeholder="Ex.: São Paulo, SP"></label><button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg> Pesquisar vagas</button></form>
+</div>
+<button id="geShareApp" type="button" class="hero-share">↗ Compartilhar GE VAGAS</button>
+</div>
+<div class="hero-visual" aria-hidden="true">
+<div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+<div class="visual-card visual-card-top"><span class="visual-mini-icon">✓</span><span><b>Seu próximo passo</b><small>Começa com uma boa oportunidade</small></span></div>
+<div class="visual-person"><div class="person-halo"></div><div class="person-head"></div><div class="person-neck"></div><div class="person-body"></div><div class="person-arm"></div></div>
+<div class="visual-card visual-card-bottom"><span class="visual-stat-icon">↗</span><span><b>Prepare-se para crescer</b><small>Carreira • Aprendizado • Futuro</small></span></div>
+<div class="visual-spark spark-one">✦</div><div class="visual-spark spark-two">✧</div>
+</div>
+</div>
+</div>
 </header>
 
 <main>
