@@ -588,7 +588,7 @@ alert("Texto copiado! Você pode colar no WhatsApp.");
 </script>
 
 <script>
-if('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(reg=>{if(new URL(reg.scope).pathname.startsWith('/ge-vagas/'))reg.unregister();})).catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/ge-vagas/sw.js').catch(console.warn);
 let geInstallPrompt;
 const geInstallButton=document.createElement('button');
 geInstallButton.textContent='📲 INSTALAR GE VAGAS';
